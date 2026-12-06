@@ -1,0 +1,22 @@
+WHO WAS HERE
+Chapter 01 — The Listening Ward
+I remember a life I never lived.
+
+Extract the whole ZIP into one folder. Start WHO WAS HERE.x86_64 on Linux
+or WHO WAS HERE.exe on Windows. Keep the .pck beside the executable.
+For an older graphics card, use Compatibility.sh or Compatibility.cmd.
+
+Move with WASD or the arrow keys. Move the mouse to look around.
+E examines or operates the object in front of you. Some evidence needs
+a closer look. Press E again to read it, or use V to change perspective.
+F toggles the flashlight. Hold Shift to hurry and C to crouch.
+Tab opens your notebook. H requests one level of help. Esc pauses or returns.
+
+The notebook keeps what you have seen, even when your hypothesis is wrong.
+At the surveillance monitor, W moves away from the lens. The exposure lamp
+warns before it turns red. You can take your time.
+Your choices and progress are saved locally. The pause menu also offers
+a manual checkpoint. Sound clues have written and visual equivalents.
+
+Colombe Fioren · Godot Engine 4.5.1
+This download contains the opening chapter of WHO WAS HERE.

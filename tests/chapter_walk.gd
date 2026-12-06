@@ -1,0 +1,243 @@
+extends SceneTree
+## Walks the release route through real collisions, interact detection and menu callbacks.
+var game
+var shots := ""
+var failed := false
+
+
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func require(ok: bool, why: String) -> void:
+	if not ok and not failed:
+		failed = true
+		push_error("WALK FAILED: " + why)
+		quit(1)
+
+
+func click(text: String) -> void:
+	for node in game.ui.screen.find_children("*", "Button", true, false):
+		if node.text == text and not node.disabled:
+			node.pressed.emit()
+			return
+	require(false, "Missing enabled button " + text + " in " + game.ui.mode)
+
+
+func key(code: int) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	e.pressed = true
+	game._input(e)
+
+
+func snap(id: String) -> void:
+	if shots.is_empty():
+		return
+	await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(shots + "/" + id + ".png")
+
+
+func walk(x: float, z: float) -> void:
+	var dest := Vector2(x, z)
+	for frame in 950:
+		var pos := Vector2(game.player.position.x, game.player.position.z)
+		var d := dest - pos
+		if d.length() < .12:
+			break
+		var u := d.normalized()
+		if game.player.observer:
+			for a in ["left", "right", "forward", "back"]:
+				Input.action_release(a)
+			Input.action_press("right" if u.x >= 0 else "left", absf(u.x))
+			Input.action_press("back" if u.y >= 0 else "forward", absf(u.y))
+		else:
+			game.player.yaw = atan2(-u.x, -u.y)
+			game.player.update_aim()
+			Input.action_press("forward")
+		await physics_frame
+	for a in ["left", "right", "forward", "back"]:
+		Input.action_release(a)
+	for frame in 15:
+		await physics_frame
+	var final := Vector2(game.player.position.x, game.player.position.z)
+	require(dest.distance_to(final) < .45, "Collision on path to " + str(dest) + " at " + str(final))
+
+
+func face(id: String) -> void:
+	var p: Vector3 = game.ward.targets[id].pos
+	var d: Vector3 = p - game.player.position - Vector3.UP * 1.42
+	game.player.yaw = atan2(-d.x, -d.z)
+	game.player.pitch = atan2(d.y, Vector2(d.x, d.z).length())
+	game.player.update_aim()
+	game.refresh_targets()
+	require(game.target_id == id, "Expected " + id + " picked " + game.target_id + " at " + str(game.player.position))
+
+
+func use(id: String) -> void:
+	face(id)
+	key(KEY_E)
+	if game.ward.targets[id].detail and game.ui.mode == "play":
+		key(KEY_E)
+
+
+func collect(id: String) -> void:
+	use(id)
+	require(game.ui.mode == "evidence" and id in game.file.evidence, "Failed to file " + id)
+	key(KEY_ESCAPE)
+
+
+func run() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shots="):
+			shots = arg.trim_prefix("--shots=")
+	game = load("res://scenes/main.tscn").instantiate()
+	root.add_child(game)
+	game.file.path = "user://walk-test-%d.save" % OS.get_process_id()
+	DirAccess.remove_absolute(game.file.path)
+	game.ui.title()
+	await process_frame
+	require(game.ui.mode == "title", "Title")
+	await snap("01-title")
+	click("Settings")
+	click("Sound")
+	click("Controls")
+	key(KEY_ESCAPE)
+	click("New investigation")
+	require(game.ui.mode == "awakening", "Awakening")
+	click("Stand up")
+	for i in 20:
+		await physics_frame
+	await snap("02-observation")
+	key(KEY_F)
+	require(game.player.torch.visible, "Flashlight")
+	key(KEY_F)
+	key(KEY_H)
+	click("Follow the thought")
+	require(game.file.hints.get("0", 0) == 2, "Progressive hint")
+	key(KEY_ESCAPE)
+	await walk(-1, 9.45)
+	collect("band")
+	key(KEY_V)
+	require(not game.player.first, "Third person")
+	await walk(0, 6.55)
+	use("ward_door")
+	await walk(0, 3.25)
+	await walk(1.68, 3.4)
+	use("station")
+	click("I am frightened. I am here anyway.")
+	key(KEY_ESCAPE)
+	await walk(0, 3.25)
+	await walk(0, 0)
+	await walk(-9.8, 0)
+	await walk(-10.45, 2.75)
+	collect("transfer")
+	await walk(-9.32, 2.8)
+	collect("drawing")
+	await walk(-9.82, 0)
+	await walk(-10.50, -2.7)
+	collect("surf")
+	await walk(-9.8, 0)
+	await walk(0, 0)
+	await walk(8.55, 0)
+	await walk(9.75, .15)
+	collect("shutter")
+	await walk(11.95, -.15)
+	await walk(13.8, 2.9)
+	collect("photo")
+	await walk(13.8, 0)
+	await walk(11.85, -.7)
+	use("survey")
+	click("File this match")
+	require(not "ductprint" in game.file.evidence, "Incorrect acoustic match")
+	click("Survey II")
+	click("File this match")
+	require("ductprint" in game.file.evidence, "Survey evidence")
+	key(KEY_ESCAPE)
+	key(KEY_TAB)
+	click("Compare records")
+	game.ui.toggle_pick("band")
+	game.ui.toggle_pick("shutter")
+	click("Test this pair")
+	require(not game.file.stages.get("contradiction", false), "False contradiction accepted")
+	game.ui.toggle_pick("band")
+	game.ui.toggle_pick("transfer")
+	click("Test this pair")
+	click("The inland quiet room")
+	require(not game.file.stages.get("route", false), "Wrong route accepted")
+	click("The coastal listening ward")
+	require(game.file.stages.get("relay_door", false), "Coastal shutter")
+	key(KEY_ESCAPE)
+	click("Save checkpoint")
+	var previous: Vector3 = game.player.position
+	game.begin(true)
+	require(
+		game.player.position.distance_to(previous) < .1 and "surf" in game.file.evidence and game.file.stages.has("own_record"), "Continue"
+	)
+	await walk(11.85, -.7)
+	await walk(8, -.7)
+	await walk(7, 0)
+	await walk(0, 0)
+	await walk(0, -11.8)
+	await walk(-1.15, -12.7)
+	use("circuit")
+	game.actions.flip_circuit(0)
+	click("Energize the line")
+	require(not game.file.stages.get("power", false), "Overload accepted")
+	game.actions.flip_circuit(2)
+	game.actions.flip_circuit(1)
+	click("Energize the line")
+	await walk(0, -13)
+	await walk(0, -16.8)
+	await walk(-2.53, -16.65)
+	collect("index")
+	await walk(0, -16.8)
+	await walk(2.4, -16.4)
+	use("observer")
+	require(game.player.observer and game.ward.camera_feed.current, "Observer view")
+	await snap("03-observer")
+	Input.action_press("crouch")
+	var first: Vector3 = game.ward.contacts[0]
+	await walk(first.x, first.z)
+	require(game.file.stages.get("contacts", 0) == 1, "First contact")
+	Input.action_release("crouch")
+	game.scanner.time = 8.98
+	Input.action_press("right")
+	for i in 73:
+		await physics_frame
+	Input.action_release("right")
+	require(game.player.position.z > -17.0 and game.file.stages.contacts == 1, "Exposure recovery retained previous contact")
+	Input.action_press("crouch")
+	for i in [1, 2]:
+		var p: Vector3 = game.ward.contacts[i]
+		await walk(p.x, p.z)
+	Input.action_release("crouch")
+	require(game.file.stages.get("gallery", false), "Contact sequence")
+	await walk(0, -28.7)
+	await walk(-1.72, -30.2)
+	collect("reel")
+	await walk(0, -29.6)
+	await walk(2.1, -29.2)
+	collect("note")
+	await walk(1.9, -31.9)
+	use("splicer")
+	for s in ["Dry voice in a closed room", "Sea against the duct", "Mara humming with the sea"]:
+		game.ui.choose_strip(s)
+	click("Run the reel")
+	require(not game.file.stages.get("finished", false), "Wrong reel accepted")
+	click("Remove strips")
+	for s in ["Sea against the duct", "Mara humming with the sea", "Dry voice in a closed room"]:
+		game.ui.choose_strip(s)
+	click("Run the reel")
+	require(game.ui.mode == "finale" and "echo" in game.file.evidence, "Chapter ending")
+	await snap("04-accession")
+	game.begin(true)
+	require(game.ui.mode == "finale", "Finished checkpoint")
+	DirAccess.remove_absolute(game.file.path)
+	if not failed:
+		print("PASS menu, collision walk, investigation, false hypotheses, checkpoint, cameras, circuit, gallery and coda")
+	if failed:
+		quit(1)
+	else:
+		await game.quit_game()

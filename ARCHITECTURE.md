@@ -1,0 +1,14 @@
+# Runtime architecture
+
+Open project.godot in Godot 4.5.1. The entry scene is scenes/main.tscn. Its coordinator constructs the ward on New or Continue and routes menu actions, puzzle outcomes and checkpoint events.
+
+- **Player** uses CharacterBody3D, an independently rotating look pivot, SpringArm3D, and a replaceable articulated visual child. First-person inspection retracts the spring arm. OBS–02 is a Camera3D installed in the world and maps movement to the camera's floor axes.
+- **World** separates reusable material/mesh primitives, furniture, atmosphere and room layout. Box geometry is instanced per material. Static physics hulls remain independent of render geometry. Door colliders and their visible leaves share state.
+- **Investigation** loads a custom Godot Resource containing evidence, objectives and tiered thoughts. Pure rules validate capacity and contradictions. The surveillance sampler has a deterministic twelve-second cycle. Its visual and written warnings use the same phase.
+- **Presentation** uses Godot Controls and keyboard-focusable buttons. A shared typesetter draws the title, notebook, evidence plates and machinery. Investigation UI sends choices back to the coordinator. Evidence inspection, pause and machine use suspend movement and exposure timers.
+- **Audio** routes positioned sources and archival playback through Ambient, Effects, Dialogue and Music buses under Master. Essential acoustic data is also transcribed and plotted.
+- **Persistence** writes a versioned JSON checkpoint through a sibling temporary file before renaming it. Position, heading, inventory, records, links, switch positions, doors, contact count, progression, personal recording and hint use persist. Objectives derive from progress flags. Preferences and movement bindings are separate ConfigFiles. Later campaign rescue and ending data will need a versioned migration.
+- **Rendering** targets Forward+ with volumetric fog, dynamic window shadows and occlusion around objects. The low setting reduces render resolution and expensive effects. Launchers for the Compatibility renderer ship with both distributions.
+
+## Verification
+The headless route test walks the rooms using movement actions and physics. It operates actual interactables and menu callbacks, tries incorrect puzzle states and reloads checkpoints. It can also capture four frames with a genuine display driver and a writable directory supplied after `-- --shots=/path`. The test uses a dedicated save filename. Production presets export gameplay resources and exclude tests, tools, campaign documentation and packaging output.

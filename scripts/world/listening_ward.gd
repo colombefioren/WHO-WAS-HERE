@@ -1,0 +1,391 @@
+extends "res://scripts/world/furnishings.gd"
+
+var targets := {}
+var doors := {}
+var contacts: Array[Vector3] = [Vector3(-3.8, 0, -18.7), Vector3(3.35, 0, -21.4), Vector3(-1.0, 0, -25)]
+var marks: Array[Label3D] = []
+var camera_feed: Camera3D
+var exposure_head := Node3D.new()
+var arrest_grille := Node3D.new()
+var scan_light := SpotLight3D.new()
+var exposure_lamp: OmniLight3D
+var environment: Environment
+var weather := preload("res://scripts/world/atmosphere.gd").new()
+var sunlight: DirectionalLight3D
+
+
+func _ready() -> void:
+	palette()
+	sky_and_sea()
+	add_child(weather)
+	weather.rain_fields()
+	room(Vector2(0, 9), Vector2(8, 8), ["n"], ["e"], 3.95)
+	room(Vector2.ZERO, Vector2(9.6, 10), ["n", "s", "e", "w"], [], 5.1)
+	room(Vector2(-10, 0), Vector2(10.4, 10), ["e"], ["w"], 4.1)
+	room(Vector2(10, 0), Vector2(10.4, 10), ["w"], ["e"], 4.5)
+	room(Vector2(0, -10), Vector2(9.6, 10), ["n", "s"], ["w"], 4.8)
+	room(Vector2(0, -21), Vector2(12, 12), ["n", "s"], ["w", "e"], 8.9)
+	room(Vector2(0, -31), Vector2(9.6, 8), ["s"], ["n"], 4.65)
+	observation()
+	records_and_residence()
+	relay_and_gallery()
+	archive()
+	set_dressing()
+	build_exposure_head()
+	scan_light.visible = false
+	bake_boxes()
+
+
+func sky_and_sea() -> void:
+	environment = Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color("849493")
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color("a1b0b3")
+	environment.ambient_light_energy = .31
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	environment.fog_enabled = true
+	environment.fog_light_color = Color("687b7b")
+	environment.fog_density = .008
+	environment.volumetric_fog_density = .035
+	environment.volumetric_fog_length = 42
+	environment.volumetric_fog_ambient_inject = .24
+	environment.ssao_radius = .7
+	environment.ssao_intensity = 2.0
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	var w := WorldEnvironment.new()
+	w.environment = environment
+	add_child(w)
+	sunlight = DirectionalLight3D.new()
+	add_child(sunlight)
+	sunlight.rotation_degrees = Vector3(-27, -72, 0)
+	sunlight.light_color = Color("dbe1cc")
+	sunlight.light_energy = 2.15
+	sunlight.shadow_enabled = true
+	sunlight.directional_shadow_max_distance = 85
+	var sea := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(800, 800)
+	sea.mesh = plane
+	var water := ShaderMaterial.new()
+	water.shader = preload("res://shaders/sea.gdshader")
+	sea.material_override = water
+	add_child(sea)
+	sea.position.y = -3
+	for i in 12:
+		var x := 32.0 + i % 3 * 5
+		var z := -65.0 + i * 7
+		var h := 6. + float((i * 13) % 9)
+		box(Vector3(x, h / 2 - 4, z), Vector3(9, h, 5), "outside")
+		for j in 3:
+			box(Vector3(x - 4.52, h - 6, z - 1.7 + j * 1.4), Vector3(.035, .67, .9), "lamp" if (i + j) % 5 == 0 else "black")
+
+
+func room(center: Vector2, extent: Vector2, openings: Array, windows: Array, height: float) -> void:
+	var x := center.x
+	var z := center.y
+	box(Vector3(x, -.145, z), Vector3(extent.x, .29, extent.y), "floor", true)
+	box(Vector3(x, height + .12, z), Vector3(extent.x, .24, extent.y), "concrete", true)
+	for side in ["n", "s", "w", "e"]:
+		var across: bool = side in ["n", "s"]
+		var length := extent.x if across else extent.y
+		var edge := Vector3(x, 0, z)
+		var tangent := Vector3.RIGHT if across else Vector3.BACK
+		var normal: Vector3 = {"n": Vector3.FORWARD, "s": Vector3.BACK, "w": Vector3.LEFT, "e": Vector3.RIGHT}[side]
+		edge += normal * (extent.y if across else extent.x) * .5
+		if side in openings:
+			var gap := 2.25
+			for j in [-1, 1]:
+				var part := (length - gap) * .5
+				wall(edge + tangent * j * (gap + part) * .5, across, part, 0, height)
+				var jamb: Vector3 = edge + tangent * j * (gap * .5 + .03)
+				box(jamb + Vector3.UP * 1.58, Vector3(.16, 3.16, .36) if across else Vector3(.36, 3.16, .16), "iron")
+			wall(edge, across, gap, 3.13, height)
+		elif side in windows:
+			wall(edge, across, length, 0, 1.15)
+			wall(edge, across, length, height - .63, height)
+			var count := int(length / 1.45)
+			for j in count + 1:
+				var p := edge + tangent * (float(j) / count - .5) * length
+				box(
+					p + Vector3.UP * (height + .52) * .5,
+					Vector3(.15, height - 1.75, .25) if across else Vector3(.25, height - 1.75, .15),
+					"iron"
+				)
+			var rail_height := height * .62
+			box(edge + Vector3.UP * rail_height, Vector3(length, .072, .13) if across else Vector3(.13, .072, length), "rail")
+			body_box(edge + Vector3.UP * height * .5, Vector3(length, height, .12) if across else Vector3(.12, height, length))
+			light(edge - normal * .9 + Vector3.UP * 2.3, Color("cadae0"), 1.7, 8)
+		else:
+			wall(edge, across, length, 0, height)
+	# Paired service pipes follow the span below the ceiling.
+	for off in [.44, .69]:
+		rod(
+			Vector3(x - extent.x * .5 + off, height - .4, z - extent.y * .5),
+			Vector3(x - extent.x * .5 + off, height - .4, z + extent.y * .5),
+			.075,
+			"rail"
+		)
+	for i in 3:
+		box(Vector3(x, height - .16, z + extent.y * (float(i) - 1) * .34), Vector3(extent.x, .32, .25), "wainscot")
+
+
+func wall(p: Vector3, across: bool, length: float, bottom: float, top: float) -> void:
+	var s := Vector3(length, top - bottom, .18) if across else Vector3(.18, top - bottom, length)
+	box(p + Vector3.UP * (bottom + top) * .5, s, "concrete", true)
+	if bottom == 0.:
+		var trim := minf(1.25, top)
+		box(p + Vector3.UP * trim * .5, Vector3(length, trim, .204) if across else Vector3(.204, trim, length), "wainscot")
+		box(p + Vector3.UP * (trim - .07), Vector3(length, .083, .214) if across else Vector3(.214, .083, length), "rust")
+		box(p + Vector3.UP * .09, Vector3(length, .18, .227) if across else Vector3(.227, .18, length), "iron")
+
+
+func target(id: String, title: String, p: Vector3, detail := false) -> void:
+	targets[id] = {"name": title, "pos": p, "detail": detail}
+
+
+func door(id: String, title: String, z: float) -> void:
+	var b := body_box(Vector3(0, 1.54, z), Vector3(2.17, 3.08, .16))
+	var slab := MeshInstance3D.new()
+	slab.mesh = box_mesh
+	slab.scale = Vector3(2.17, 3.08, .16)
+	slab.material_override = mats["wainscot"]
+	b.add_child(slab)
+	for j in [-1, 1]:
+		var stripe := MeshInstance3D.new()
+		stripe.mesh = box_mesh
+		stripe.material_override = mats["rust"]
+		stripe.scale = Vector3(2.12, .11, .022)
+		b.add_child(stripe)
+		stripe.position = Vector3(0, -.38, j * .09)
+		var slit := MeshInstance3D.new()
+		slit.mesh = box_mesh
+		slit.material_override = mats["black"]
+		slit.scale = Vector3(.66, .20, .023)
+		b.add_child(slit)
+		slit.position = Vector3(.27, .51, j * .09)
+	doors[id] = b
+	target(id, title, Vector3(0, 1.45, z + .18))
+	sign3(title.to_upper(), Vector3(0, 3.49, z + .13), 0, .0052)
+
+
+func set_door(id: String, opened: bool, animate := false) -> void:
+	var b: StaticBody3D = doors[id]
+	b.collision_layer = 0 if opened else 1
+	var x := 2.25 if opened else 0.0
+	if animate:
+		create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).tween_property(b, "position:x", x, .72)
+	else:
+		b.position.x = x
+
+
+func observation() -> void:
+	cot(-2.25, 9.1)
+	box(Vector3(-2.28, .76, 9.1), Vector3(.45, .05, .21), "paper")
+	target("band", "Read the wrist strip", Vector3(-2.25, .85, 9.1), true)
+	chair(2.7, 7.2, -.32)
+	fixture(-1., 8.3, 3.72, true)
+	sign3("04", Vector3(-2.28, 2.55, 5.13), 0, .019)
+	sign3("OBSERVATION", Vector3(-2.28, 1.9, 5.13), 0, .0046)
+	door("ward_door", "Observation release", 5)
+	sign3("RESIDENCE   ←", Vector3(-2.68, 2.55, -4.87), 0, .0067)
+	sign3("→   RECORDS", Vector3(2.7, 2.55, -4.87), 0, .0067)
+	fixture(1.5, .8, 4.7)
+	cabinet(3.9, -3.85, 2)
+	chair(-3.4, 3.8, .24)
+	chair(-2.5, 3.9, .04)
+	table(2.85, 3.7)
+	recorder(2.85, 3.7)
+	target("station", "Record a personal checkpoint", Vector3(2.85, 1.13, 3.7))
+
+
+func records_and_residence() -> void:
+	for z in [-2.8, 2.75]:
+		cot(-12.8, z)
+		cot(-7.4, z)
+	fixture(-9.7, -.1, 3.87, true)
+	table(-10.35, -3.9)
+	recorder(-10.55, -3.9)
+	target("surf", "Play Mara's room tone", Vector3(-10.52, 1.12, -3.55))
+	table(-10.1, 3.85)
+	sheet(-10.45, 3.85, -.16)
+	target("transfer", "Examine the transfer slip", Vector3(-10.45, 1.0, 3.8), true)
+	sheet(-9.34, 3.8, .11)
+	target("drawing", "Unfold the drawing", Vector3(-9.32, 1, 3.8), true)
+	sign3("06   /   RESIDENCE", Vector3(-10, 2.64, -4.87), 0, .008)
+	for i in 5:
+		cabinet(6.8 + i * 1.43, -4.35, 4 if i % 2 == 0 else 3)
+	table(10, 1.05, 2.6)
+	sheet(9.75, 1.05, .12)
+	target("shutter", "Read the shutter roll", Vector3(9.75, 1.01, 1.05), true)
+	table(13.8, 3.9)
+	sheet(13.85, 3.86, -.14)
+	target("photo", "Turn over the photograph", Vector3(13.85, 1, 3.86), true)
+	chair(11.6, 1.5, .7)
+	terminal(12.55, -2.55)
+	target("survey", "Compare acoustic survey strips", Vector3(12.55, 1.34, -2.22))
+	fixture(10, .5, 4.18)
+	sign3("RECORDS  /  02", Vector3(10, 3.13, -4.87), 0, .01)
+	door("relay_door", "Coastal relay", -5)
+
+
+func relay_and_gallery() -> void:
+	for x in [-2.8, -1.15, 2.7]:
+		rack(x, -13.95)
+	table(-2.6, -7.05)
+	sheet(-2.6, -7.0)
+	target("diagram", "Read the supply schedule", Vector3(-2.6, 1, -7.0), true)
+	target("circuit", "Operate the distribution rack", Vector3(-1.15, 1.35, -13.52))
+	sign3("DISTRIBUTION", Vector3(-2.45, 2.93, -14.85), 0, .007)
+	fixture(-.7, -10, 4.46)
+	door("gallery_door", "Walking gallery", -15)
+	terminal(3.55, -16.48)
+	target("observer", "Link to observer 02", Vector3(3.55, 1.4, -16.13))
+	table(-3.65, -16.65)
+	sheet(-3.68, -16.65)
+	target("index", "Read the walking test", Vector3(-3.65, 1, -16.62), true)
+	table(4.65, -21.4, 1.6)
+	for x in [-.4, 0, .4]:
+		box(Vector3(-1 + x, .013, -25), Vector3(.075, .025, .85), "iron")
+	for i in contacts.size():
+		var label := sign3(["01  WINDOW", "02  DESK", "03  DRAIN"][i], contacts[i] + Vector3.UP * .05, 0, .012, Color("f2e2ad"))
+		label.rotation.x = -PI / 2
+		label.visible = false
+		marks.append(label)
+		var ring := TorusMesh.new()
+		ring.inner_radius = .79
+		ring.outer_radius = .84
+		var marker := MeshInstance3D.new()
+		marker.mesh = ring
+		marker.material_override = mats["paper"]
+		add_child(marker)
+		marker.position = contacts[i] + Vector3.UP * .016
+		marker.scale.y = .12
+	fixture(0, -21, 7.0)
+	exposure_lamp = light(Vector3(0, 3.65, -20), Color("ff6943"), 2.4, 12)
+	camera_feed = Camera3D.new()
+	add_child(camera_feed)
+	camera_feed.position = Vector3(0, 8.17, -17.65)
+	camera_feed.look_at(Vector3(0, 0, -21.32))
+	camera_feed.fov = 86
+	box(Vector3(0, 8.58, -17.4), Vector3(.62, .43, .66), "black")
+	door("archive_door", "Accession archive", -27)
+
+
+func archive() -> void:
+	fixture(-1.2, -32, 4.35, true)
+	for x in [-3.9, -2.7, 3.8]:
+		cabinet(x, -34.2)
+	table(-2.8, -30.2)
+	sheet(-2.8, -30.18)
+	target("reel", "Collect the three tape strips", Vector3(-2.8, 1, -30.2), true)
+	table(2.35, -32.9)
+	recorder(2.36, -32.87)
+	target("splicer", "Thread the accession recorder", Vector3(2.36, 1.18, -32.55))
+	table(3.3, -28.35)
+	sheet(3.3, -28.32)
+	target("note", "Unfold the paper boat", Vector3(3.3, 1, -28.32), true)
+	chair(.65, -32.5, -.5)
+	sign3("ACCESSION  /  ECHO", Vector3(-4.67, 2.76, -31), PI / 2, .008)
+
+
+func set_dressing() -> void:
+	poster(preload("res://assets/art/listen-plate.png"), Vector3(2.42, 2.0, 5.124), Vector2(.83, 1.09))
+	poster(preload("res://assets/art/line-plate.png"), Vector3(3.31, 3.18, -14.87), Vector2(.87, 1.14))
+	poster(preload("res://assets/art/walk-plate.png"), Vector3(-4.4, 2.33, -26.86), Vector2(1.16, 1.52))
+	trolley(-3.15, 6.32)
+	trolley(3.82, -7.35)
+	vent(Vector3(-2.8, 3.23, 5.14))
+	vent(Vector3(3.05, 3.35, -4.87))
+	clip_board(Vector3(-1.56, 1.63, 5.14))
+	clip_board(Vector3(1.63, 1.65, -4.86))
+	clip_board(Vector3(-6.55, 1.64, -4.87))
+	for j in 5:
+		binders(6.45 + 1.43 * j, -4.28, 2.10 if j % 2 == 0 else 1.58, 5)
+	for i in 6:
+		box(Vector3(-2.84, .018, 7.8 + i * .34), Vector3(.84, .025, .015), "rail")
+	for i in 3:
+		rod(Vector3(-3.6 + i * .12, .4, 5.3), Vector3(-3.6 + i * .12, 3.82, 5.3), .026, "iron")
+	# A rail of privacy curtain cloth hangs clear of the walking route.
+	rod(Vector3(-3.78, 3.15, 7.68), Vector3(-1.37, 3.15, 7.68), .027, "rail")
+	for i in 7:
+		var x: float = -3.64 + i * .13
+		var z: float = 7.68 + .043 * sin(i * 1.55)
+		rod(Vector3(x, 3.16, z), Vector3(x, 2.97, z), .014, "iron")
+		box(Vector3(x, 2.08, z), Vector3(.142, 1.80, .035), "cloth", false, Vector3(0, sin(i * 2.) * .38, 0))
+	for z in [-3.6, -2.7, 2.6, 3.5]:
+		rod(Vector3(-4.47, .33, z), Vector3(-4.47, 3.6, z), .05, "rail")
+		box(Vector3(-4.47, 1.55, z), Vector3(.16, .13, .16), "iron")
+	cable(Vector3(-3.9, 3.8, 8.2), Vector3(1.4, 3.82, 5.25), .61)
+	cable(Vector3(-4.55, 4.9, 3.54), Vector3(4.5, 4.88, -2.8), 1.05)
+	cable(Vector3(-5.9, 8.1, -18), Vector3(5.9, 8.1, -24), 1.8)
+	cable(Vector3(-5.9, 8.22, -17.8), Vector3(5.9, 8.3, -23.4), 1.3)
+	# The listening pipe runs down to the water on the exterior of the gallery.
+	for z in [-18.5, -22.5, -25.4]:
+		rod(Vector3(-7.15, -2.8, z), Vector3(-7.15, 3.0, z), .29, "rust")
+		rod(Vector3(-7.15, 3, z), Vector3(-5.95, 3, z), .29, "iron")
+		for h in [-.2, 1.8, 2.8]:
+			rod(Vector3(-7.15, h, z), Vector3(-7.15, h + .1, z), .34, "rail")
+	for x in [-3.45, 3.45]:
+		rod(Vector3(x, 6.80, -26.8), Vector3(x, 7.45, -26.8), .035, "rail")
+	box(Vector3(0, 6.85, -26.25), Vector3(10.9, .23, 1.22), "iron")
+	for x in range(-5, 6):
+		rod(Vector3(x, 6.95, -25.7), Vector3(x, 7.69, -25.7), .029, "rail")
+	rod(Vector3(-5, 7.69, -25.7), Vector3(5, 7.69, -25.7), .032, "rail")
+	for x in [-3.35, 3.35]:
+		box(Vector3(x, 1.65, -27.16), Vector3(.42, 3.3, .82), "iron")
+	for i in range(8):
+		var z: float = -26 + i * 1.34
+		box(Vector3(5.58, .05, z), Vector3(.18, .1, .75), "black")
+	for id in doors:
+		var d: StaticBody3D = doors[id]
+		for j in [-1, 1]:
+			door_detail(d, Vector3(-.69, 0, j * .12), Vector3(.13, .65, .08), "iron")
+			door_detail(d, Vector3(-.60, -.08, j * .18), Vector3(.22, .052, .079), "rail")
+			door_detail(d, Vector3(.28, .49, j * .115), Vector3(.63, .13, .016), "screen")
+			for k in 6:
+				door_detail(d, Vector3(.03 + k * .096, .49, j * .135), Vector3(.013, .14, .018), "iron")
+			for k in 3:
+				door_detail(d, Vector3(.89, -1.2 + k * 1.12, j * .12), Vector3(.15, .13, .051), "rail")
+
+
+func door_detail(parent: Node3D, p: Vector3, s: Vector3, id: String) -> void:
+	var n := MeshInstance3D.new()
+	n.mesh = box_mesh
+	n.material_override = mats[id]
+	parent.add_child(n)
+	n.position = p
+	n.scale = s
+
+
+func build_exposure_head() -> void:
+	add_child(exposure_head)
+	exposure_head.position = Vector3(4.95, 5.7, -20.4)
+	door_detail(exposure_head, Vector3.ZERO, Vector3(1.16, .42, .64), "iron")
+	door_detail(exposure_head, Vector3(0, -.23, 0), Vector3(.82, .055, .27), "red")
+	rod(Vector3(4.95, 5.9, -20.4), Vector3(4.95, 8.85, -20.4), .10, "rail")
+	exposure_head.add_child(scan_light)
+	scan_light.rotation.x = -PI / 2
+	scan_light.position.y = -.26
+	scan_light.light_color = Color("df774b")
+	scan_light.spot_range = 11.
+	scan_light.spot_angle = 26.
+	scan_light.light_energy = 4.8
+	add_child(arrest_grille)
+	arrest_grille.position = Vector3(0, 4.9, -15.65)
+	for i in 5:
+		door_detail(arrest_grille, Vector3(0, -i * .145, 0), Vector3(10.5, .096, .13), "rail")
+	for x in [-5, 0, 5]:
+		door_detail(arrest_grille, Vector3(x, -.31, 0), Vector3(.105, .85, .17), "iron")
+
+
+func sampler_frame(t: float, phase_name: String) -> void:
+	exposure_head.rotation.z = sin(t * TAU / 12.) * .52
+	scan_light.visible = phase_name != "idle"
+
+
+func shutter_strike() -> void:
+	var close := create_tween().set_trans(Tween.TRANS_QUAD)
+	close.tween_property(arrest_grille, "position:y", 1.55, .34).set_ease(Tween.EASE_IN)
+	close.tween_interval(.50)
+	close.tween_property(arrest_grille, "position:y", 4.9, 1.15).set_ease(Tween.EASE_OUT)

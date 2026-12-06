@@ -1,0 +1,196 @@
+extends CanvasLayer
+const DISPLAY = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
+const MONO = preload("res://assets/fonts/IBMPlexMono-Regular.ttf")
+const ITALIC = preload("res://assets/fonts/CrimsonText-Italic.ttf")
+const Graphic = preload("res://scripts/ui/print_graphic.gd")
+const BONE := Color("e8e4d5")
+const PALE := Color("b3bcb1")
+const GOLD := Color("d2af83")
+const RED := Color("bf7661")
+const INK := Color("1e2929")
+const PAPER := Color("d7d2bd")
+var surface := Control.new()
+var screen: Control
+var page: VBoxContainer
+var content: VBoxContainer
+var mode := ""
+var game
+
+
+func setup(host) -> void:
+	game = host
+	add_child(surface)
+	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func clear(next: String) -> void:
+	if mode in ["comparator", "splicer"] and next != mode:
+		game.stop_audition()
+	if is_instance_valid(screen):
+		surface.remove_child(screen)
+		screen.queue_free()
+	mode = next
+	screen = Control.new()
+	surface.add_child(screen)
+	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	screen.mouse_filter = (Control.MOUSE_FILTER_IGNORE if mode == "play" else Control.MOUSE_FILTER_STOP)
+	game.set_playing(mode == "play")
+
+
+func fill(parent: Control, color: Color) -> ColorRect:
+	var n := ColorRect.new()
+	n.color = color
+	parent.add_child(n)
+	n.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return n
+
+
+func label(parent: Control, value: String, font: Font, size_px: int, tint := BONE, wrap := false) -> Label:
+	var n := Label.new()
+	n.text = value
+	n.add_theme_font_override("font", font)
+	n.add_theme_font_size_override("font_size", size_px)
+	n.add_theme_color_override("font_color", tint)
+	if wrap:
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(n)
+	return n
+
+
+func stack(parent: Control, spacing := 12) -> VBoxContainer:
+	var n := VBoxContainer.new()
+	parent.add_child(n)
+	n.add_theme_constant_override("separation", spacing)
+	return n
+
+
+func row(parent: Control, spacing := 12) -> HBoxContainer:
+	var n := HBoxContainer.new()
+	parent.add_child(n)
+	n.add_theme_constant_override("separation", spacing)
+	return n
+
+
+func rule(parent: Control, tint := Color("66726b")) -> void:
+	var n := ColorRect.new()
+	n.color = tint
+	n.custom_minimum_size.y = 1
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(n)
+
+
+func space(parent: Control, amount: int) -> void:
+	var n := Control.new()
+	n.custom_minimum_size.y = amount
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(n)
+
+
+func style(bg: Color, edge: Color, left := 0) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = edge
+	s.border_width_left = left
+	s.content_margin_left = 15
+	s.content_margin_right = 16
+	s.content_margin_top = 7
+	s.content_margin_bottom = 7
+	return s
+
+
+func button(parent: Control, value: String, fn: Callable, primary := false) -> Button:
+	var b := Button.new()
+	b.text = value
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.custom_minimum_size.y = 39
+	b.add_theme_font_override("font", MONO)
+	b.add_theme_font_size_override("font_size", 15)
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var bg := Color("d5cbb3") if primary else Color("202a28dc")
+		var edge := Color("ab8065") if primary else Color("59635a")
+		if state in ["hover", "focus"]:
+			bg = Color("e8dfc7") if primary else Color("424b43")
+			edge = GOLD
+		if state == "pressed":
+			bg = Color("aeb2a1")
+		if state == "disabled":
+			bg = Color("29312bb0")
+		var box := style(bg, edge, 3 if primary or state == "focus" else 1)
+		if state == "focus":
+			box.draw_center = false
+			box.set_border_width_all(2)
+		b.add_theme_stylebox_override(state, box)
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		b.add_theme_color_override(state, INK if primary else BONE)
+	parent.add_child(b)
+	b.pressed.connect(fn)
+	return b
+
+
+func graphic(parent: Control, id: String, height: float, tint: Color) -> void:
+	var n := Graphic.new()
+	n.motif = id
+	n.ink = tint
+	n.custom_minimum_size.y = height
+	parent.add_child(n)
+
+
+func bounds(n: Control, l: float, t: float, r: float, b: float) -> void:
+	n.anchor_left = l
+	n.anchor_top = t
+	n.anchor_right = r
+	n.anchor_bottom = b
+
+
+func frame(id: String, kicker: String, title: String, back: Callable) -> void:
+	clear(id)
+	fill(screen, Color("0a1112e9"))
+	var panel := PanelContainer.new()
+	screen.add_child(panel)
+	bounds(panel, .135, .075, .865, .925)
+	var bg := style(Color("1b2423"), Color("92785d"), 2)
+	for side in [SIDE_LEFT, SIDE_RIGHT]:
+		bg.set_content_margin(side, 32)
+	bg.content_margin_top = 23
+	bg.content_margin_bottom = 20
+	panel.add_theme_stylebox_override("panel", bg)
+	page = stack(panel, 9)
+	var top := row(page)
+	var k := label(top, kicker, MONO, 13, GOLD)
+	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button(top, "Return  [Esc]", back)
+	label(page, title, DISPLAY, 46)
+	rule(page)
+	var scroll := ScrollContainer.new()
+	page.add_child(scroll)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content = stack(scroll, 12)
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+func paper_entry(parent: Control, id: String) -> void:
+	var data: Array = game.chapter.entries[id]
+	var panel := PanelContainer.new()
+	parent.add_child(panel)
+	var paper := style(PAPER, Color("af9c82"), 4)
+	paper.content_margin_top = 15
+	paper.content_margin_bottom = 18
+	panel.add_theme_stylebox_override("panel", paper)
+	var col := stack(panel, 8)
+	label(col, "ECHO   /   " + data[0], MONO, 13, Color("6c5848"))
+	label(col, data[1], DISPLAY, 32, INK, true)
+	if id in ["photo", "drawing"]:
+		var picture := TextureRect.new()
+		picture.texture = (preload("res://assets/art/breakfast.png") if id == "photo" else preload("res://assets/art/house-drawing.png"))
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.custom_minimum_size.y = 167
+		col.add_child(picture)
+	else:
+		graphic(col, id, 47, Color("8c8170"))
+	label(col, data[2], MONO, 17, INK, true)
+	label(parent, "“" + data[3] + "”", ITALIC, 23, Color("c8cebe"), true)

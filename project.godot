@@ -1,0 +1,38 @@
+; WHO WAS HERE / Listening Ward
+config_version=5
+[application]
+config/name="WHO WAS HERE"
+config/description="I remember a life I never lived."
+config/version="0.1.0"
+config/icon="res://assets/art/icon.png"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.045,0.06,0.061,1)
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.5", "Forward Plus")
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1152
+window/size/window_height_override=648
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+[rendering]
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.055,0.072,0.074,1)
+
+
+[input]
+forward={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":87)]}
+back={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":83)]}
+left={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":65)]}
+right={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":68)]}
+interact={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":69)]}
+torch={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":70)]}
+crouch={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":67)]}
+sprint={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194325)]}
+view={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":86)]}
+journal={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194306)]}
+hint={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":72)]}
+pause={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194305)]}

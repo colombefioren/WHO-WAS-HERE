@@ -1,0 +1,108 @@
+extends CharacterBody3D
+
+const Model = preload("res://scripts/player/paloma_model.gd")
+var model := Model.new()
+var pivot := Node3D.new()
+var arm := SpringArm3D.new()
+var camera := Camera3D.new()
+var torch := SpotLight3D.new()
+var enabled := false
+var observer := false
+var first := false
+var crouched := false
+var sensitivity := 1.
+var invert := false
+var reduced := false
+var pitch := -.13
+var yaw := 0.0
+var step_time := 0.
+signal footfall(speed: float)
+
+
+func _ready() -> void:
+	collision_layer = 2
+	collision_mask = 1
+	floor_snap_length = .25
+	var hull := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.height = 1.68
+	capsule.radius = .265
+	hull.shape = capsule
+	hull.position.y = .845
+	add_child(hull)
+	add_child(model)
+	add_child(pivot)
+	pivot.position.y = 1.49
+	pivot.add_child(arm)
+	arm.spring_length = 2.42
+	arm.margin = .14
+	arm.collision_mask = 1
+	var camera_shape := SphereShape3D.new()
+	camera_shape.radius = .135
+	arm.shape = camera_shape
+	arm.add_excluded_object(get_rid())
+	arm.add_child(camera)
+	camera.near = .055
+	camera.fov = 66
+	pivot.add_child(torch)
+	torch.position = Vector3(.17, -.16, -.13)
+	torch.spot_range = 15
+	torch.spot_angle = 32
+	torch.spot_attenuation = .75
+	torch.light_energy = 3.15
+	torch.light_color = Color("eee1c8")
+	torch.shadow_enabled = true
+	torch.visible = false
+
+
+func aim(relative: Vector2) -> void:
+	if not enabled or observer:
+		return
+	yaw -= relative.x * .0023 * sensitivity
+	pitch = clampf(pitch - relative.y * .0023 * sensitivity * (-1 if invert else 1), -1.27, .95)
+	update_aim()
+
+
+func update_aim() -> void:
+	pivot.rotation = Vector3(pitch, yaw, 0)
+
+
+func perspective(inside: bool, feed: bool = false) -> void:
+	first = inside and not feed
+	observer = feed
+	model.visible = not first
+	if not feed:
+		camera.make_current()
+	camera.fov = 60 if first else 66
+
+
+func _physics_process(dt: float) -> void:
+	if not enabled:
+		return
+	crouched = Input.is_action_pressed("crouch")
+	var input := Input.get_vector("left", "right", "forward", "back")
+	var direction := Vector3(input.x, 0, input.y)
+	if not observer:
+		direction = direction.rotated(Vector3.UP, yaw)
+	var rate := 1.28 if crouched else (4.25 if Input.is_action_pressed("sprint") else 2.38)
+	var blend := minf(1, dt * 13)
+	velocity.x = lerpf(velocity.x, direction.x * rate, blend)
+	velocity.z = lerpf(velocity.z, direction.z * rate, blend)
+	velocity.y -= dt * 16.
+	if is_on_floor():
+		velocity.y = -.25
+	move_and_slide()
+	if direction.length_squared() > .01:
+		var angle := atan2(-direction.x, -direction.z)
+		model.rotation.y = lerp_angle(model.rotation.y, angle, 1 - exp(-dt * 12))
+	var speed := Vector2(velocity.x, velocity.z).length()
+	model.pose(dt, speed, crouched, reduced)
+	pivot.position.y = lerpf(pivot.position.y, 1.05 if crouched else 1.51, 1 - exp(-dt * 11))
+	var shoulder := 0. if first else .29
+	pivot.position.x = cos(yaw) * shoulder
+	pivot.position.z = -sin(yaw) * shoulder
+	arm.spring_length = lerpf(arm.spring_length, .015 if first else 2.42, 1 - exp(-dt * 18))
+	step_time += dt * speed
+	if step_time > 1.35:
+		step_time = 0
+		footfall.emit(speed)

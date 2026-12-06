@@ -1,0 +1,174 @@
+extends RefCounted
+## Interpret discoveries and operate the ward on behalf of the current session.
+var game
+
+
+func interact(id: String) -> void:
+	if id.is_empty():
+		return
+	if game.chapter.entries.has(id):
+		if game.ward.targets[id].detail and not game.player.first:
+			game.player.perspective(true)
+			game.ui.say("A closer look.   [ E ]  Examine", 3)
+			return
+		game.file.add_evidence(id)
+		if id == "band":
+			game.file.stages["awake"] = true
+		if id == "surf":
+			game.sound.play("room_tone", "Dialogue", -3)
+		if id == "reel" and not "Three tape strips" in game.file.inventory:
+			game.file.inventory.append("Three tape strips")
+		game.checkpoint()
+		game.ui.read_entry(id)
+		return
+	if id in game.ward.doors:
+		var gate: String = {"ward_door": "awake", "relay_door": "route", "gallery_door": "power", "archive_door": "gallery"}[id]
+		if game.file.stages.get(gate):
+			open_door(id)
+		else:
+			game.ui.say(
+				{
+					"ward_door": "A name on the cot. I want to see it before I leave.",
+					"relay_door": "Three routes branch behind this shutter. The records may tell me which to release.  [Tab]",
+					"gallery_door": "The camera release is on the dead line.",
+					"archive_door": "Three floor contacts. The observer must witness them in sequence."
+				}[id]
+			)
+		return
+	match id:
+		"station":
+			game.ui.recorder_station()
+		"survey":
+			if not "surf" in game.file.evidence:
+				game.ui.say("This machine compares a field recording against the building survey. I need a field recording.")
+			else:
+				game.ui.monitor_note = ""
+				game.ui.comparator()
+		"circuit":
+			if game.file.stages.get("power"):
+				game.ui.say("The observation line is holding at three amps.")
+			else:
+				game.ui.machine_note = ""
+				game.ui.circuitry()
+		"observer":
+			if not "index" in game.file.evidence:
+				game.ui.say("A walking test on the opposite table explains this camera.")
+			else:
+				game.file.stages["linked"] = true
+				game.checkpoint()
+				game.set_feed(true)
+				game.ui.say("I can see myself. W moves away from the lens.  [V] returns to my eyes.", 6)
+		"splicer":
+			if not "reel" in game.file.evidence:
+				game.ui.say("The take-up spindle is empty. Three loose strips lie on the archive worktable.")
+			else:
+				game.ui.machine_note = ""
+				game.ui.splicer()
+
+
+func open_door(id: String) -> void:
+	game.file.stages[id] = true
+	game.ward.set_door(id, true, true)
+	game.sound.located("shutter", game.ward.targets[id].pos, "Effects", -6)
+	game.checkpoint()
+
+
+func validate_pair(ids: Array) -> void:
+	if game.reason.contradiction(ids):
+		game.file.links = ids.duplicate()
+		game.file.stages["contradiction"] = true
+		game.checkpoint()
+		game.ui.comparison_note = "A sealed room cannot receive a child. Where did the recorder go instead?"
+		game.ui.destinations()
+	else:
+		game.ui.comparison_note = "Both observations could be true at once. One record must physically rule out the other."
+		game.ui.compare()
+
+
+func route_answer(dest: String) -> void:
+	if not "surf" in game.file.evidence:
+		game.ui.comparison_note = "I need to hear Mara's bedside reel before I can place her."
+	elif not "ductprint" in game.file.evidence:
+		game.ui.comparison_note = "It sounds like water. I can identify the actual duct by comparing the bedside tape with the acoustic survey desk in Records."
+	elif dest != "The coastal listening ward":
+		game.ui.comparison_note = "That room has no open seawater duct. The tide is present on the 18:15 reel."
+	else:
+		game.file.stages["route"] = true
+		game.ui.play()
+		open_door("relay_door")
+		game.ui.say("Sea in the duct. They took her west of the quiet rooms. The coastal relay is open.")
+		return
+	game.ui.destinations()
+
+
+func flip_circuit(i: int) -> void:
+	game.file.circuits[i] = not game.file.circuits[i]
+	game.ui.machine_note = ""
+	game.sound.play("relay", "Effects", -11)
+	game.checkpoint()
+	game.ui.circuitry()
+
+
+func energize() -> void:
+	game.ui.machine_note = game.reason.routing(game.file.circuits)
+	if not game.ui.machine_note.is_empty():
+		game.ui.circuitry()
+		return
+	game.file.stages["power"] = true
+	game.ui.play()
+	open_door("gallery_door")
+	game.ui.say("One circuit to see her. One to let her out.")
+
+
+func test_tape(selected: Array) -> void:
+	if selected != ["Sea against the duct", "Mara humming with the sea", "Dry voice in a closed room"]:
+		game.ui.machine_note = "The splice skips a generation. The sound itself comes first, then its learner, then its listener."
+		game.ui.splicer()
+		return
+	game.stop_audition()
+	game.file.stages["finished"] = true
+	game.file.add_evidence("echo")
+	game.checkpoint()
+	game.sound.play("coda", "Music", -4)
+	game.ui.finale()
+
+
+func match_duct(index: int) -> void:
+	if index != 1:
+		game.ui.monitor_note = "The first marks can be aligned, but the later impacts drift apart. Compare the spacing."
+		game.ui.comparator()
+		return
+	game.file.add_evidence("ductprint")
+	game.checkpoint()
+	game.ui.read_entry("ductprint")
+
+
+func record_own(words: String) -> void:
+	game.file.stages["own_record"] = words
+	game.sound.play("relay", "Effects", -10)
+	game.checkpoint()
+	game.ui.recorder_station()
+
+
+func room_memory() -> void:
+	if game.ui.message_time > 0:
+		return
+	var p: Vector3 = game.player.position
+	var id := ""
+	var words := ""
+	if p.x < -6. and absf(p.z) < 5.:
+		id = "residence"
+		words = "Four beds made. The blankets folded back to exactly the same place."
+	elif p.x > 6. and absf(p.z) < 5.:
+		id = "records"
+		words = "Paper swells in the damp. The shutter roll is metal."
+	elif p.z < -7.4 and p.z > -12.:
+		id = "relay"
+		words = "My hand goes to the dead switch before I see the waterline."
+	elif p.z < -28.2:
+		id = "archive"
+		words = "I know the smell of this room. I wish I didn’t."
+	if id.is_empty() or game.file.stages.get("visit_" + id):
+		return
+	game.file.stages["visit_" + id] = true
+	game.ui.say(words, 5.)

@@ -1,0 +1,178 @@
+extends "res://scripts/ui/typesetter.gd"
+
+var open_entry := ""
+var picks: Array = []
+var comparison_note := ""
+var tape: Array = []
+var machine_note := ""
+
+
+func read_entry(id: String) -> void:
+	frame("evidence", "FIELD NOTES    /    MATERIAL EVIDENCE", "Examination", play)
+	paper_entry(content, id)
+	if id == "surf":
+		button(content, "Replay room tone", func(): game.sound.play("room_tone", "Dialogue", -3))
+	button(content, "File in notebook   [Esc]", play, true)
+
+
+func notebook() -> void:
+	frame("notebook", "PALOMA    /    FIELD NOTES", "Detective notebook", play)
+	label(content, game.objective(), ITALIC, 25, PALE, true)
+	var tabs := row(content)
+	button(
+		tabs,
+		"Collected evidence",
+		func():
+			open_entry = ""
+			notebook()
+	)
+	button(tabs, "Compare records", compare, true)
+	button(tabs, "Timeline and questions", timeline)
+	if not game.file.inventory.is_empty():
+		label(content, "CARRYING    " + ", ".join(game.file.inventory), MONO, 13, GOLD, true)
+	if game.file.stages.get("route"):
+		label(content, "DEDUCTION    Mara was taken to the coastal listening ward after Q–12 was sealed.", MONO, 15, PALE, true)
+	if open_entry in game.file.evidence:
+		paper_entry(content, open_entry)
+	else:
+		if game.file.evidence.is_empty():
+			label(content, "The pages are still blank.", ITALIC, 24)
+		for id in game.file.evidence:
+			var item: Array = game.chapter.entries[id]
+			button(
+				content,
+				item[0] + "   /   " + item[1],
+				func():
+					open_entry = id
+					notebook()
+			)
+
+
+func compare() -> void:
+	frame("compare", "PALOMA    /    WORKING HYPOTHESIS", "Which records cannot both be true?", notebook)
+	label(content, "Mark two records, then test the contradiction.", ITALIC, 23, PALE, true)
+	for id in game.file.evidence:
+		var prefix := "●   " if id in picks else "○   "
+		button(content, prefix + game.chapter.entries[id][1], func(): toggle_pick(id), id in picks)
+	if not comparison_note.is_empty():
+		label(content, comparison_note, MONO, 15, GOLD, true)
+	var accept := button(content, "Test this pair", func(): game.actions.validate_pair(picks), true)
+	accept.disabled = picks.size() != 2
+	if game.file.stages.get("contradiction"):
+		button(content, "Trace Mara's destination", destinations)
+
+
+func toggle_pick(id: String) -> void:
+	if id in picks:
+		picks.erase(id)
+	elif picks.size() < 2:
+		picks.append(id)
+	else:
+		picks = [picks[1], id]
+	comparison_note = ""
+	compare()
+
+
+func destinations() -> void:
+	frame("destinations", "PALOMA    /    ROUTE RECONSTRUCTION", "Where was the second recording made?", compare)
+	label(
+		content,
+		"Q–12 was sealed twenty minutes before the transfer. Which location fits the sound on the bedside reel?",
+		ITALIC,
+		25,
+		PALE,
+		true
+	)
+	for dest in ["The inland quiet room", "The coastal listening ward", "The sealed power vault"]:
+		button(content, dest, func(): game.actions.route_answer(dest))
+	if not comparison_note.is_empty():
+		label(content, comparison_note, MONO, 15, GOLD, true)
+
+
+func circuitry() -> void:
+	frame("circuit", "COASTAL SERVICE    /    3 AMPERE BACKUP", "Distribution rack", play)
+	label(
+		content,
+		"A waterline crosses the drying cabinet. The observer requires an imaging feed and a release signal.",
+		ITALIC,
+		23,
+		PALE,
+		true
+	)
+	var used: int = 0
+	for i in 3:
+		var on: bool = game.file.circuits[i]
+		var rating: int = game.reason.LOADS[i]
+		if on:
+			used += rating
+		var desc: String = ["Imaging head", "Latch coil", "Drying cabinet"][i]
+		button(content, "%s    %d A    %s" % ["ON " if on else "OFF", rating, desc], func(): game.actions.flip_circuit(i), on)
+	label(content, "CONNECTED LOAD    %d / 3 A" % used, MONO, 16, GOLD)
+	if not machine_note.is_empty():
+		label(content, machine_note, MONO, 15, PALE, true)
+	button(content, "Energize the line", game.actions.energize, true)
+
+
+func splicer() -> void:
+	frame("splicer", "ACCESSION    /    THREE-HEAD RECORDER", "Reconstruct the teaching reel", play)
+	label(content, "Head order    Reference → Acquisition → Isolated recall", MONO, 17, GOLD, true)
+	label(
+		content,
+		"Thread the loose strips in playback order. The contents are audible and transcribed on each leader.",
+		ITALIC,
+		23,
+		PALE,
+		true
+	)
+	for strip in ["Dry voice in a closed room", "Sea against the duct", "Mara humming with the sea"]:
+		var idx := tape.find(strip)
+		button(content, ("%02d   " % (idx + 1) if idx >= 0 else "+    ") + strip, func(): choose_strip(strip), idx >= 0)
+	if not machine_note.is_empty():
+		label(content, machine_note, MONO, 15, GOLD, true)
+	var actions := row(content)
+	button(
+		actions,
+		"Remove strips",
+		func():
+			tape.clear()
+			machine_note = ""
+			splicer()
+	)
+	button(actions, "Run the reel", func(): game.actions.test_tape(tape), true).disabled = tape.size() != 3
+
+
+func choose_strip(strip: String) -> void:
+	if strip in tape:
+		tape.erase(strip)
+	else:
+		tape.append(strip)
+	game.preview_strip(strip)
+	machine_note = ""
+	splicer()
+
+
+func play() -> void:
+	pass
+
+
+func timeline() -> void:
+	frame("timeline", "PALOMA    /    EVENT ORDER", "Timeline and open questions", notebook)
+	var found := false
+	for mark in [
+		["shutter", "17:40", "The mechanical roll records Q–12 closing."],
+		["transfer", "18:00", "A handwritten entry places Mara inside Q–12."],
+		["surf", "18:15", "A field recorder picks up the tide and Mara’s voice."]
+	]:
+		if mark[0] in game.file.evidence:
+			label(content, mark[1] + "    " + mark[2], MONO, 18, BONE, true)
+			found = true
+	if not found:
+		label(content, "I have no times to place yet.", ITALIC, 24, PALE)
+	rule(content)
+	if game.file.stages.get("contradiction"):
+		label(content, "Who changed the transfer slip after the shutter closed?", ITALIC, 25, GOLD, true)
+	else:
+		label(content, "Where did the residents go?", ITALIC, 25, GOLD, true)
+	if game.file.stages.get("own_record"):
+		label(content, "PERSONAL DICTATION", MONO, 14, GOLD)
+		label(content, "“" + game.file.stages.own_record + "”", ITALIC, 25, BONE, true)

@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/investigation/chapter_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+entries = {
+"ductprint": ["ACOUSTIC SURVEY", "Source duct · west intake", "Mara’s four impacts align with survey II. The survey label identifies the west seawater intake, a listening duct that opens into the coastal ward.", "The two reels started at different times. Once I stop looking at the first mark, the space between the marks is unmistakable."],
+  "band": [
+    "PERSONAL EFFECT",
+    "Cot 04 · wrist strip",
+    "PALOMA   /   19\nObservation after auditory recall. Keep the room tone on.",
+    "The ink on my wrist has rubbed off onto the sheet. Someone has traced the letters back in."
+  ],
+  "transfer": [
+    "WARD REGISTER",
+    "Carbon transfer slip",
+    "18:00    Bed 06, Mara V.\nTransferred to the inland quiet room, Q–12. Received by staff. No recording made.",
+    "The receiving signature has gone through both sheets. The time and destination are written only on the top copy."
+  ],
+  "shutter": [
+    "MAINTENANCE LOG",
+    "Shutter witness roll",
+    "17:40    Q–12 fire shutter seated.\nOvernight seal intact. No lift recorded before morning rounds.",
+    "A steel stylus cuts this line directly into the foil. Any opening would leave a second notch."
+  ],
+  "surf": [
+    "AUDIO RECORDING",
+    "Room tone · 18:15",
+    "[Three short wave impacts. A long wash through shingle. A girl hums the same intervals.]\n“Again? The wall does it first.”",
+    "The tape leader bears Mara's bed number. Someone marked four impacts in grease pencil. The acoustic survey machine in Records may have a matching strip."
+  ],
+  "drawing": [
+    "CHILD'S DRAWING",
+    "A house with a drain",
+    "A little house sits inside a much larger house. A blue crayon line leads from the bath all the way out to sea.",
+    "On the reverse, in another hand: “She says the island breathes in through here.”"
+  ],
+  "photo": [
+    "PHOTOGRAPH",
+    "Six enamel cups",
+    "Breakfast in the residential wing. Six children turn toward the photographer. A seventh cup is held by a hand outside the frame.",
+    "Mara has scratched a tiny musical staff into her cup. There are four notes on it."
+  ],
+  "diagram": [
+    "ENGINEERING CARD",
+    "Island supply schedule",
+    "Emergency capacity: 3 A. Imaging head: 2 A. Latch coil: 1 A. Drying cabinet: 3 A.\nIn a flood, isolate heat. Keep eyes and release on separate branches.",
+    "The faint brown tide line is higher than the heater socket."
+  ],
+  "index": [
+    "CALIBRATION CARD",
+    "Walking test · observer 02",
+    "Three foot contacts, seated in order: window / instrument table / sea drain. From OBS–02 the contacts show as numbered chalk rings. Press each contact by standing inside it.",
+    "The camera reads the pale paint. From the floor it looks like salt. A moving upright figure trips the old arrest shutter while the red exposure lamp is on. Crouch or stand still until it goes dark."
+  ],
+  "note": [
+    "UNSENT LETTER",
+    "A folded paper boat",
+    "“You said to count to the next wave. I got good enough to know when it would come. Can I go home when I get one wrong?”",
+    "There is nowhere on the folded paper to write an address."
+  ],
+  "reel": [
+    "MAGNETIC TAPE",
+    "Spliced teaching reel",
+    "Three strips survived. The reference strip has only the sea. On the donor strip a child copies its rhythm. On the receiver strip a second child copies her while the sea duct is closed.",
+    "The recorder's three heads run from reference, through acquisition, to isolated recall. Re-thread the strips in that order."
+  ],
+  "echo": [
+    "SCIENTIFIC FINDING",
+    "Accession ECHO / 06 → 04",
+    "DONOR: MARA V.  /  RECEIVER: PALOMA\nInterval recognition retained without instruction. Unrequested recall persists: salt water, chipped enamel, the underside of a table.",
+    "I know the underside of that table. There is a green bird drawn there. I could put my hand on it in the dark."
+  ]
+}
+thoughts = {
+  "0": [
+    "My wrist is lighter where the strip was.",
+    "A strip of linen hangs from the cot. I could read it up close.",
+    "Read the wrist strip at the cot, then use the observation door."
+  ],
+  "1": [
+    "A room can keep time even when a person lies.",
+    "The carbon transfer slip and shutter roll disagree. What was on Mara's tape after the shutter closed?",
+    "Read the residence slip, bedside tape and shutter roll. At the Records survey desk file trace II. Link slip and roll in the notebook, then choose the coastal ward."
+  ],
+  "2": [
+    "That brown line on the cabinet is salt.",
+    "There are three amps. The camera and its release draw exactly three together.",
+    "At the relay rack, turn on imaging and latch, turn off drying, then energize the circuit."
+  ],
+  "3": [
+    "Someone left a walking test by the monitor.",
+    "The camera above the south wall can see chalk that my eyes miss. Its red lamp reacts to upright movement.",
+    "Read the calibration card, use the gallery monitor, and walk onto window 1, desk 2, drain 3 in camera view. Hold C to cross safely during red exposures."
+  ],
+  "4": [
+    "A child answers the sound. Another child answers her.",
+    "The tape box identifies reference, acquisition and recall. One strip has no voice.",
+    "Take the reel in the archive. Thread sea alone, then Mara with sea, then the dry voice. Play the result and listen to the accession."
+  ],
+  "5": [
+    "The tape has run out."
+  ]
+}
+objectives = Array[String]([
+  "Find something in the observation room that belongs to you.",
+  "Trace the last transfer from Bed 06. Compare the records in your notebook.",
+  "Restore the observation circuit in the coastal relay.",
+  "Cross the walking gallery through the eyes of OBS–02.",
+  "Reconstruct the teaching reel in the accession archive.",
+  "End of the Listening Ward."
+])

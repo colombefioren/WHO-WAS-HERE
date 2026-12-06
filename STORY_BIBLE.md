@@ -1,0 +1,22 @@
+# WHO WAS HERE
+*I remember a life I never lived.*
+
+## Author's continuity file — full campaign spoilers
+Paloma's body belongs to a nineteen-year-old young woman with caramel skin, expressive features and dark hair reaching her armpits. Her institutional clothes are worn. Play her as observant, empathetic, fiercely curious and impatient with uncertainty. She has no combat training or supernatural gifts. She wakes alone in an observation room on a rainbound island. The researchers are dead or missing. The residential beds are empty.
+
+Project ECHO initially taught skills by transferring patterns between minds. Children were chosen for their plasticity. A successful transfer of an ability could carry the donor's fears, sensory memories and preferences. These are physical transfers, governed by the apparatus. The recorded voice at the end of the opening chapter is a real child on a real tape.
+
+## Order of discovery
+1. The missing children left an ordinary paper trail with extraordinary discrepancies. The first chapter follows the trail of one listening exercise. Paloma anticipates its cadence. The juxtaposition raises a question which the accession record partially answers.
+2. Several children's abilities were transferred into Paloma. Skills she used to solve earlier puzzles have owners and histories. Give the children particular, ordinary interests and relationships.
+3. The director was dying. The children were potential hosts for complete minds, and Paloma was his intended host. A complete transfer would erase the host's personality. Let the player live for a substantial chapter with the possibility that the director occupies her body.
+4. The interruption produced a new consciousness containing fragments of several people. Neither the original Paloma nor the director survived intact in this body. The first moment of the player's life was the awakening. Every act since then belongs to this person.
+5. Near the end the badly injured woman in the medical wing calls Paloma by name. She is the original Paloma's mother. She came to stop the procedure and helped precipitate the failure. Play the rescue through tools, restored services and stabilization. Her stories are intimate and unfamiliar. Allow grief, hesitation, disclosure and gradual recognition of the new person's independent worth. No romantic interest or permanent companion precedes this meeting.
+6. A complete pre-procedure backup of the original daughter exists. Restoring her would erase the present person. One body holds one complete mind. Voluntary transfer into the stabilized mother's body requires restored equipment and sufficient technical knowledge.
+
+## Irreversible resolutions
+- **The Daughter.** Restore the original at the cost of the player's existence. The daughter recognizes her mother. As they escape, she asks how. “Someone helped us.” “Who?” Her mother stays silent. The daughter has no memory of the player's acts.
+- **The Stranger.** Destroy the backup. The new person escapes with the mother. Looking at a childhood photograph, she says, “I'm sorry I can't be her.” “Then tell me about yourself.” She begins with a memory made on the island.
+- **The Inheritance.** With rescue, stabilization, restored equipment, knowledge and consent, the mother offers her body. “Why would you do this for me? You don't even know me.” “I didn't know my daughter when she was born either.” Restore the daughter and transfer the player into the mother's body. Return player control in that body. The daughter embraces her. “Mom?” Fade before the answer.
+
+Every ending costs a consciousness. No moral rankings, secret universal rescue, simulations, supernatural causes or parallel worlds. The opening chapter ends before the identity and family revelations.
