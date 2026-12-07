@@ -109,6 +109,11 @@ func run() -> void:
 	click("Settings")
 	click("Sound")
 	click("Controls")
+	var pace_found := false
+	for slider: HSlider in game.ui.screen.find_children("*", "HSlider", true, false):
+		if slider.accessibility_name == "Walking speed":
+			pace_found = slider.min_value == 70 and slider.max_value == 140 and slider.value == game.file.settings.walking_speed
+	require(pace_found, "Controls shows the saved walking pace and range")
 	var forward_key: String = game.binding("forward")
 	click("Rebind forward    " + forward_key)
 	key(KEY_E)
@@ -136,8 +141,13 @@ func run() -> void:
 	require(game.ui.trail_marker.visible, "Wristband waypoint")
 	await walk(-1, 9.45)
 	collect("band")
+	for i in 30:
+		await physics_frame
 	key(KEY_V)
-	require(not game.player.first, "Third person")
+	require(not game.player.first and not game.player.model.visible, "Camera clears Paloma before showing her")
+	for i in 20:
+		await physics_frame
+	require(game.player.model.visible, "Third person restores Paloma")
 	await walk(0, 6.55)
 	use("ward_door")
 	await walk(0, 3.25)

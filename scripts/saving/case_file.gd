@@ -6,6 +6,7 @@ var evidence: Array = []
 var stages: Dictionary = {}
 var settings := {
 	"sensitivity": 1.0,
+	"walking_speed": 100.0,
 	"invert": false,
 	"brightness": 1.0,
 	"motion": true,

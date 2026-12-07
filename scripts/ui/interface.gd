@@ -251,6 +251,7 @@ func settings() -> void:
 			for k in ["master", "ambient", "effects", "dialogue", "music"]:
 				slider(k.capitalize(), k, 0, 1, .05)
 		"Controls":
+			slider("Walking speed", "walking_speed", 70, 140, 5, "%.0f%%")
 			slider("Mouse sensitivity", "sensitivity", .35, 2.5, .05)
 			toggle("Invert vertical look", "invert")
 			label(
@@ -278,11 +279,12 @@ func binding_screen(k: String, note := "") -> void:
 		label(content, note, ITALIC, 22, GOLD, true)
 
 
-func slider(title_s: String, key: String, low: float, high: float, step: float) -> void:
+func slider(title_s: String, key: String, low: float, high: float, step: float, value_format := "%.2f") -> void:
 	var line := row(content, 16)
 	var l := label(line, title_s, MONO, 16)
 	l.custom_minimum_size.x = 235
 	var bar := HSlider.new()
+	bar.accessibility_name = title_s
 	bar.min_value = low
 	bar.max_value = high
 	bar.step = step
@@ -290,10 +292,10 @@ func slider(title_s: String, key: String, low: float, high: float, step: float) 
 	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.custom_minimum_size.y = 36
 	line.add_child(bar)
-	var val := label(line, "%.2f" % bar.value, MONO, 14, GOLD)
+	var val := label(line, value_format % bar.value, MONO, 14, GOLD)
 	bar.value_changed.connect(
 		func(v):
-			val.text = "%.2f" % v
+			val.text = value_format % v
 			game.option(key, v)
 	)
 

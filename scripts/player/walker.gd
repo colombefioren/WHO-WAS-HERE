@@ -2,7 +2,7 @@ extends CharacterBody3D
 
 const Model = preload("res://scripts/player/paloma_model.gd")
 # Ground speeds in metres per second.
-const WALK_SPEED := 2.05
+const WALK_SPEED := 2.35
 const SPRINT_SPEED := 3.75
 const CROUCH_SPEED := .90
 var model := Model.new()
@@ -14,11 +14,13 @@ var enabled := false
 var observer := false
 var first := false
 var crouched := false
+var walk_multiplier := 1.0
 var sensitivity := 1.
 var invert := false
 var reduced := false
 var pitch := -.13
 var yaw := 0.0
+var shoulder_offset := .29
 var step_time := 0.
 signal footfall(speed: float)
 
@@ -72,9 +74,10 @@ func update_aim() -> void:
 
 
 func perspective(inside: bool, feed: bool = false) -> void:
+	var leaving_inspection := first and not inside
 	first = inside and not feed
 	observer = feed
-	model.visible = not first
+	model.visible = observer or (not first and (not leaving_inspection or camera.position.z >= .38))
 	if not feed:
 		camera.make_current()
 	camera.fov = 60 if first else 66
@@ -88,7 +91,7 @@ func _physics_process(dt: float) -> void:
 	var direction := Vector3(input.x, 0, input.y)
 	if not observer:
 		direction = direction.rotated(Vector3.UP, yaw)
-	var rate := CROUCH_SPEED if crouched else (SPRINT_SPEED if Input.is_action_pressed("sprint") else WALK_SPEED)
+	var rate := CROUCH_SPEED if crouched else (SPRINT_SPEED if Input.is_action_pressed("sprint") else WALK_SPEED * walk_multiplier)
 	var blend := minf(1, dt * 13)
 	velocity.x = lerpf(velocity.x, direction.x * rate, blend)
 	velocity.z = lerpf(velocity.z, direction.z * rate, blend)
@@ -96,16 +99,20 @@ func _physics_process(dt: float) -> void:
 	if is_on_floor():
 		velocity.y = -.25
 	move_and_slide()
-	if direction.length_squared() > .01:
-		var angle := atan2(-direction.x, -direction.z)
+	var ground_velocity := Vector2(get_real_velocity().x, get_real_velocity().z)
+	var speed := ground_velocity.length()
+	if speed > .11:
+		var angle := atan2(-ground_velocity.x, -ground_velocity.y)
 		model.rotation.y = lerp_angle(model.rotation.y, angle, 1 - exp(-dt * 12))
-	var speed := Vector2(get_real_velocity().x, get_real_velocity().z).length()
 	model.pose(dt, speed, crouched, reduced)
 	pivot.position.y = lerpf(pivot.position.y, 1.05 if crouched else 1.51, 1 - exp(-dt * 11))
-	var shoulder := 0. if first else .29
-	pivot.position.x = cos(yaw) * shoulder
-	pivot.position.z = -sin(yaw) * shoulder
+	shoulder_offset = lerpf(shoulder_offset, 0. if first else .29, 1 - exp(-dt * 18))
+	pivot.position.x = cos(yaw) * shoulder_offset
+	pivot.position.z = -sin(yaw) * shoulder_offset
 	arm.spring_length = lerpf(arm.spring_length, .015 if first else 2.42, 1 - exp(-dt * 18))
+	# The spring arm may be shortened by a wall when leaving inspection view.
+	var clearance := .26 if model.visible else .38
+	model.visible = observer or (not first and camera.position.z >= clearance)
 	step_time += dt * speed
 	var step_length := .64 if crouched else (1.27 if speed >= 2.55 else .77)
 	if step_time >= step_length:

@@ -231,6 +231,7 @@ func apply_settings() -> void:
 	ward.environment.volumetric_fog_enabled = file.settings.quality and advanced
 	if not is_instance_valid(player):
 		return
+	player.walk_multiplier = clampf(file.settings.walking_speed, 70., 140.) / 100.
 	player.sensitivity = file.settings.sensitivity
 	player.invert = file.settings.invert
 	player.reduced = not file.settings.motion

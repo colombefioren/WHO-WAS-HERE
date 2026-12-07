@@ -54,5 +54,5 @@ func pose(dt: float, speed: float, crouch: bool, _quiet: bool) -> void:
 		clip = "Walk"
 	if motion.current_animation != clip:
 		motion.play(clip, .18)
-	motion.speed_scale = clampf(speed / (.97 * float(CADENCE[clip])), .45, 1.75) if CADENCE.has(clip) else 1.
+	motion.speed_scale = clampf(speed / (.97 * float(CADENCE[clip])), .45, 2.05) if CADENCE.has(clip) else 1.
 	motion.advance(dt)

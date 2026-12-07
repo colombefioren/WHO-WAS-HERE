@@ -27,6 +27,10 @@ The source, extracted Linux game and extracted Windows game all passed a continu
 - The main menu uses a single transport key to start. Scanned furniture and equipment, turned greenhouse pots, displaced ocean swells, breaking foam and intertidal rock shelves are in the playable ward.
 - The case-file checks and the complete input walkthrough passed. The same walkthrough passed from freshly extracted native Linux and Windows-under-Wine ZIPs, including an invalid plug pair, the correct call, progressive hints, a world marker, file persistence and both chapter codas. Both ZIPs passed integrity checks. Runtime frames and the walking animation are under docs/screenshots. Forward+ and OpenGL Compatibility both rendered the coast on Intel Iris Xe. A secondary-viewport OpenGL capture logged two texture allocations at shutdown. The normal Quit button exited cleanly.
 
+## Walking pace and camera clearance
+
+The Controls tab saves normal walking pace from 70% to 140%. At 100%, Paloma crosses 2.35 metres per second. Shift runs at 3.75 m/s and crouch moves at 0.90 m/s. Turns follow her actual ground movement, including when she slides along a wall. On leaving inspection, the shoulder offset eases out and her model reappears once the lens clears her head.
+
 ## Known limitations
 
 - This release contains the first chapter. The medical rescue, mother’s consent, full-body transfer and three campaign endings are specified in the story bible for later milestones.
