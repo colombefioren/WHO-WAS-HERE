@@ -10,6 +10,17 @@ const reason = preload("res://scripts/investigation/reasoning.gd")
 const chapter = preload("res://resources/listening_ward.tres")
 const MOVES = {"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D}
 const ARROWS = {"forward": KEY_UP, "back": KEY_DOWN, "left": KEY_LEFT, "right": KEY_RIGHT}
+const ACTION_NAMES = {
+	"forward": "Move forward",
+	"back": "Move back",
+	"left": "Move left",
+	"right": "Move right",
+	"interact": "Interact",
+	"torch": "Flashlight",
+	"crouch": "Crouch",
+	"view": "Perspective",
+	"hint": "Hint"
+}
 var actions := preload("res://scripts/investigation/case_actions.gd").new()
 var file := CaseFile.new()
 var sound := Soundscape.new()
@@ -69,9 +80,7 @@ func title_view() -> void:
 		optics.dof_blur_amount = .13
 		lens.attributes = optics
 	lens.make_current()
-	var advanced := RenderingServer.get_current_rendering_method() == "forward_plus"
-	ward.environment.volumetric_fog_enabled = advanced and file.settings.quality
-	ward.environment.tonemap_exposure = file.settings.brightness
+	apply_settings()
 
 
 func begin(resume: bool) -> void:
@@ -117,7 +126,7 @@ func begin(resume: bool) -> void:
 		ui.glass_ending()
 	elif file.stages.get("finished") and not file.stages.get("glass_started"):
 		ui.finale()
-	elif file.stages.get("linked") and in_gallery():
+	elif feed_available():
 		set_feed(true)
 
 
@@ -182,12 +191,14 @@ func binding(action: String) -> String:
 
 func bind_key(code: int) -> void:
 	if not ((code >= KEY_A and code <= KEY_Z) or code in ARROWS.values()):
+		ui.binding_screen(rebind, "Choose a letter or an arrow key.")
 		return
 	for a in InputMap.get_actions():
 		if a == rebind or a.begins_with("ui_"):
 			continue
 		for e in InputMap.action_get_events(a):
 			if e is InputEventKey and e.physical_keycode == code:
+				ui.binding_screen(rebind, "%s already controls %s." % [OS.get_keycode_string(code), ACTION_NAMES.get(a, a)])
 				return
 	var config := ConfigFile.new()
 	config.load("user://keys.cfg")
@@ -207,16 +218,19 @@ func option(key: String, value: Variant) -> void:
 func apply_settings() -> void:
 	sound.mix(file.settings)
 	get_viewport().scaling_3d_scale = 1.0 if file.settings.quality else .72
+	if not is_instance_valid(ward):
+		return
+	# The title backdrop previews brightness and fog as soon as they change.
+	var advanced := RenderingServer.get_current_rendering_method() == "forward_plus"
+	ward.environment.tonemap_exposure = file.settings.brightness
+	ward.environment.volumetric_fog_enabled = file.settings.quality and advanced
 	if not is_instance_valid(player):
 		return
 	player.sensitivity = file.settings.sensitivity
 	player.invert = file.settings.invert
 	player.reduced = not file.settings.motion
-	ward.environment.tonemap_exposure = file.settings.brightness
 	ward.sunlight.directional_shadow_max_distance = 85 if file.settings.quality else 32
 	player.torch.shadow_enabled = file.settings.quality
-	var advanced := RenderingServer.get_current_rendering_method() == "forward_plus"
-	ward.environment.volumetric_fog_enabled = file.settings.quality and advanced
 	ward.environment.ssao_enabled = file.settings.quality and advanced
 	ward.weather.visible = file.settings.quality
 
@@ -267,7 +281,7 @@ func _input(event: InputEvent) -> void:
 		elif event.is_action_pressed("view"):
 			if player.observer:
 				set_feed(false)
-			elif file.stages.get("linked") and in_gallery() and player.first:
+			elif feed_available() and player.first:
 				set_feed(true)
 			else:
 				player.perspective(not player.first)
@@ -318,6 +332,9 @@ func refresh_targets() -> void:
 	for id in ward.targets:
 		if id in ward.doors and file.stages.get(id):
 			continue
+		# The terminal is already linked while its feed is on screen.
+		if id == "observer" and player.observer:
+			continue
 		var item: Dictionary = ward.targets[id]
 		var delta: Vector3 = item.pos - eye
 		var distance := delta.length()
@@ -339,6 +356,12 @@ func refresh_targets() -> void:
 
 func in_gallery() -> bool:
 	return player.position.z < -15.12 and player.position.z > -27.05
+
+
+# The observer camera only runs while the walking test is live.
+func feed_available() -> bool:
+	var s := file.stages
+	return s.get("linked", false) and s.get("power", false) and not s.get("gallery", false) and in_gallery()
 
 
 func set_feed(on: bool) -> void:

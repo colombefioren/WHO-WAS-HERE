@@ -1,6 +1,10 @@
 extends CharacterBody3D
 
 const Model = preload("res://scripts/player/paloma_model.gd")
+# Ground speeds in metres per second.
+const WALK_SPEED := 2.05
+const SPRINT_SPEED := 3.75
+const CROUCH_SPEED := .90
 var model := Model.new()
 var pivot := Node3D.new()
 var arm := SpringArm3D.new()
@@ -84,7 +88,7 @@ func _physics_process(dt: float) -> void:
 	var direction := Vector3(input.x, 0, input.y)
 	if not observer:
 		direction = direction.rotated(Vector3.UP, yaw)
-	var rate := .90 if crouched else (3.75 if Input.is_action_pressed("sprint") else 1.58)
+	var rate := CROUCH_SPEED if crouched else (SPRINT_SPEED if Input.is_action_pressed("sprint") else WALK_SPEED)
 	var blend := minf(1, dt * 13)
 	velocity.x = lerpf(velocity.x, direction.x * rate, blend)
 	velocity.z = lerpf(velocity.z, direction.z * rate, blend)

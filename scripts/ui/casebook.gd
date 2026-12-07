@@ -35,6 +35,8 @@ func notebook() -> void:
 	label(left, "Paloma’s notebook", SERIF, 35, INK, true)
 	label(left, game.objective(), ITALIC, 23, INK, true)
 	rule(left, Color("76664f88"))
+	if open_entry not in game.file.evidence and not game.file.evidence.is_empty():
+		open_entry = game.file.evidence.back()
 	for id in game.file.evidence:
 		var words: String = game.chapter.entries[id][1]
 		var entry_button := button(
@@ -47,8 +49,6 @@ func notebook() -> void:
 		entry_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if id == open_entry:
 			entry_button.add_theme_font_override("font", ITALIC)
-	if open_entry not in game.file.evidence and not game.file.evidence.is_empty():
-		open_entry = game.file.evidence.back()
 	if open_entry in game.file.evidence:
 		var record: Array = game.chapter.entries[open_entry]
 		label(right, record[0].capitalize(), ITALIC, 20, Color("70513c"))

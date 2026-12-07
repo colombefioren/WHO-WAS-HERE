@@ -267,9 +267,11 @@ func settings() -> void:
 				)
 
 
-func binding_screen(k: String) -> void:
+func binding_screen(k: String, note := "") -> void:
 	frame("binding", "INPUT    /    MOVEMENT", "Rebind " + k, settings)
 	label(content, "Press an unused letter or arrow key. Escape cancels.", MONO, 17, PALE, true)
+	if not note.is_empty():
+		label(content, note, ITALIC, 22, GOLD, true)
 
 
 func slider(title_s: String, key: String, low: float, high: float, step: float) -> void:

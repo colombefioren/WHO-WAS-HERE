@@ -100,9 +100,22 @@ func run() -> void:
 	await process_frame
 	require(game.ui.mode == "title", "Title")
 	await snap("01-title")
+	var saved_brightness: float = game.file.settings.brightness
+	game.file.settings.brightness = 1.4
+	game.apply_settings()
+	require(is_equal_approx(game.ward.environment.tonemap_exposure, 1.4), "Title previews brightness")
+	game.file.settings.brightness = saved_brightness
+	game.apply_settings()
 	click("Settings")
 	click("Sound")
 	click("Controls")
+	var forward_key: String = game.binding("forward")
+	click("Rebind forward    " + forward_key)
+	key(KEY_E)
+	require(game.ui.mode == "binding" and game.binding("forward") == forward_key, "Rejected key keeps the binding")
+	var told: bool = game.ui.screen.find_children("*", "Label", true, false).any(func(l): return l.text == "E already controls Interact.")
+	require(told, "Explain why a key was rejected")
+	key(KEY_ESCAPE)
 	key(KEY_ESCAPE)
 	click("Play")
 	require(game.ui.mode == "awakening", "Awakening")
@@ -175,7 +188,12 @@ func run() -> void:
 	click("File this match")
 	require("ductprint" in game.file.evidence, "Survey evidence")
 	key(KEY_ESCAPE)
+	game.ui.open_entry = ""
 	key(KEY_TAB)
+	var marked: Array = game.ui.screen.find_children("*", "Button", true, false).filter(
+		func(b): return b.text == game.chapter.entries[game.file.evidence.back()][1]
+	)
+	require(marked.size() == 1 and marked[0].get_theme_font("font") == game.ui.ITALIC, "Notebook marks the open entry")
 	click("Compare records")
 	game.ui.toggle_pick("band")
 	game.ui.toggle_pick("shutter")
@@ -216,6 +234,13 @@ func run() -> void:
 	await walk(2.4, -16.4)
 	use("observer")
 	require(game.player.observer and game.ward.camera_feed.current, "Observer view")
+	game.refresh_targets()
+	require(game.target_id != "observer", "Linked terminal still offered while watching its feed")
+	await walk(-2.53, -16.65)
+	collect("index")
+	require(not game.ward.camera_feed.current and game.ward.marks.all(func(m): return not m.visible), "Feed overlays left on after a closer look")
+	key(KEY_V)
+	require(game.player.observer and game.ward.camera_feed.current, "Return to the observer feed")
 	await snap("03-observer")
 	Input.action_press("crouch")
 	var first: Vector3 = game.ward.contacts[0]
@@ -234,6 +259,9 @@ func run() -> void:
 		await walk(p.x, p.z)
 	Input.action_release("crouch")
 	require(game.file.stages.get("gallery", false), "Contact sequence")
+	key(KEY_V)
+	key(KEY_V)
+	require(not game.player.observer and not game.player.first, "Spent observer feed reopened")
 	await walk(0, -28.7)
 	await walk(-1.72, -30.2)
 	collect("reel")
