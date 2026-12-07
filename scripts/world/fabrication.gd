@@ -129,7 +129,7 @@ func palette() -> void:
 	var pane: StandardMaterial3D = mats["pane"]
 	pane.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	pane.albedo_color = Color(.33, .39, .39, .3)
-	pane.roughness = .12
+	pane.roughness = .34
 	pane.metallic = .2
 
 
@@ -299,6 +299,8 @@ func light(p: Vector3, tint: Color, energy: float, radius: float, shadow := fals
 	l.light_energy = energy
 	l.omni_range = radius
 	l.omni_attenuation = 1.15
+	# The fittings are long tubes, not points: a point's hard glint on glass and wet floor gives it away.
+	l.light_specular = .16
 	l.shadow_enabled = shadow
 	l.distance_fade_enabled = true
 	l.distance_fade_begin = 16.0
