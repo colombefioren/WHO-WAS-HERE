@@ -117,7 +117,7 @@ func begin(resume: bool) -> void:
 		ui.glass_ending()
 	elif file.stages.get("finished") and not file.stages.get("glass_started"):
 		ui.finale()
-	elif file.stages.get("linked") and in_gallery():
+	elif feed_available():
 		set_feed(true)
 
 
@@ -267,7 +267,7 @@ func _input(event: InputEvent) -> void:
 		elif event.is_action_pressed("view"):
 			if player.observer:
 				set_feed(false)
-			elif file.stages.get("linked") and in_gallery() and player.first:
+			elif feed_available() and player.first:
 				set_feed(true)
 			else:
 				player.perspective(not player.first)
@@ -342,6 +342,12 @@ func refresh_targets() -> void:
 
 func in_gallery() -> bool:
 	return player.position.z < -15.12 and player.position.z > -27.05
+
+
+# The observer camera only runs while the walking test is live.
+func feed_available() -> bool:
+	var s := file.stages
+	return s.get("linked", false) and s.get("power", false) and not s.get("gallery", false) and in_gallery()
 
 
 func set_feed(on: bool) -> void:
