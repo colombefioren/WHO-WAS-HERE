@@ -13,10 +13,16 @@ Godot 4.5.1 imported the project and exported both x86-64 release presets. The s
 
 Rendered the title, awakening, observation room, surveillance feed and acoustic comparator in the packaged Linux game with both Forward+ and OpenGL Compatibility. Four release screenshots are in docs/screenshots. Both archives passed ZIP integrity checks and include the executable, its matching PCK, a Compatibility launcher, instructions and notices.
 
+## Salt Glass release verification — v0.2.0
+
+The archive now opens onto the conservatory. Its three linked experiments test spatial routing, inference from equal-pan comparisons and botanical print registration. The balance can be investigated in any number of readings. Inez’s optional two-weighing challenge works for all six sleeve placements. The main menu now looks across a physical workbench and the notebook opens to two paper pages. The conservatory uses a coastal sky panorama, scanned plants and fixtures, cloth shades and a rigged Paloma.
+
+The source, extracted Linux game and extracted Windows game all passed a continuous input-driven walkthrough from the title to the second accession. The Windows check ran under Wine 11. A regression test saves midway through each of the first two benches and restores both. It also rejects dry linen, an unproven sleeve, a disproven sleeve and wrong or reversed impressions. A separate case-file test verifies the two-weighing strategy for every possible glass sleeve. Both release ZIPs passed integrity checks. Captured the released Linux executable with Forward+ and OpenGL Compatibility. Inspected the fitted character at rest, in stride and crouched. The face uses the source mesh and maps without a facial animation rig.
+
 ## Known limitations
 
 - This release contains the first chapter. The medical rescue, mother’s consent, full-body transfer and three campaign endings are specified in the story bible for later milestones.
-- Paloma uses a replaceable articulated model and procedural movement. Facial acting, recorded dialogue and production character animation remain outstanding.
+- Paloma uses a customized, rigged version of Mint’s Realistic Woman and a procedural skeletal gait. Facial acting, recorded dialogue and production character animation remain outstanding.
 - The 15–25 minute duration is a design target. A blind human playtest and a native Windows hardware session remain outstanding.
 - Keyboard and mouse are supported. The input actions can support a later controller pass. The current release provides movement rebinding.
 - The saved checkpoint is local and single-slot. New Investigation asks before replacing it.

@@ -48,6 +48,32 @@ func _ready() -> void:
 	ui.title()
 
 
+func title_view() -> void:
+	if is_instance_valid(world_root) and not is_instance_valid(player):
+		return
+	unload_ward()
+	world_root = Node3D.new()
+	add_child(world_root)
+	ward = Ward.new()
+	world_root.add_child(ward)
+	var lens := Camera3D.new()
+	world_root.add_child(lens)
+	lens.position = Vector3(-1.53, 1.45, -41.84)
+	lens.look_at(Vector3(-4.40, 1.30, -43.05))
+	lens.fov = 42
+	if RenderingServer.get_current_rendering_method() == "forward_plus" and file.settings.quality:
+		var optics := CameraAttributesPractical.new()
+		optics.dof_blur_far_enabled = true
+		optics.dof_blur_far_distance = 3.2
+		optics.dof_blur_far_transition = 4.5
+		optics.dof_blur_amount = .13
+		lens.attributes = optics
+	lens.make_current()
+	var advanced := RenderingServer.get_current_rendering_method() == "forward_plus"
+	ward.environment.volumetric_fog_enabled = advanced and file.settings.quality
+	ward.environment.tonemap_exposure = file.settings.brightness
+
+
 func begin(resume: bool) -> void:
 	if resume:
 		if not file.restore():
@@ -86,7 +112,9 @@ func begin(resume: bool) -> void:
 		player.model.pose(.8, 0., true, true)
 		sound.play("breath", "Effects", -4)
 		ui.awakening()
-	elif file.stages.get("finished"):
+	elif file.stages.get("glass_done"):
+		ui.glass_ending()
+	elif file.stages.get("finished") and not file.stages.get("glass_started"):
 		ui.finale()
 	elif file.stages.get("linked") and in_gallery():
 		set_feed(true)
@@ -194,6 +222,11 @@ func _input(event: InputEvent) -> void:
 			ui.notebook()
 		else:
 			ui.play()
+	elif (
+		event.is_action_pressed("hint")
+		and ui.mode in ["notebook", "comparator", "splicer", "contact", "balance", "rinse", "circuit", "compare", "destinations", "hint"]
+	):
+		ui.hint()
 	elif running:
 		if event.is_action_pressed("interact"):
 			refresh_targets()

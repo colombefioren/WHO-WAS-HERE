@@ -4,6 +4,7 @@ const CONCRETE = preload("res://shaders/concrete.gdshader")
 const LETTERS = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
 var mats := {}
 var cubes := {}
+var rods := {}
 var round_mesh := CylinderMesh.new()
 var box_mesh := BoxMesh.new()
 
@@ -30,6 +31,33 @@ func concrete(id: String, color: String, wet: float, tile := false) -> void:
 	mats[id] = m
 
 
+func surface_maps(folder: String, tint: Color, meters: float, normal_strength: float, roughness: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	var path := "res://assets/coast/" + folder + "/"
+	m.albedo_color = tint
+	m.albedo_texture = load(path + "Diffuse.jpg")
+	m.normal_enabled = true
+	m.normal_texture = load(path + "nor_gl.jpg")
+	m.normal_scale = normal_strength
+	m.roughness_texture = load(path + "Rough.jpg")
+	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	m.roughness = roughness
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE / meters
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+
+func prop(scene: PackedScene, p: Vector3, yaw := 0., s := Vector3.ONE) -> Node3D:
+	var n: Node3D = scene.instantiate()
+	add_child(n)
+	n.position = p
+	n.rotation.y = yaw
+	n.scale = s
+	return n
+
+
 func palette() -> void:
 	round_mesh.radial_segments = 16
 	round_mesh.rings = 1
@@ -54,6 +82,12 @@ func palette() -> void:
 	material("tube", "c3d8ce", 0, 2.0)
 	material("red", "ac4a34", 0, 1.15)
 	material("screen", "7d9e88", 0, 0.65)
+	mats["concrete"] = surface_maps("peeling_painted_wall", Color("b1b9af"), 2.65, .84, .88)
+	mats["wainscot"] = surface_maps("peeling_painted_wall", Color("647b73"), 2.65, .65, .78)
+	mats["floor"] = surface_maps("worn_tile_floor", Color("88928c"), 2.1, .92, .44)
+	mats["iron"] = surface_maps("rusty_metal_02", Color("62706b"), 1.85, .58, .78)
+	mats["iron"].metallic = .47
+	mats["wood"] = surface_maps("dark_wooden_planks", Color("b6ac92"), 1.85, .65, .68)
 
 
 func body_box(p: Vector3, s: Vector3, parent: Node3D = self) -> StaticBody3D:
@@ -70,36 +104,43 @@ func body_box(p: Vector3, s: Vector3, parent: Node3D = self) -> StaticBody3D:
 
 func box(p: Vector3, s: Vector3, mat: String, solid := false, rot := Vector3.ZERO) -> void:
 	var transform3 := Transform3D(Basis.from_euler(rot).scaled_local(s), p)
-	if not cubes.has(mat):
-		cubes[mat] = []
-	cubes[mat].append(transform3)
+	store_instance(cubes, mat, transform3)
 	if solid:
 		body_box(p, s).rotation = rot
 
 
-func bake_boxes() -> void:
-	for mat in cubes:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = box_mesh
-		mm.instance_count = cubes[mat].size()
-		for i in mm.instance_count:
-			mm.set_instance_transform(i, cubes[mat][i])
-		var node := MultiMeshInstance3D.new()
-		node.multimesh = mm
-		node.material_override = mats[mat]
-		add_child(node)
-	cubes.clear()
+func store_instance(groups: Dictionary, mat: String, placement: Transform3D) -> void:
+	var sector := Vector2i(floori(placement.origin.x / 12.), floori(placement.origin.z / 12.))
+	if not groups.has(sector):
+		groups[sector] = {}
+	var materials: Dictionary = groups[sector]
+	if not materials.has(mat):
+		materials[mat] = []
+	materials[mat].append(placement)
+
+
+func bake_geometry(groups: Dictionary, mesh: Mesh) -> void:
+	for materials: Dictionary in groups.values():
+		for mat in materials:
+			var instances: Array = materials[mat]
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = mesh
+			mm.instance_count = instances.size()
+			for i in instances.size():
+				mm.set_instance_transform(i, instances[i])
+			var node := MultiMeshInstance3D.new()
+			node.multimesh = mm
+			node.material_override = mats[mat]
+			add_child(node)
+	groups.clear()
 
 
 func rod(a: Vector3, b: Vector3, r: float, mat: String) -> void:
-	var m := MeshInstance3D.new()
-	m.mesh = round_mesh
-	m.material_override = mats[mat]
-	add_child(m)
 	var axis := (b - a).normalized()
 	var side := axis.cross(Vector3.FORWARD if absf(axis.z) < 0.9 else Vector3.UP).normalized()
-	m.transform = Transform3D(Basis(side * r * 2, axis * a.distance_to(b) * 0.5, side.cross(axis) * r * 2), (a + b) * 0.5)
+	var basis := Basis(side * r * 2, axis * a.distance_to(b) * 0.5, side.cross(axis) * r * 2)
+	store_instance(rods, mat, Transform3D(basis, (a + b) * .5))
 
 
 func sign3(value: String, p: Vector3, angle := 0.0, size := 0.007, color := Color("d8d3b9")) -> Label3D:

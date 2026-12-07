@@ -1,4 +1,4 @@
-extends "res://scripts/world/furnishings.gd"
+extends "res://scripts/world/salt_house.gd"
 
 var targets := {}
 var doors := {}
@@ -25,29 +25,50 @@ func _ready() -> void:
 	room(Vector2(10, 0), Vector2(10.4, 10), ["w"], ["e"], 4.5)
 	room(Vector2(0, -10), Vector2(9.6, 10), ["n", "s"], ["w"], 4.8)
 	room(Vector2(0, -21), Vector2(12, 12), ["n", "s"], ["w", "e"], 8.9)
-	room(Vector2(0, -31), Vector2(9.6, 8), ["s"], ["n"], 4.65)
+	room(Vector2(0, -31), Vector2(9.6, 8), ["s", "n"], [], 4.65)
 	observation()
 	records_and_residence()
 	relay_and_gallery()
 	archive()
+	conservatory()
+	door("glass_door", "Specimen house", -35.)
+	target("rinse", "Turn the rinse rack", Vector3(-2.85, 1.05, -38.9))
+	target("balance", "Use the specimen balance", Vector3(2.85, 1.16, -38.9))
+	target("envelope", "Read the seed envelope", Vector3(-2.10, 1.02, -42.84), true)
+	target("specimen", "Examine the pressed fern", Vector3(2.28, 1.0, -47.55), true)
+	target("lightframe", "Lift the contact frame", Vector3(.45, 1.10, -50.60))
+	prop(preload("res://assets/models/vintage_cabinet_01.glb"), Vector3(2.78, 0, 11.98), PI)
+	body_box(Vector3(2.78, 1., 11.98), Vector3(1.94, 2., .53))
+	prop(preload("res://assets/models/industrial_caged_sconce.glb"), Vector3(.98, 2.35, 5.16))
+	prop(preload("res://assets/models/industrial_caged_sconce.glb"), Vector3(1.38, 2.3, -4.84))
 	set_dressing()
 	build_exposure_head()
 	scan_light.visible = false
-	bake_boxes()
+	bake_geometry(cubes, box_mesh)
+	bake_geometry(rods, round_mesh)
 
 
 func sky_and_sea() -> void:
 	environment = Environment.new()
-	environment.background_mode = Environment.BG_COLOR
+	var sky := Sky.new()
+	var sky_mat := PanoramaSkyMaterial.new()
+	sky_mat.panorama = preload("res://assets/coast/kloofendal_28d_misty_puresky.hdr")
+	sky.sky_material = sky_mat
+	environment.sky = sky
+	environment.background_mode = Environment.BG_SKY
+	environment.background_energy_multiplier = .88
+	environment.sky_rotation.y = 1.2
 	environment.background_color = Color("849493")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("a1b0b3")
 	environment.ambient_light_energy = .31
-	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	environment.fog_enabled = true
-	environment.fog_light_color = Color("687b7b")
+	environment.fog_light_color = Color("9daead")
 	environment.fog_density = .008
-	environment.volumetric_fog_density = .035
+	environment.volumetric_fog_density = .028
+	environment.volumetric_fog_albedo = Color("bccbd0")
+	environment.volumetric_fog_anisotropy = .62
 	environment.volumetric_fog_length = 42
 	environment.volumetric_fog_ambient_inject = .24
 	environment.ssao_radius = .7
@@ -58,9 +79,10 @@ func sky_and_sea() -> void:
 	add_child(w)
 	sunlight = DirectionalLight3D.new()
 	add_child(sunlight)
-	sunlight.rotation_degrees = Vector3(-27, -72, 0)
-	sunlight.light_color = Color("dbe1cc")
-	sunlight.light_energy = 2.15
+	sunlight.rotation_degrees = Vector3(-17, 68, 0)
+	sunlight.light_color = Color("e3e5d8")
+	sunlight.light_energy = 3.05
+	sunlight.light_volumetric_fog_energy = 1.85
 	sunlight.shadow_enabled = true
 	sunlight.directional_shadow_max_distance = 85
 	var sea := MeshInstance3D.new()

@@ -64,3 +64,4 @@ func populate() -> void:
 	located("sea", Vector3(-15, 1, -1), "Ambient", -4, true)
 	located("vent", Vector3(0, 3, -11), "Ambient", -12, true)
 	located("sea", Vector3(8, 2, -23), "Ambient", -7, true)
+	located("rain", Vector3(-5, 4, -43), "Ambient", -7, true)

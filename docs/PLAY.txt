@@ -19,4 +19,6 @@ Your choices and progress are saved locally. The pause menu also offers
 a manual checkpoint. Sound clues have written and visual equivalents.
 
 Colombe Fioren · Godot Engine 4.5.1
-This download contains the opening chapter of WHO WAS HERE.
+The archive ending now opens into Inez’s glasshouse. Each new bench saves
+your work. Press H at a bench for a thought; Esc takes you back to the same
+setup. An existing completed ward checkpoint can continue into the glasshouse.

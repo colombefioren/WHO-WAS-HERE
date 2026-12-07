@@ -20,3 +20,9 @@ The notebook records materials and accepts revisable hypotheses. Both temporal c
 The gallery sampler cycles through standby, amber warning, and red exposure. Continuous upright movement during exposure triggers the arrest shutter and pushes the player back to the landing. Crouching or stopping is safe. Completed contacts survive. No chase demands fast reflexes.
 
 Silence surrounds the accession file. The opening only establishes transfer of a learned skill and an unexpected recollection. The campaign's identity and family revelations belong to later chapters.
+
+## Inez’s glasshouse
+
+An archivist kept the prints dry while seawater got into the specimen cloth. The player can start at either bench. The west rack is a spatial puzzle with immediate feedback at every joint. The east balance is an information puzzle. Any equal-pan comparison works, and Inez’s pencilled challenge invites a two-weighing solution. All six placements can be solved in two. The contact frame asks the player to turn a print over and distinguish two old breaks in one frond. There is no clock or penalty for a mistaken comparison.
+
+The reward is a specific observation Paloma can attribute to someone else. The player has just had the same experience of learning how Inez looked at plants.

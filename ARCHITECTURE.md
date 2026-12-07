@@ -12,3 +12,11 @@ Open project.godot in Godot 4.5.1. The entry scene is scenes/main.tscn. Its coor
 
 ## Verification
 The headless route test walks the rooms using movement actions and physics. It operates actual interactables and menu callbacks, tries incorrect puzzle states and reloads checkpoints. It can also capture four frames with a genuine display driver and a writable directory supplied after `-- --shots=/path`. The test uses a dedicated save filename. Production presets export gameplay resources and exclude tests, tools, campaign documentation and packaging output.
+
+## Glasshouse
+
+SaltHouse extends the existing ward builder to share the physical archive threshold. Scanned props and the skinned Paloma are imported glTF scenes. Colliders are simple, separate shapes. The title camera uses the same greenhouse as exploration. An illustrated two-page notebook shares the evidence resources with world inspections.
+
+The glasshouse puzzle module traces connected elbows and filters candidate sleeves from physical comparisons. The bench controls save rotations, pan assignments, weighing history, the sealed sleeve, print orientation and completion into the existing versioned checkpoint. Older files acquire the additional fields when the player uses each station. H selects the current station’s three thoughts and returns to the working controls.
+
+Paloma’s source is linked in the asset register. To reproduce the skinned asset from the original GLB, run `python tools/fit_paloma.py realistic-woman.glb assets/models/paloma.glb` with NumPy, Pillow and OpenCV installed. Godot imports the resulting GLB directly. The offline fit measures joints in the original relaxed pose, binds limbs and torso independently, and recolors the UV atlas in model space. The game animates the skeleton independently of the environment and interactions.

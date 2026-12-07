@@ -9,15 +9,16 @@ func table(x: float, z: float, width := 2.0) -> void:
 
 
 func cot(x: float, z: float) -> void:
-	box(Vector3(x, .48, z), Vector3(1.12, .12, 2.17), "iron", true)
-	box(Vector3(x, .63, z), Vector3(1.06, .18, 2.06), "linen", true)
-	box(Vector3(x, .745, z + .38), Vector3(1.08, .06, 1.2), "wainscot")
-	box(Vector3(x, .78, z - .70), Vector3(.81, .12, .43), "cloth")
-	for dx in [-.52, .52]:
-		for dz in [-1.03, 1.03]:
-			rod(Vector3(x + dx, .04, z + dz), Vector3(x + dx, 1.0, z + dz), .036, "rail")
-	for h in [.81, .98]:
-		rod(Vector3(x - .52, h, z - 1.03), Vector3(x + .52, h, z - 1.03), .028, "rail")
+	prop(preload("res://assets/models/old_bed_frame.glb"), Vector3(x, 0, z), PI, Vector3(1.16, .91, 1.1))
+	body_box(Vector3(x, .51, z), Vector3(1.07, .37, 2.10))
+	box(Vector3(x, .635, z), Vector3(1.00, .17, 2.06), "linen")
+	preload("res://scripts/world/linen.gd").spread(self, mats["cloth"], Vector3(x, 0, z))
+	var pillow := MeshInstance3D.new()
+	pillow.mesh = SphereMesh.new()
+	pillow.material_override = mats["linen"]
+	add_child(pillow)
+	pillow.position = Vector3(x, .75, z - .73)
+	pillow.scale = Vector3(.77, .17, .46)
 
 
 func recorder(x: float, z: float) -> void:
@@ -38,12 +39,8 @@ func cabinet(x: float, z: float, rows := 4) -> void:
 
 
 func chair(x: float, z: float, angle := 0.) -> void:
-	var r := Basis(Vector3.UP, angle)
-	for dx in [-.21, .21]:
-		for dz in [-.2, .2]:
-			box(Vector3(x, .23, z) + r * Vector3(dx, 0, dz), Vector3(.045, .46, .05), "iron")
-	box(Vector3(x, .48, z), Vector3(.51, .075, .47), "wood", true, Vector3(0, angle, 0))
-	box(Vector3(x, .76, z) + r * Vector3(0, 0, .2), Vector3(.50, .48, .06), "wood", false, Vector3(0, angle, 0))
+	prop(preload("res://assets/models/painted_wooden_chair_01.glb"), Vector3(x, 0, z), angle)
+	body_box(Vector3(x, .32, z), Vector3(.43, .63, .43)).rotation.y = angle
 
 
 func rack(x: float, z: float) -> void:

@@ -1,5 +1,6 @@
-extends "res://scripts/ui/comparator.gd"
-const ART = preload("res://assets/art/listening-hall.png")
+extends "res://scripts/ui/glass_benches.gd"
+var hint_origin := "play"
+var hint_key := "0"
 var grade: ShaderMaterial
 var prompt: Label
 var caption: Label
@@ -14,31 +15,25 @@ var settings_page := "Display"
 
 func title() -> void:
 	clear("title")
-	game.unload_ward()
-	var art := TextureRect.new()
-	art.texture = ART
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	screen.add_child(art)
-	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var column := stack(screen, 3)
-	bounds(column, .073, .095, .395, .91)
-	var head := row(column, 10)
-	var tick := ColorRect.new()
-	tick.color = RED
-	tick.custom_minimum_size = Vector2(27, 3)
-	tick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(tick)
-	label(head, "FIELD TAPE    /    01", MONO, 14, GOLD)
-	space(column, 17)
-	var word := label(column, "WHO\nWAS HERE", DISPLAY, 105, BONE)
-	word.add_theme_constant_override("line_spacing", -27)
-	label(column, "I remember a life I never lived.", ITALIC, 27, Color("bfc4b8"))
-	space(column, 22)
-	var menu := stack(column, 6)
+	game.title_view()
+	var wash := Gradient.new()
+	wash.colors = PackedColorArray([Color("0a1316dd"), Color("10191908")])
+	var gradient := GradientTexture2D.new()
+	gradient.gradient = wash
+	gradient.fill_to = Vector2(.75, .16)
+	var shade := TextureRect.new()
+	shade.texture = gradient
+	screen.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var column := stack(screen, 0)
+	bounds(column, .08, .16, .63, .96)
+	var word := label(column, "WHO WAS HERE", SERIF, 74, BONE)
+	word.add_theme_constant_override("outline_size", 1)
+	label(column, "I remember a life I never lived.", ITALIC, 27, BONE)
+	space(column, 32)
+	var menu := stack(column, 1)
 	menu.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	menu.custom_minimum_size.x = 244
 	var has_file: bool = not game.file.read_save().is_empty()
 	if has_file:
 		button(menu, "Continue investigation", func(): game.begin(true), true)
@@ -58,20 +53,6 @@ func title() -> void:
 			credits()
 	)
 	button(menu, "Quit", game.quit_game)
-	var foot := Control.new()
-	screen.add_child(foot)
-	bounds(foot, .073, .904, .927, .99)
-	var line := ColorRect.new()
-	line.color = Color("828a756f")
-	foot.add_child(line)
-	line.anchor_right = 1
-	line.offset_bottom = 1
-	var left := label(foot, "CHAPTER 01     /     THE LISTENING WARD", MONO, 13, BONE)
-	left.position.y = 12
-	var right := label(foot, "18:15    •    SIDE A", MONO, 13, PALE)
-	right.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	right.anchor_right = 1
-	right.offset_top = 12
 
 
 func new_game() -> void:
@@ -192,7 +173,7 @@ func credits() -> void:
 	label(content, "A game by Colombe Fioren\nBuilt with Godot Engine 4.5.1", MONO, 19, BONE, true)
 	label(
 		content,
-		"Original environment, procedural character, field recordings and score synthesis made for this chapter. Title artwork generated with OpenAI image generation.",
+		"Institution and soundscape by Colombe Fioren. Scanned objects, surfaces and sky from Poly Haven. Paloma adapted from Realistic Woman by Mint.",
 		MONO,
 		16,
 		PALE,
@@ -289,16 +270,60 @@ func toggle(title_s: String, key: String) -> void:
 
 
 func hint() -> void:
-	var idx: int = game.stage()
-	var arr: Array = game.chapter.thoughts[str(idx)]
-	var used: int = game.file.hints.get(str(idx), 0)
-	game.file.hints[str(idx)] = mini(used + 1, arr.size())
+	if mode != "hint":
+		hint_origin = mode
+		var topics := {
+			"comparator": "survey",
+			"compare": "pair",
+			"destinations": "destination",
+			"splicer": "reel",
+			"contact": "7",
+			"balance": "balance",
+			"rinse": "rinse",
+			"circuit": "2"
+		}
+		hint_key = topics.get(mode, str(game.stage()))
+		if mode in ["play", "notebook"] and game.stage() in [6, 7]:
+			if not game.file.stages.get("weighed") and (game.target_id == "balance" or game.file.stages.get("glass_ready")):
+				hint_key = "balance"
+			elif not game.file.stages.get("rinsed") and game.target_id in ["rinse", "specimen"]:
+				hint_key = "rinse"
+	var arr: Array = game.chapter.thoughts[hint_key]
+	var used := int(game.file.hints.get(hint_key, 0))
+	game.file.hints[hint_key] = mini(used + 1, arr.size())
 	game.checkpoint()
-	frame("hint", "PALOMA    /    INTUITION", "A thought comes back.", play)
-	label(content, arr[mini(used, arr.size() - 1)], ITALIC, 32, BONE, true)
+	clear("hint")
+	fill(screen, Color("101717a8"))
+	var col := stack(screen, 9)
+	bounds(col, .16, .40, .83, .92)
+	label(col, arr[mini(used, arr.size() - 1)], ITALIC, 34, BONE, true)
 	if used + 1 < arr.size():
-		button(content, "Follow the thought", hint)
-	button(content, "Return to the ward", play, true)
+		button(col, "Follow the thought", hint)
+	button(col, "Return  [Esc]", leave_hint, true)
+
+
+func leave_hint() -> void:
+	match hint_origin:
+		"rinse":
+			rinse_rack()
+		"balance":
+			balance()
+		"contact":
+			contact_frame()
+		"comparator":
+			comparator()
+		"compare":
+			compare()
+		"destinations":
+			destinations()
+		"splicer":
+			splicer()
+		"circuit":
+			circuitry()
+		"notebook":
+			notebook()
+		_:
+			play()
 
 
 func awakening() -> void:
@@ -330,7 +355,8 @@ func finale() -> void:
 	)
 	if game.file.stages.get("own_record"):
 		label(content, "My own tape is still in the corridor. “" + game.file.stages.own_record + "”", ITALIC, 22, PALE, true)
-	button(content, "End of Chapter 01    /    Return to title", title, true)
+	button(content, "Follow the shutter into the glasshouse", game.actions.continue_to_glass, true)
+	button(content, "Return to title", title)
 
 
 func escape() -> void:
@@ -344,8 +370,10 @@ func escape() -> void:
 		"binding":
 			game.rebind = ""
 			settings()
-		"confirm", "finale":
+		"confirm", "finale", "glass_ending":
 			title()
+		"hint":
+			leave_hint()
 		"awakening":
 			game.stand_up()
 		"compare", "timeline":

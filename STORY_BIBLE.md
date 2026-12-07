@@ -20,3 +20,7 @@ Project ECHO initially taught skills by transferring patterns between minds. Chi
 - **The Inheritance.** With rescue, stabilization, restored equipment, knowledge and consent, the mother offers her body. “Why would you do this for me? You don't even know me.” “I didn't know my daughter when she was born either.” Restore the daughter and transfer the player into the mother's body. Return player control in that body. The daughter embraces her. “Mom?” Fade before the answer.
 
 Every ending costs a consciousness. No moral rankings, secret universal rescue, simulations, supernatural causes or parallel worlds. The opening chapter ends before the identity and family revelations.
+
+## Glasshouse continuity
+
+Inez of Bed 09 pressed ferns and compared the photographs she made of them. Her note about the mirror image was written for the next person who handled the specimens. The accession sheet records that Paloma retained Mara’s auditory learning when she acquired specimen recognition from Inez. The player learns what those two children contributed. The director’s procedure and Paloma’s first moment of consciousness are still unknown to her.

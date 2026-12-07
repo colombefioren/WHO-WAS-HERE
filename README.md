@@ -8,11 +8,13 @@
 
 ## Play
 
-Download the Linux or Windows x86-64 ZIP from the [private milestone release](https://github.com/colombefioren/WHO-WAS-HERE/releases/tag/v0.1.0). Extract the whole archive and launch the executable beside its PCK. Each download also includes an OpenGL Compatibility launcher.
+Download the Linux or Windows x86-64 ZIP from the [private milestone release](https://github.com/colombefioren/WHO-WAS-HERE/releases/tag/v0.2.0). Extract the whole archive and launch the executable beside its PCK. Each download also includes an OpenGL Compatibility launcher.
 
 Move with WASD or arrows. Look with the mouse, use **E** to interact, **V** to change perspective, and **F** for the flashlight. Hold **C** to crouch or **Shift** to sprint. **Tab** opens the notebook, **H** requests a progressive hint, and **Esc** pauses or returns. Movement keys can be rebound in Settings.
 
-The chapter includes seven rooms, five linked puzzles, evidence comparison, an optional personal recording, a rule-based surveillance encounter and a playable path to the first Project ECHO revelation. Saves stay on the player's machine.
+Beyond the seven-room ward, the archive shutter opens into Inez’s glasshouse. Its rinse rack, two-pan balance and photographic contact frame extend the five original puzzles. The balance has six possible setups. A fresh investigation draws one and keeps it across checkpoints. A completed v0.1.0 save opens at the archive with the new route available. Saves stay on the player's machine.
+
+![Paloma in the glasshouse, rendered by Godot](docs/screenshots/paloma.jpg)
 
 ## Develop
 

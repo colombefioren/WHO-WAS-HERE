@@ -6,12 +6,17 @@ var game
 func interact(id: String) -> void:
 	if id.is_empty():
 		return
+	if id == "specimen" and not game.file.stages.get("rinsed"):
+		game.ui.say("The salt has glued the linen shut. The rainwater rinse is on the west table by the door.")
+		return
 	if game.chapter.entries.has(id):
 		if game.ward.targets[id].detail and not game.player.first:
 			game.player.perspective(true)
 			game.ui.say("A closer look.   [ E ]  Examine", 3)
 			return
 		game.file.add_evidence(id)
+		if "specimen" in game.file.evidence and "envelope" in game.file.evidence:
+			game.file.stages["glass_ready"] = true
 		if id == "band":
 			game.file.stages["awake"] = true
 		if id == "surf":
@@ -22,12 +27,15 @@ func interact(id: String) -> void:
 		game.ui.read_entry(id)
 		return
 	if id in game.ward.doors:
-		var gate: String = {"ward_door": "awake", "relay_door": "route", "gallery_door": "power", "archive_door": "gallery"}[id]
+		var gate: String = {
+			"ward_door": "awake", "relay_door": "route", "gallery_door": "power", "archive_door": "gallery", "glass_door": "glass_started"
+		}[id]
 		if game.file.stages.get(gate):
 			open_door(id)
 		else:
 			game.ui.say(
 				{
+					"glass_door": "A return lead runs from this shutter to the accession recorder.",
 					"ward_door": "A name on the cot. I want to see it before I leave.",
 					"relay_door": "Three routes branch behind this shutter. The records may tell me which to release.  [Tab]",
 					"gallery_door": "The camera release is on the dead line.",
@@ -36,6 +44,25 @@ func interact(id: String) -> void:
 			)
 		return
 	match id:
+		"rinse":
+			if game.file.stages.get("rinsed"):
+				game.ui.say("All six pockets run clear. The fern is on the east bench.")
+			else:
+				game.ui.rinse_rack()
+		"balance":
+			if game.file.stages.get("weighed"):
+				game.ui.say("I left the glass carrier in the contact frame.")
+			else:
+				game.ui.balance()
+		"lightframe":
+			if game.file.stages.get("glass_done"):
+				game.ui.glass_ending()
+			elif not game.file.stages.get("weighed"):
+				game.ui.say("The glass carrier is missing. Someone left six sealed sleeves on the balance table.")
+			elif game.file.stages.get("glass_ready"):
+				game.ui.contact_frame()
+			else:
+				game.ui.say("The frame needs the specimen and the seed envelope. There’s a workbench on either side.")
 		"station":
 			game.ui.recorder_station()
 		"survey":
@@ -165,6 +192,9 @@ func room_memory() -> void:
 	elif p.z < -7.4 and p.z > -12.:
 		id = "relay"
 		words = "My hand goes to the dead switch before I see the waterline."
+	elif p.z < -35.3:
+		id = "glass"
+		words = "A drip lands on the beam. For a moment the empty pans disagree."
 	elif p.z < -28.2:
 		id = "archive"
 		words = "I know the smell of this room. I wish I didn’t."
@@ -172,3 +202,23 @@ func room_memory() -> void:
 		return
 	game.file.stages["visit_" + id] = true
 	game.ui.say(words, 5.)
+
+
+func continue_to_glass() -> void:
+	game.file.stages["glass_started"] = true
+	game.ui.play()
+	open_door("glass_door")
+	game.ui.say("The archive shutter lifts. I can smell wet earth through the gap.")
+
+
+func identify_print(sheet: int, flipped: bool) -> void:
+	if not flipped:
+		game.ui.contact_frame("The pinhole is on the opposite side. I’m looking through the paper.")
+	elif sheet != 1:
+		game.ui.contact_frame("One of the breaks falls on healthy tissue. This was a different fern.")
+	else:
+		game.file.add_evidence("second_donor")
+		game.file.stages["glass_done"] = true
+		game.checkpoint()
+		game.sound.play("coda", "Music", -8)
+		game.ui.glass_ending()

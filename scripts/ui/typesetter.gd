@@ -1,5 +1,6 @@
 extends CanvasLayer
 const DISPLAY = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
+const SERIF = preload("res://assets/fonts/CrimsonText-Regular.ttf")
 const MONO = preload("res://assets/fonts/IBMPlexMono-Regular.ttf")
 const ITALIC = preload("res://assets/fonts/CrimsonText-Italic.ttf")
 const Graphic = preload("res://scripts/ui/print_graphic.gd")
@@ -106,25 +107,22 @@ func button(parent: Control, value: String, fn: Callable, primary := false) -> B
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.custom_minimum_size.y = 39
-	b.add_theme_font_override("font", MONO)
-	b.add_theme_font_size_override("font_size", 15)
+	var on_paper := mode == "notebook"
+	var tone := Color("453626") if on_paper else (GOLD if primary else BONE)
+	b.add_theme_font_override("font", SERIF)
+	b.add_theme_font_size_override("font_size", 23)
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var bg := Color("d5cbb3") if primary else Color("202a28dc")
-		var edge := Color("ab8065") if primary else Color("59635a")
-		if state in ["hover", "focus"]:
-			bg = Color("e8dfc7") if primary else Color("424b43")
-			edge = GOLD
-		if state == "pressed":
-			bg = Color("aeb2a1")
-		if state == "disabled":
-			bg = Color("29312bb0")
-		var box := style(bg, edge, 3 if primary or state == "focus" else 1)
-		if state == "focus":
-			box.draw_center = false
-			box.set_border_width_all(2)
+		var active: bool = state in ["hover", "pressed", "focus"]
+		var bg := Color("57492c20") if on_paper else Color("e9e4c515")
+		var box := style(bg if active else Color.TRANSPARENT, tone)
+		box.content_margin_left = 6
+		box.content_margin_right = 8
+		box.content_margin_top = 2
+		box.content_margin_bottom = 2
+		box.border_width_bottom = 1 if active else 0
 		b.add_theme_stylebox_override(state, box)
 	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-		b.add_theme_color_override(state, INK if primary else BONE)
+		b.add_theme_color_override(state, tone)
 	parent.add_child(b)
 	b.pressed.connect(fn)
 	return b
@@ -145,13 +143,13 @@ func bounds(n: Control, l: float, t: float, r: float, b: float) -> void:
 	n.anchor_bottom = b
 
 
-func frame(id: String, kicker: String, title: String, back: Callable) -> void:
+func frame(id: String, _kicker: String, title: String, back: Callable) -> void:
 	clear(id)
-	fill(screen, Color("0a1112e9"))
+	fill(screen, Color("10171896"))
 	var panel := PanelContainer.new()
 	screen.add_child(panel)
 	bounds(panel, .135, .075, .865, .925)
-	var bg := style(Color("1b2423"), Color("92785d"), 2)
+	var bg := style(Color("17201fec"), Color.TRANSPARENT)
 	for side in [SIDE_LEFT, SIDE_RIGHT]:
 		bg.set_content_margin(side, 32)
 	bg.content_margin_top = 23
@@ -159,10 +157,11 @@ func frame(id: String, kicker: String, title: String, back: Callable) -> void:
 	panel.add_theme_stylebox_override("panel", bg)
 	page = stack(panel, 9)
 	var top := row(page)
-	var k := label(top, kicker, MONO, 13, GOLD)
+	var k := label(top, title, SERIF, 39, BONE, true)
 	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if id in ["balance", "rinse", "contact", "comparator", "splicer", "compare", "destinations", "circuit"]:
+		button(top, "Hint  [H]", func(): game.ui.hint())
 	button(top, "Return  [Esc]", back)
-	label(page, title, DISPLAY, 46)
 	rule(page)
 	var scroll := ScrollContainer.new()
 	page.add_child(scroll)

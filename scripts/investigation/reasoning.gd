@@ -24,4 +24,10 @@ static func stage(flags: Dictionary) -> int:
 	for id in ["awake", "route", "power", "gallery", "finished"]:
 		if not flags.get(id, false):
 			return ["awake", "route", "power", "gallery", "finished"].find(id)
+	if flags.get("glass_done"):
+		return 8
+	if flags.get("glass_ready") and flags.get("weighed"):
+		return 7
+	if flags.get("glass_started"):
+		return 6
 	return 5

@@ -234,9 +234,84 @@ func run() -> void:
 	await snap("04-accession")
 	game.begin(true)
 	require(game.ui.mode == "finale", "Finished checkpoint")
+	click("Follow the shutter into the glasshouse")
+	await walk(0, -32.)
+	await walk(0, -37.8)
+	await walk(-2.85, -37.95)
+	use("rinse")
+	click("Lift the linen")
+	require(not game.file.stages.get("rinsed"), "Dry linen")
+	var tiles: Array = game.ui.screen.find_children("*", "Button", true, false)
+	for tile in tiles:
+		if tile.tooltip_text.begins_with("A ·"):
+			tile.pressed.emit()
+			break
+	require(int(game.file.stages.elbows[0]) == 1, "Rotate elbow using the tile")
+	key(KEY_H)
+	click("Follow the thought")
+	key(KEY_ESCAPE)
+	require(game.ui.mode == "rinse" and game.file.hints.rinse == 2, "Bench hints")
+	game.begin(true)
+	await physics_frame
+	use("rinse")
+	var solution := [2, 1, 2, 0, 3, 0]
+	for i in 6:
+		while int(game.file.stages.elbows[i]) != solution[i]:
+			game.ui.rotate_elbow(i)
+	click("Lift the linen")
+	require(game.file.stages.get("rinsed", false), "Water reaches the bath")
+	await walk(2.85, -37.95)
+	use("balance")
+	click("Release the beam")
+	require(not game.file.stages.has("weighings"), "Reject empty pans")
+	for i in 4:
+		game.ui.move_sleeve(i)
+		if i >= 2:
+			game.ui.move_sleeve(i)
+	click("Release the beam")
+	var pair: Array = game.file.stages.suspects
+	require(pair.size() == 2, "Two sleeves remain after the first weighing")
+	click("Open " + game.ui.Rack.LETTERS[int(pair[0])])
+	require(not game.file.stages.get("weighed"), "An ambiguous sleeve stays sealed")
+	game.begin(true)
+	await physics_frame
+	use("balance")
+	click("Clear the pans")
+	game.ui.move_sleeve(int(pair[0]))
+	game.ui.move_sleeve(int(pair[1]))
+	game.ui.move_sleeve(int(pair[1]))
+	click("Release the beam")
+	var carrier := int(game.file.stages.master_sleeve)
+	click("Open " + game.ui.Rack.LETTERS[(carrier + 1) % 6])
+	require(game.ui.mode == "balance", "Reject disproven sleeve")
+	click("Open " + game.ui.Rack.LETTERS[carrier])
+	require(game.file.stages.get("weighed", false), "Glass carrier recovered")
+	await walk(0, -37.9)
+	await walk(0, -42.)
+	await walk(-2.1, -41.9)
+	collect("envelope")
+	await walk(0, -42.)
+	await walk(0, -46.5)
+	await walk(2.28, -46.6)
+	collect("specimen")
+	await walk(0, -46.6)
+	await walk(.45, -49.8)
+	use("lightframe")
+	click("File this exposure")
+	require(game.ui.mode == "contact", "Reject reversed exposure")
+	click("Turn it over")
+	click("File this exposure")
+	require(not game.file.stages.get("glass_done"), "Reject wrong frond")
+	click("Change sheet")
+	click("File this exposure")
+	require(game.ui.mode == "glass_ending" and "second_donor" in game.file.evidence, "Glasshouse coda")
+	game.begin(true)
+	require(game.ui.mode == "glass_ending", "Restore completed glasshouse")
 	DirAccess.remove_absolute(game.file.path)
 	if not failed:
-		print("PASS menu, collision walk, investigation, false hypotheses, checkpoint, cameras, circuit, gallery and coda")
+		print(
+			"PASS menu, collision walk, investigation, false hypotheses, checkpoint, cameras, circuit, gallery, rinse, balance, mirrored print and both codas"
+		)
 	if failed:
 		quit(1)
 	else:

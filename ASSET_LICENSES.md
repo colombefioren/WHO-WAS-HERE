@@ -4,12 +4,32 @@ The source repository is private. Original GDScript, story adaptation, field-not
 
 | Material | Provenance and status |
 | --- | --- |
-| Title hall, weathered concrete, breakfast photograph | Generated for this project with OpenAI image generation. The title is a key-art illustration. The photograph is fictional in-world evidence. |
-| Paloma | Original articulated procedural stand-in. Skin, hair, outfit and motion establish silhouette and scale. Production character modeling, facial performance and a skinned rig remain planned. |
-| Rooms, fixtures, sea, rain, shutters and tape decks | Original procedural geometry, shaders and materials. Environment dressing remains open to iteration. |
+| Early title illustration, notebook paper, weathered concrete, breakfast photograph | Generated for this project with OpenAI image generation. The current title is a live 3D camera. The photograph is fictional in-world evidence. |
+| Paloma | Adapted from Mint’s **Realistic Woman**, a static 19,090-triangle model with 2K color, normal and material maps. The game adds skin weights and a 17-joint skeleton, darkens the hair, adjusts her complexion, dyes and stamps the clothing and animates the result. [Original model and license declaration](https://mint.gg/free-3d-models/realistic-woman) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Rooms, fixtures, sea, rain, shutters and tape decks | Original room layouts, structures, puzzle props, shaders and weather, combined with the scanned assets below. |
 | Field signage, crayon drawing, icon | Original designs. The generator is in tools/make_prints.py. |
 | Tape, hum, shore, ventilation, footsteps and coda | Original synthesized recordings made with tools/make_sound.py. The child’s hummed phrase is synthesized. Dialogue fragments use text and transcripts. |
 | Barlow Condensed, IBM Plex Mono, Crimson Text | Google Fonts distributions under the SIL Open Font License 1.1. The three family-specific notices accompany the binaries in the licenses directory. Source font files and licenses live in assets/fonts. |
 | Godot Engine and bundled libraries | Godot 4.5.1 under MIT with third-party notices in licenses/Godot-LICENSE.txt and licenses/Godot-COPYRIGHT.txt. |
 
 The release ZIPs carry the relevant notices. Godot's upstream source and copyright list are available at [godotengine/godot](https://github.com/godotengine/godot/tree/4.5.1-stable).
+
+## Poly Haven
+
+Models, wood, metal, wall and tile scans, and the misty sky are distributed under CC0. Runtime assets use resized maps and optimized geometry. [Poly Haven asset license](https://polyhaven.com/license)
+
+| Asset | Contributors |
+| --- | --- |
+| [Coast Rocks 02](https://polyhaven.com/a/coast_rocks_02) | Rob Tuytel, Rico Cilliers |
+| [Fern 02](https://polyhaven.com/a/fern_02) | Rob Tuytel, Rico Cilliers |
+| [Industrial Caged Sconce](https://polyhaven.com/a/industrial_caged_sconce) | Ulan Cabanilla |
+| [Industrial Microscope](https://polyhaven.com/a/industrial_microscope) | Lukas Walzer |
+| [Old Bed Frame](https://polyhaven.com/a/old_bed_frame) | Luca B |
+| [Painted Wooden Chair 01](https://polyhaven.com/a/painted_wooden_chair_01) | Kuutti Siitonen |
+| [Vintage Cabinet 01](https://polyhaven.com/a/vintage_cabinet_01) | Rico Cilliers |
+| [Wheelchair 01](https://polyhaven.com/a/wheelchair_01) | Garreth Dean |
+| [Dark Wooden Planks](https://polyhaven.com/a/dark_wooden_planks) | Amal Kumar |
+| [Peeling Painted Wall](https://polyhaven.com/a/peeling_painted_wall) | Dimitrios Savva |
+| [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02) | Rob Tuytel |
+| [Worn Tile Floor](https://polyhaven.com/a/worn_tile_floor) | Dimitrios Savva |
+| [Kloofendal 28d Misty Puresky](https://polyhaven.com/a/kloofendal_28d_misty_puresky) | Poly Haven |

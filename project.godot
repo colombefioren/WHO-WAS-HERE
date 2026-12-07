@@ -3,7 +3,7 @@ config_version=5
 [application]
 config/name="WHO WAS HERE"
 config/description="I remember a life I never lived."
-config/version="0.1.0"
+config/version="0.2.0"
 config/icon="res://assets/art/icon.png"
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.045,0.06,0.061,1)

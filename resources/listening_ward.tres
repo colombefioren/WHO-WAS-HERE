@@ -3,6 +3,9 @@
 [resource]
 script = ExtResource("1")
 entries = {
+"envelope":["PERSONAL EFFECT","Inez’s seed envelope","Keep the stem against the glass. In the print, my right hand looks like my left. If you want to lay one on the other, turn the sheet over. — I.","She kept the pinhole. That tells me which end was up."],
+"specimen":["BOTANICAL SPECIMEN","Fern pinned to linen","The second branch from the bottom on the right is broken short. Higher up there is an empty node on the left. The other cuts healed long before this frond was pressed.","I can tell the old breaks from the new ones. Nobody has ever taught me this."],
+"second_donor":["ACQUISITION RECORD","Inez / visual comparison","Specimen recognition transferred from INEZ, Bed 09, to PALOMA. Prior successful acquisition from MARA, Bed 06, retained. Subject identified both damaged pinnae on first exposure.","On the back of the sheet Inez wrote her name in full, so that the next person might ask for her."],
 "ductprint": ["ACOUSTIC SURVEY", "Source duct · west intake", "Mara’s four impacts align with survey II. The survey label identifies the west seawater intake, a listening duct that opens into the coastal ward.", "The two reels started at different times. Once I stop looking at the first mark, the space between the marks is unmistakable."],
   "band": [
     "PERSONAL EFFECT",
@@ -97,9 +100,16 @@ thoughts = {
     "The tape box identifies reference, acquisition and recall. One strip has no voice.",
     "Take the reel in the archive. Thread sea alone, then Mara with sea, then the dry voice. Play the result and listen to the accession."
   ],
-  "5": [
-    "The tape has run out."
-  ]
+  "5":["Something was growing on the other side of the archive.","The north shutter leads into the specimen house. Two benches still have papers on them.","Follow the open archive shutter. Read Inez’s envelope on the west bench and inspect the specimen on the east bench."],
+  "6":["I have part of the comparison. I need the other half.","There is a seed envelope beside the microscope and a damaged fern on the opposite bench.","Rinse the linen at the west rack, weigh the sleeves at the east table, then inspect the envelope and fern before using the far contact frame."],
+  "7":["The small branch matters more than the shape of the whole leaf.","The short lower branch belongs on the right. The higher bare node belongs on the left. The pin should be at the same corner.","At the contact frame, choose sheet B, turn it over to the glass side, then file the exposure."],
+  "8":["Two different children gave me two different ways of seeing."],
+  "rinse":["The water marks each elbow it can reach.","Start at the west inlet. The water must touch every pocket before it leaves the bottom right.","Follow this path from the inlet: down, right, up, right, down, then right into the bath. Lift the linen."],
+  "balance":["When two pans balance, the missing weight has to be somewhere else.","Put two sleeves on each pan. Whatever the beam does, precisely two sleeves can still hold glass.","Compare A+B with C+D. If level, weigh E against F. Otherwise weigh the two letters from the heavier pan against each other. Open the heavier sleeve."],
+  "survey":["The two machines started at different times.","Compare the spacing between marks, starting with the shortest gap.","Choose survey II and file the match."],
+  "pair":["One record was written by a person. One was cut into metal.","Look for a physical fact that makes the recorded transfer impossible.","Select the carbon transfer slip and the shutter witness roll, then test the pair."],
+  "destination":["I remember the sound of the sea coming through a wall.","The desk in Records maps the impacts on Mara’s tape to a source duct.","Play the residence reel, file survey II at the Records desk, then choose the coastal listening ward."],
+  "reel":["Who heard the original sound?","The first learner heard water. The next heard only her.","Place sea against the duct first, Mara with the sea second, dry voice third. Run the reel."]
 }
 objectives = Array[String]([
   "Find something in the observation room that belongs to you.",
@@ -107,5 +117,8 @@ objectives = Array[String]([
   "Restore the observation circuit in the coastal relay.",
   "Cross the walking gallery through the eyes of OBS–02.",
   "Reconstruct the teaching reel in the accession archive.",
-  "End of the Listening Ward."
+  "Open the north shutter and follow the glasshouse benches.",
+  "Recover the glass carrier at the balance and rinse the pressed fern. Read both workbenches.",
+  "Identify Inez’s original exposure at the contact frame.",
+  "Inez and Mara are entered in my notebook."
 ])

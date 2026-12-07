@@ -1,10 +1,20 @@
 extends SceneTree
 
 const CaseFile = preload("res://scripts/saving/case_file.gd")
+const Glass = preload("res://scripts/puzzles/glasshouse.gd")
 const Reasoning = preload("res://scripts/investigation/reasoning.gd")
 
 
 func _initialize() -> void:
+	assert(not Glass.trace(Glass.START).drains)
+	assert(Glass.trace([2, 1, 2, 0, 3, 0]).drains)
+	for master in 6:
+		var pair := Glass.compare([1, 1, 2, 2, 0, 0], [0, 1, 2, 3, 4, 5], master)
+		assert(pair.size() == 2)
+		var pans := [0, 0, 0, 0, 0, 0]
+		pans[pair[0]] = 1
+		pans[pair[1]] = 2
+		assert(Glass.compare(pans, pair, master) == [master])
 	var file = CaseFile.new()
 	file.path = "user://wwh-test-case.save"
 	assert(file.add_evidence("transfer"))

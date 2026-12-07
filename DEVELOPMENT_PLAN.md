@@ -1,8 +1,8 @@
 # Development milestones
 
 1. **Listening Ward.** Deliver a standalone playable opening with three perspectives, evidence linking, acoustic comparison, environmental power routing, a deterministic observation threat, persistent checkpoints and an initial transfer revelation.
-2. **Blind playtests and art pass.** Time first visits without directions, observe where people stop forming hypotheses, and ask what the final recording meant. Tune the target 15–25 minute experience using those observations. Replace the stand-in with a rigged, expressive Paloma, record performances and test on native Windows hardware.
-3. **Children's archive and open island.** Widen the investigation into specific donors, their memories and Paloma's borrowed abilities. Add an outdoor loop and a route back to familiar rooms.
+2. **Blind playtests and art pass.** Time first visits without directions, observe where people stop forming hypotheses, and ask what the final recording meant. Tune the target 15–25 minute experience using those observations. Refine the new skeletal performance, record dialogue and test on native Windows hardware.
+3. **Children's archive and open island.** The glasshouse now introduces Inez through her botanical work. Continue the donors’ story through their individual memories and abilities. Add an outdoor loop and a route back to familiar rooms.
 4. **Director's wing.** Establish terminal illness, host preparation and the intended overwrite. Sustain the director hypothesis before showing evidence of a composite birth.
 5. **Medical wing.** Introduce the mother late. Build a substantial interactive rescue, service restoration and optional stabilization. Allow grief and recognition to unfold through action and pauses.
 6. **Final laboratory.** Introduce the original backup, test eligibility and consent, and implement the three canonical endings. Verify every branch against STORY_BIBLE.md. Ship full-campaign QA and accessibility testing before a full-game release.

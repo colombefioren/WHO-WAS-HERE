@@ -16,36 +16,68 @@ func read_entry(id: String) -> void:
 
 
 func notebook() -> void:
-	frame("notebook", "PALOMA    /    FIELD NOTES", "Detective notebook", play)
-	label(content, game.objective(), ITALIC, 25, PALE, true)
-	var tabs := row(content)
-	button(
-		tabs,
-		"Collected evidence",
-		func():
-			open_entry = ""
-			notebook()
-	)
-	button(tabs, "Compare records", compare, true)
-	button(tabs, "Timeline and questions", timeline)
-	if not game.file.inventory.is_empty():
-		label(content, "CARRYING    " + ", ".join(game.file.inventory), MONO, 13, GOLD, true)
-	if game.file.stages.get("route"):
-		label(content, "DEDUCTION    Mara was taken to the coastal listening ward after Q–12 was sealed.", MONO, 15, PALE, true)
+	clear("notebook")
+	fill(screen, Color("131819c4"))
+	var spread := AspectRatioContainer.new()
+	spread.ratio = 1.68
+	screen.add_child(spread)
+	bounds(spread, .04, .035, .96, .97)
+	var leaf := TextureRect.new()
+	leaf.texture = preload("res://assets/art/field-book.png")
+	leaf.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	spread.add_child(leaf)
+	var left := book_column(leaf, .075, .445)
+	var right := book_column(leaf, .55, .92)
+	label(left, "Paloma’s notebook", SERIF, 35, INK, true)
+	label(left, game.objective(), ITALIC, 23, INK, true)
+	rule(left, Color("76664f88"))
+	for id in game.file.evidence:
+		var words: String = game.chapter.entries[id][1]
+		var entry_button := button(
+			left,
+			words,
+			func():
+				open_entry = id
+				notebook()
+		)
+		entry_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if id == open_entry:
+			entry_button.add_theme_font_override("font", ITALIC)
+	if open_entry not in game.file.evidence and not game.file.evidence.is_empty():
+		open_entry = game.file.evidence.back()
 	if open_entry in game.file.evidence:
-		paper_entry(content, open_entry)
-	else:
-		if game.file.evidence.is_empty():
-			label(content, "The pages are still blank.", ITALIC, 24)
-		for id in game.file.evidence:
-			var item: Array = game.chapter.entries[id]
-			button(
-				content,
-				item[0] + "   /   " + item[1],
-				func():
-					open_entry = id
-					notebook()
+		var record: Array = game.chapter.entries[open_entry]
+		label(right, record[0].capitalize(), ITALIC, 20, Color("70513c"))
+		label(right, record[1], SERIF, 33, INK, true)
+		if open_entry in ["photo", "drawing"]:
+			var picture := TextureRect.new()
+			picture.texture = (
+				preload("res://assets/art/breakfast.png") if open_entry == "photo" else preload("res://assets/art/house-drawing.png")
 			)
+			picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			picture.custom_minimum_size.y = 120
+			right.add_child(picture)
+		label(right, record[2], SERIF, 23, INK, true)
+		label(right, record[3], ITALIC, 23, Color("60452e"), true)
+	else:
+		label(right, "I should write down what I find.", ITALIC, 25, INK, true)
+	rule(right, Color("76664f88"))
+	button(right, "Compare records", compare)
+	button(right, "Timeline and questions", timeline)
+	if not game.file.inventory.is_empty():
+		label(right, "In my pocket · " + ", ".join(game.file.inventory), ITALIC, 18, INK, true)
+	button(right, "Close notebook", play)
+
+
+func book_column(parent: Control, start: float, end: float) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	parent.add_child(scroll)
+	bounds(scroll, start, .09, end, .91)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var column := stack(scroll, 6)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return column
 
 
 func compare() -> void:
