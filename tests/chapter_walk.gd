@@ -175,7 +175,12 @@ func run() -> void:
 	click("File this match")
 	require("ductprint" in game.file.evidence, "Survey evidence")
 	key(KEY_ESCAPE)
+	game.ui.open_entry = ""
 	key(KEY_TAB)
+	var marked: Array = game.ui.screen.find_children("*", "Button", true, false).filter(
+		func(b): return b.text == game.chapter.entries[game.file.evidence.back()][1]
+	)
+	require(marked.size() == 1 and marked[0].get_theme_font("font") == game.ui.ITALIC, "Notebook marks the open entry")
 	click("Compare records")
 	game.ui.toggle_pick("band")
 	game.ui.toggle_pick("shutter")
