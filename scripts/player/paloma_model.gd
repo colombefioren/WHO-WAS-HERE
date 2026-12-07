@@ -1,6 +1,9 @@
 extends Node3D
 
 const FIGURE = preload("res://assets/models/paloma.glb")
+# Ward-issue tunic and trousers painted over the source avatar's casual clothes.
+const WARD_ISSUE = preload("res://assets/models/paloma_ward_issue.jpg")
+const WARD_ISSUE_NORMAL = preload("res://assets/models/paloma_ward_issue_normal.jpg")
 # Metres per second measured from the source clips before removing root travel.
 # Playback scales with ground speed so the feet stay planted at the faster default walk.
 const CADENCE := {"Walk": 1.295, "Run": 3.157, "Sneak": .887}
@@ -13,7 +16,9 @@ func _ready() -> void:
 	figure.rotation.y = PI
 	figure.scale = Vector3.ONE * .97
 	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
-		mesh.set_layer_mask_value(2, true)
+		# Layer 2 only: her bounce light reaches her, the floor decals do not.
+		mesh.layers = 2
+		dress(mesh)
 	var bounce := OmniLight3D.new()
 	bounce.light_cull_mask = 2
 	bounce.light_color = Color("e5e1d2")
@@ -27,6 +32,16 @@ func _ready() -> void:
 	for id in motion.get_animation_list():
 		motion.get_animation(id).loop_mode = Animation.LOOP_LINEAR
 	pose(0., 0., false, true)
+
+
+func dress(mesh: MeshInstance3D) -> void:
+	for i in mesh.get_surface_override_material_count():
+		var source := mesh.get_active_material(i) as StandardMaterial3D
+		if source and source.resource_name == "f008_body":
+			var issue := source.duplicate() as StandardMaterial3D
+			issue.albedo_texture = WARD_ISSUE
+			issue.normal_texture = WARD_ISSUE_NORMAL
+			mesh.set_surface_override_material(i, issue)
 
 
 func pose(dt: float, speed: float, crouch: bool, _quiet: bool) -> void:

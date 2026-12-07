@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dtcjanwqjsadk"
-path="res://.godot/imported/transport.svg-f84b0fb41f84efbc3eb1ecf8d2398e50.ctex"
+uid="uid://1u3ap28tbhib"
+path="res://.godot/imported/WetFloorSign_01_diff_1k.jpg-64fbbbbc6ac99bfdf09f6943d13cf0bd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/transport.svg"
-dest_files=["res://.godot/imported/transport.svg-f84b0fb41f84efbc3eb1ecf8d2398e50.ctex"]
+source_file="res://assets/props/WetFloorSign_01/textures/WetFloorSign_01_diff_1k.jpg"
+dest_files=["res://.godot/imported/WetFloorSign_01_diff_1k.jpg-64fbbbbc6ac99bfdf09f6943d13cf0bd.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

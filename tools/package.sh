@@ -15,7 +15,7 @@ for platform in Linux Windows; do
         executable="WHO WAS HERE.exe"
     fi
     "$editor" --headless --export-release "$platform" "$target/$executable"
-    cp assets/fonts/*-OFL.txt licenses/*.txt "$target/licenses/"
+    cp assets/fonts/*-OFL.txt assets/fonts/*-Apache-2.0.txt licenses/*.txt "$target/licenses/"
     cp ASSET_LICENSES.md "$target/licenses/"
     cp docs/PLAY.txt "$target/"
     if [[ "$platform" == Linux ]]; then

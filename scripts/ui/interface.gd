@@ -19,33 +19,42 @@ var settings_page := "Display"
 func title() -> void:
 	clear("title")
 	game.title_view()
+	var lens := fill(screen, Color.WHITE)
+	var plate := ShaderMaterial.new()
+	plate.shader = preload("res://shaders/plate.gdshader")
+	lens.material = plate
 	var wash := Gradient.new()
-	wash.colors = PackedColorArray([Color("0a1316dd"), Color("10191908")])
+	wash.colors = PackedColorArray([Color("050808f0"), Color("05080800")])
 	var gradient := GradientTexture2D.new()
 	gradient.gradient = wash
-	gradient.fill_to = Vector2(.75, .16)
+	gradient.fill_to = Vector2(.62, 0)
 	var shade := TextureRect.new()
 	shade.texture = gradient
 	screen.add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var column := stack(screen, 0)
-	bounds(column, .075, .21, .65, .96)
-	var word := label(column, "WHO WAS HERE", SERIF, 76, BONE)
-	word.add_theme_constant_override("outline_size", 1)
-
-	space(column, 32)
-	var menu := stack(column, 1)
+	bounds(column, .08, .2, .6, .96)
+	var spaced := FontVariation.new()
+	spaced.base_font = SERIF
+	spaced.spacing_glyph = 5
+	var word := label(column, "WHO WAS HERE", spaced, 92, BONE)
+	word.add_theme_color_override("font_shadow_color", Color("6b1d14a0"))
+	word.add_theme_constant_override("shadow_offset_x", 2)
+	word.add_theme_constant_override("shadow_offset_y", 0)
+	falter(word)
+	var under := label(column, "T H E   L I S T E N I N G   W A R D", MONO, 15, DIM)
+	under.add_theme_constant_override("outline_size", 0)
+	space(column, 54)
+	var menu := stack(column, 2)
 	menu.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var has_file: bool = not game.file.read_save().is_empty()
+	var first: Button
 	if has_file:
-		var resume := button(menu, "Continue", func(): game.begin(true), true)
-		transport_button(resume)
+		first = button(menu, "Continue", func(): game.begin(true), true)
 	var start := button(menu, "New game" if has_file else "Play", func(): new_game() if has_file else game.begin(false), not has_file)
-	start.custom_minimum_size = Vector2(160, 50)
-	start.add_theme_font_size_override("font_size", 30)
 	if not has_file:
-		transport_button(start)
+		first = start
 	button(
 		menu,
 		"Settings",
@@ -61,23 +70,18 @@ func title() -> void:
 			credits()
 	)
 	button(menu, "Quit", game.quit_game)
+	for b: Button in menu.get_children():
+		b.add_theme_font_size_override("font_size", 30)
+	first.grab_focus()
+	var note := label(screen, "Best heard with headphones, with the lights off.", ITALIC, 18, DIM)
+	bounds(note, .08, .92, .7, .97)
 
 
-func transport_button(primary: Button) -> void:
-	primary.custom_minimum_size = Vector2(170, 45)
-	primary.add_theme_font_override("font", MONO)
-	primary.add_theme_font_size_override("font_size", 20)
-	for state in ["normal", "hover", "focus", "pressed"]:
-		var enamel := style(Color("d3cbb4") if state == "normal" else Color("ece2cb"), Color("847f70"))
-		enamel.set_corner_radius_all(2)
-		enamel.content_margin_left = 19
-		enamel.border_width_bottom = 3 if state != "pressed" else 1
-		primary.add_theme_stylebox_override(state, enamel)
-	for tone in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		primary.add_theme_color_override(tone, Color("272c29"))
-	primary.icon = preload("res://assets/art/transport.svg")
-	primary.add_theme_constant_override("h_separation", 15)
-	primary.grab_focus()
+## The title's light is unsteady: long calm stretches, then a brief stutter.
+func falter(n: CanvasItem) -> void:
+	var t := n.create_tween().set_loops()
+	for step in [[5.6, 1.], [.05, .35], [.06, .9], [.04, .2], [.12, 1.], [8.2, 1.], [.07, .55], [.2, 1.]]:
+		t.tween_property(n, "modulate:a", step[1], step[0])
 
 
 func new_game() -> void:
@@ -207,7 +211,7 @@ func credits() -> void:
 	label(content, "A game by Colombe Fioren\nBuilt with Godot Engine 4.5.1", MONO, 19, BONE, true)
 	label(
 		content,
-		"Institution and soundscape by Colombe Fioren. Scanned objects, surfaces and sky from Poly Haven. Paloma and her movement adapted from Microsoft Rocketbox.",
+		"Institution and soundscape by Colombe Fioren. Scanned objects, surfaces and sky from Poly Haven and its contributors (CC0). Paloma, her movement and the ward's fallen staff adapted from Microsoft Rocketbox (MIT).",
 		MONO,
 		16,
 		PALE,
@@ -215,7 +219,7 @@ func credits() -> void:
 	)
 	label(
 		content,
-		"Typefaces    Barlow Condensed · IBM Plex Mono · Crimson Text\nFont licenses and engine notices accompany the download.",
+		"Typefaces    IM FELL English · Special Elite · Barlow Condensed\nFont licenses and engine notices accompany the download.",
 		MONO,
 		15,
 		PALE,

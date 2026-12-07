@@ -13,8 +13,17 @@ const TRACKS = {
 	"shutter": preload("res://assets/audio/shutter.ogg"),
 	"breath": preload("res://assets/audio/breath.ogg"),
 	"room_tone": preload("res://assets/audio/room_tone.ogg"),
-	"coda": preload("res://assets/audio/coda.ogg")
+	"coda": preload("res://assets/audio/coda.ogg"),
+	"undertone": preload("res://assets/audio/undertone.ogg"),
+	"drips": preload("res://assets/audio/drips.ogg"),
+	"groan": preload("res://assets/audio/groan.ogg"),
+	"knocks": preload("res://assets/audio/knocks.ogg"),
+	"hinge": preload("res://assets/audio/hinge.ogg")
 }
+# Sounds the building makes somewhere out of sight, and how loud each one may get.
+const UNSEEN := {"groan": -9., "knocks": -12., "hinge": -14.}
+var unseen_clock: Timer
+var rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
@@ -65,3 +74,33 @@ func populate() -> void:
 	located("vent", Vector3(0, 3, -11), "Ambient", -12, true)
 	located("sea", Vector3(8, 2, -23), "Ambient", -7, true)
 	located("rain", Vector3(-5, 4, -43), "Ambient", -7, true)
+	located("drips", Vector3(.9, .2, -1.2), "Ambient", -14, true)
+	located("drips", Vector3(-3.3, .3, -10.6), "Ambient", -11, true)
+	located("drips", Vector3(-3.6, .2, -22.4), "Ambient", -13, true)
+	var under := AudioStreamPlayer.new()
+	var tone: AudioStreamOggVorbis = TRACKS.undertone.duplicate()
+	tone.loop = true
+	under.stream = tone
+	under.bus = "Ambient"
+	under.volume_db = -19
+	add_child(under)
+	under.play()
+	rng.randomize()
+	unseen_clock = Timer.new()
+	unseen_clock.one_shot = true
+	add_child(unseen_clock)
+	unseen_clock.timeout.connect(unseen)
+	unseen_clock.start(rng.randf_range(20, 40))
+
+
+## Somewhere a room or two away, the building shifts. Never close, never explained.
+func unseen() -> void:
+	var lens := get_viewport().get_camera_3d()
+	if is_instance_valid(lens):
+		var id: String = UNSEEN.keys()[rng.randi() % UNSEEN.size()]
+		var angle := rng.randf() * TAU
+		var away := Vector3(cos(angle), 0, sin(angle)) * rng.randf_range(11, 17)
+		var source := located(id, lens.global_position + away + Vector3.UP * rng.randf_range(1, 3), "Ambient", UNSEEN[id])
+		source.unit_size = 6
+		source.attenuation_filter_cutoff_hz = 2200
+	unseen_clock.start(rng.randf_range(35, 80))
