@@ -77,22 +77,22 @@ func casualty(id: String, p: Vector3, yaw: float) -> Node3D:
 func casualties(relay_shutter: Node3D) -> void:
 	# Hall: someone covered one of them before the power failed.
 	casualty("casualty_shrouded", Vector3(-3.0, 0, -3.4), -PI / 2)
-	decal("blood_pool", Vector3(-2.35, 0, -3.75), Vector2(1.3, 1.0), Vector3.UP, .6, Color(1, 1, 1, .8))
+	decal("blood_pool", Vector3(-2.35, 0, -3.75), Vector2(1.3, 1.0), Vector3.UP, .6, Color(1, 1, 1, .8), .1)
 	decal("blood_pool", Vector3(-3.0, .3, -3.35), Vector2(.55, .45), Vector3.UP, 1.9, Color(1, 1, 1, .55), .7)
 	# Relay: he crawled out of the gallery and got as far as the light.
 	casualty("casualty_prone", Vector3(2.55, 0, -10.1), 0.)
-	decal("blood_pool", Vector3(2.45, 0, -9.35), Vector2(1.5, 1.2), Vector3.UP, .3)
-	decal("blood_drag", Vector3(2.6, 0, -12.1), Vector2(.75, 2.2), Vector3.UP, PI, Color(1, 1, 1, .9))
+	decal("blood_pool", Vector3(2.45, 0, -9.35), Vector2(1.5, 1.2), Vector3.UP, .3, Color.WHITE, .1)
+	decal("blood_drag", Vector3(2.6, 0, -12.1), Vector2(.75, 2.2), Vector3.UP, PI, Color(1, 1, 1, .9), .1)
 	scan("clipboard", Vector3(1.6, .01, -8.9), 2.2, 1., false)
 	# Gallery: the shutter came down at the wrong moment.
 	casualty("casualty_supine", Vector3(4.55, 0, -24.7), -PI / 2)
-	decal("blood_pool", Vector3(5.2, 0, -24.75), Vector2(1.7, 1.5), Vector3.UP, 1.1)
-	decal("blood_spatter", Vector3(4.1, 0, -25.4), Vector2(1.8, 1.8), Vector3.UP, 2.2, Color(1, 1, 1, .8))
+	decal("blood_pool", Vector3(5.2, 0, -24.75), Vector2(1.7, 1.5), Vector3.UP, 1.1, Color.WHITE, .1)
+	decal("blood_spatter", Vector3(4.1, 0, -25.4), Vector2(1.8, 1.8), Vector3.UP, 2.2, Color(1, 1, 1, .8), .1)
 	# Archive: she sat down against the wall to wait and did not get up.
 	casualty("casualty_seated", Vector3(-4.3, 0, -32.55), PI / 2)
 	decal("blood_spatter", Vector3(-4.79, 1.35, -32.5), Vector2(1.3, 1.5), Vector3.RIGHT, 0., Color(1, 1, 1, .75))
 	decal("blood_drag", Vector3(-4.79, 1.0, -32.55), Vector2(.5, 1.6), Vector3.RIGHT, 0., Color(1, 1, 1, .7))
-	decal("blood_pool", Vector3(-3.95, 0, -32.5), Vector2(1.1, .9), Vector3.UP, 2.4, Color(1, 1, 1, .85))
+	decal("blood_pool", Vector3(-3.95, 0, -32.5), Vector2(1.1, .9), Vector3.UP, 2.4, Color(1, 1, 1, .85), .1)
 	# Hands pressed against the relay shutter while it was still closed; they ride up with it.
 	for print_spec in [[Vector3(-.42, -.26, .1), .12, 1.], [Vector3(-.2, -.43, .1), -.25, .7]]:
 		var hand := decal("blood_hand", Vector3.ZERO, Vector2(.24, .27), Vector3.BACK, print_spec[1], Color(1, 1, 1, print_spec[2]), .12)
