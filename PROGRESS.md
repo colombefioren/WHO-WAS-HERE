@@ -57,6 +57,19 @@ At her default pace she walks with Rocketbox's brisk walking capture instead of 
 
 Inspected frames of the walk, run, crouch and crouched walk from the side, front and behind, and probed foot contact, foot slip and step timing at each pace. The case-file checks and the complete input walkthrough passed after each change. The release ZIPs were not rebuilt.
 
+## People, story and physical puzzles
+
+Playtest feedback said the ward had no people, no story at the start and puzzles that were riddles or locked doors between rooms. Paloma carried nothing, and the hints were vague. The chapter was rebuilt around that feedback, after reading how Return of the Obra Dinn, The Case of the Golden Idol, Ace Attorney, Firewatch and Professor Layton handle the same problems. [Research notes](docs/RESEARCH.md)
+
+- Paloma wakes in the dark with no name. Her first thoughts appear one at a time, and the notebook keeps her questions with what she has learned so far.
+- June Bell, the night nurse, talks to Paloma through the observation intercom, the hatch of her frosted booth and a walkie-talkie. Her lamp throws her shadow onto the glass.
+- Paloma carries objects and uses them on fittings. The power comes back through a chain of found tools: spoon, extinguisher, crowbar, tape-player batteries, Price's fuse, the dryer switch and the generator cord. Synthesised sounds cover the tools, radio and engine.
+- Bell's account of Mara is a testimony. The Q–12 shutter roll and Mara's tape break it, and her confession opens the north wing. The earlier call switchboard, survey comparison and circuit routing are gone.
+- Dr Okafor's card opens the archive in place of the overhead walking test. The gallery's exposure lamp stays as a hazard, explained by a notice and a poster. Lund's keys open drawer 04, whose reel replaces the tape-splicing riddle.
+- Every lead's objective names the next physical step, and its last hint names the exact keys.
+
+The case-file checks and the complete input walkthrough passed after each change. The walkthrough covers wrong objects, the dark relay, the short circuit, a wrong testimony record, the red lamp and resumed playback. Inspected rendered frames of the booth, fire point, relay in the dark and lit, generator corner, gallery, drawers and each new screen. The release ZIPs were not rebuilt.
+
 ## Known limitations
 
 - This release contains the first chapter. The medical rescue, mother’s consent, full-body transfer and three campaign endings are specified in the story bible for later milestones.

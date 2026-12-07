@@ -1,30 +1,48 @@
 # The Listening Ward
 
-Paloma wakes to a working light in an empty institution. The player begins with a personal question and leaves with someone else's musical memory. This chapter targets a first-time exploratory session of 15–25 minutes. Timing requires external, unbriefed playtesting.
+Paloma wakes in an observation room with tape on her temples and no memory of her own name. By the end of the chapter she knows the name belongs to her, and that a child's learned hearing was copied into her the evening before. This chapter targets a first-time exploratory session of 15–25 minutes. Timing requires external, unbriefed playtesting.
+
+## The night, as the player learns it
+
+At two in the morning a bang in the north wing killed the power and locked every door in the ward. The night nurse, June Bell, is trapped in the Records night office with a broken ankle. She heard Paloma's door and calls her on the intercom. Bell tells her the children are safe in Q–12, an inland room with no windows, and that she walked the last of them, Mara, down there herself at six.
+
+Paloma restores the power so Bell can call the mainland. Bell's story then breaks against the records Paloma has found. Q–12's shutter came down at 17:40 and never lifted, and Mara's tape player recorded her awake in her own bed at 18:15. Bell admits that Dr Okafor took Mara to the listening room in the north wing at half past six. In the archive beyond the gallery, drawer 04 holds the reel from Paloma's 21:30 "listening lesson". It plays the sea, then Mara humming it back, then Paloma's own voice humming it perfectly.
 
 ## The walk
-Observation 04 leads into a high distribution corridor. Residence is west and Records is east. The northern route passes through the coastal relay, walking gallery and accession archive. Each release opens permanently. The player can return to the beds after learning what their occupants supplied.
 
-| Beat | Physical action | What the player can infer |
+Observation 04 opens onto a high hall. Residence is to the west, Records to the east, and the coastal relay to the north. Beyond the relay are the walking gallery, the accession archive and Inez's glasshouse. Every door that opens stays open, so the player can return to the beds and benches.
+
+| Beat | What the player does | What the player learns |
 | --- | --- | --- |
-| The wrist strip | Examine the cot in first person, release the door | The institution knew this body by name. |
-| An impossible transfer | Compare a handwritten receipt with an unbroken mechanical shutter record | Someone changed the destination after the fact. |
-| The tide behind a voice | Compare a bedside recording against three shifted acoustic traces | Time origin changes between reels. The intervals identify the coastal duct. |
-| Three amps | Isolate the flooded dryer and energize imaging and release | Observation and confinement share a supply. |
-| Walking test | Read the test, connect to the physical camera, move between contacts in order | The same apparatus can watch a person and prevent her leaving. |
-| Three strips | Reconstruct reference, acquisition, and isolated recall | The second listener can reproduce something she never heard directly. |
+| Waking | Reads the band by the pillow and the chart at the foot of the bed. Her questions appear in the notebook. | She is Paloma, 19, in Observation 04. Something was done to her at 02:00. |
+| The locked room | Takes the spoon from the supper tray, unscrews the release panel and pulls the handle. | Ordinary objects solve problems the way they would in life. |
+| June Bell | Answers the intercom, then talks to Bell through the hatch of her booth in Records. Bell passes a walkie-talkie and a flat torch through the slot. | Someone alive knows Paloma, and needs her help. |
+| Lights | Breaks the fire point with an empty extinguisher and forces the relay door with the crowbar. She revives the torch with batteries from Mara's tape player and takes the fuse from Evan Price's hand. Finally she switches off the flooded drying cabinet and pulls the generator cord. | Each step has a reason anyone in the ward would understand. Starting the engine with the dryer on shorts the line, as Price's note and the wall poster warn. |
+| Testimony | Bell repeats where Mara went, statement by statement. The player presses her, or holds up the Q–12 shutter roll and then Mara's tape. | Records outrank people. Bell lied for Okafor and signed the transfer slip blank. |
+| The gallery | Crosses under the exposure lamp, freezing or crouching when it turns red. Takes Dr Okafor's card from his lanyard and uses it on the archive reader. | The machinery that watched the children is still running, and it killed Okafor. |
+| The archive | Takes the archivist's keys, opens drawer 04 and plays the reel on the accession recorder. | Mara's hearing was copied into Paloma. |
+| Inez's glasshouse | Rinses a pressed fern, weighs six sleeves to find the glass print carrier and matches the fern to its print. | A second child, Inez, is in her too. |
 
-## Agency and tension
-The notebook records materials and accepts revisable hypotheses. Both temporal contradiction and a physical sound source are needed to release the relay. Hints advance one thought at a time. A paper boat, a child's drawing, a breakfast photograph and a personal dictation are optional. The dictation is the first deliberate record of this person's own life.
+## People
 
-The gallery sampler cycles through standby, amber warning, and red exposure. Continuous upright movement during exposure triggers the arrest shutter and pushes the player back to the landing. Crouching or stopping is safe. Completed contacts survive. No chase demands fast reflexes.
+Bell is a voice and a shadow behind frosted glass. She is warm, practical and frightened, and she lies. She answers **R** on the walkie-talkie anywhere in the ward. Asked what to do next, she gives advice in her own words. The dead have names and jobs, and each was doing something sensible when they died. Tom Rook carried the little ones to breakfast. Evan Price went for a spare fuse. Dr Okafor was walking back from the listening room. Helen Lund sat down in the archive to wait.
 
-Silence surrounds the accession file. The opening only establishes transfer of a learned skill and an unexpected recollection. The campaign's identity and family revelations belong to later chapters.
+## Agency and hints
 
-## Inez’s glasshouse
+Paloma carries what she picks up. **I** opens her objects, and she can combine two of them. Using a fitting with **E** lists what she carries. A fitting with nothing that fits says what it needs. A wrong object gets a specific reason.
 
-An archivist kept the prints dry while seawater got into the specimen cloth. The player can start at either bench. The west rack is a spatial puzzle with immediate feedback at every joint. The east balance is an information puzzle. Any equal-pan comparison works, and Inez’s pencilled challenge invites a two-weighing solution. All six placements can be solved in two. The contact frame asks the player to turn a print over and distinguish two old breaks in one frond. There is no clock or penalty for a mistaken comparison.
+The objective line always names the next physical step. **H** offers three thoughts: where to go, what to notice, and then the exact keys to press. **Show me where** marks the route through the ward's doorways. In the testimony, a record that doesn't break the statement on screen draws a reply from Bell and a thought about what kind of record would.
+
+The gallery's exposure lamp cycles from dark to amber to red. Walking upright under red drops the safety shutter, which pushes Paloma back to the landing. Stopping or crouching is safe. The notice by the door and the poster on the wall both explain the rule, and no chase demands fast reflexes.
+
+A paper boat, a child's drawing, a breakfast photograph and a personal dictation are optional. The dictation is the first deliberate record of this person's own life.
+
+Silence surrounds the accession file. The opening establishes only that a learned skill was transferred, and Paloma's unexpected recollection of it. The campaign's identity and family revelations belong to later chapters.
+
+## Inez's glasshouse
+
+An archivist kept the prints dry while seawater got into the specimen cloth. The player can start at either bench. The west rack is a spatial puzzle with immediate feedback at every joint. The east balance is an information puzzle. Any equal-pan comparison works, and Inez's pencilled challenge invites a two-weighing solution. All six placements can be solved in two. The contact frame asks the player to turn a print over and distinguish two old breaks in one frond. There is no clock or penalty for a mistaken comparison.
 
 The reward is a specific observation Paloma can attribute to someone else. The player has just had the same experience of learning how Inez looked at plants.
 
-The shutter roll has a call register on its reverse. Four handsets share five indicator lamps. By replaying two simultaneous connections, the player can identify who answered Mara one minute after the recording. This optional deduction leaves a small piece of human evidence in the notebook.
+[Research notes](docs/RESEARCH.md) record what this chapter takes from other detective and adventure games.
