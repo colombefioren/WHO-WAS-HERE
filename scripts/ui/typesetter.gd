@@ -1,13 +1,17 @@
 extends CanvasLayer
 const DISPLAY = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
-const SERIF = preload("res://assets/fonts/CrimsonText-Regular.ttf")
-const MONO = preload("res://assets/fonts/IBMPlexMono-Regular.ttf")
-const ITALIC = preload("res://assets/fonts/CrimsonText-Italic.ttf")
+# Old institutional print for headings and prose, a worn typewriter for records and prompts.
+const SERIF = preload("res://assets/fonts/IMFellEnglish-Regular.ttf")
+const MONO = preload("res://assets/fonts/SpecialElite-Regular.ttf")
+const ITALIC = preload("res://assets/fonts/IMFellEnglish-Italic.ttf")
+const VEIL = preload("res://shaders/veil.gdshader")
 const Graphic = preload("res://scripts/ui/print_graphic.gd")
 const BONE := Color("e8e4d5")
 const PALE := Color("b3bcb1")
 const GOLD := Color("d2af83")
 const RED := Color("bf7661")
+const DIM := Color("7d857c")
+const RUST := Color("6b3a30")
 const INK := Color("1e2929")
 const PAPER := Color("d7d2bd")
 var surface := Control.new()
@@ -101,28 +105,35 @@ func style(bg: Color, edge: Color, left := 0) -> StyleBoxFlat:
 	return s
 
 
+## A line of text that can be chosen. Off paper it rests dim and, when chosen,
+## brightens behind a thin rust mark, like a lamp finding it in the dark.
 func button(parent: Control, value: String, fn: Callable, primary := false) -> Button:
 	var b := Button.new()
 	b.text = value
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.custom_minimum_size.y = 39
+	b.custom_minimum_size.y = 40
 	var on_paper := mode == "notebook"
-	var tone := Color("453626") if on_paper else (GOLD if primary else BONE)
+	var tone := Color("453626") if on_paper else (GOLD if primary else Color("c9c6b6"))
+	var lit := Color("1f170e") if on_paper else BONE
 	b.add_theme_font_override("font", SERIF)
-	b.add_theme_font_size_override("font_size", 23)
+	b.add_theme_font_size_override("font_size", 25)
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var active: bool = state in ["hover", "pressed", "focus"]
-		var bg := Color("57492c20") if on_paper else Color("e9e4c515")
-		var box := style(bg if active else Color.TRANSPARENT, tone)
-		box.content_margin_left = 6
-		box.content_margin_right = 8
+		var bg := Color("57492c20") if on_paper else Color("8a2d2112")
+		var box := style(bg if active else Color.TRANSPARENT, Color("9c4a3a") if not on_paper else tone)
+		box.content_margin_left = 14
+		box.content_margin_right = 10
 		box.content_margin_top = 2
 		box.content_margin_bottom = 2
-		box.border_width_bottom = 1 if active else 0
+		box.border_width_left = 2 if active else 0
+		if not active:
+			box.content_margin_left = 16
 		b.add_theme_stylebox_override(state, box)
-	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-		b.add_theme_color_override(state, tone)
+	b.add_theme_color_override("font_color", tone)
+	for state in ["font_hover_color", "font_focus_color", "font_pressed_color"]:
+		b.add_theme_color_override(state, lit)
+	b.mouse_entered.connect(func(): b.grab_focus())
 	parent.add_child(b)
 	b.pressed.connect(fn)
 	return b
@@ -143,26 +154,39 @@ func bounds(n: Control, l: float, t: float, r: float, b: float) -> void:
 	n.anchor_bottom = b
 
 
-func frame(id: String, _kicker: String, title: String, back: Callable) -> void:
+## The world dimmed and blurred behind a screen.
+func veil(parent: Control, depth := .72) -> ColorRect:
+	var n := fill(parent, Color.WHITE)
+	var shade := ShaderMaterial.new()
+	shade.shader = VEIL
+	shade.set_shader_parameter("depth", depth)
+	n.material = shade
+	return n
+
+
+func frame(id: String, kicker: String, title: String, back: Callable) -> void:
 	clear(id)
-	fill(screen, Color("10171896"))
+	veil(screen)
 	var panel := PanelContainer.new()
 	screen.add_child(panel)
-	bounds(panel, .135, .075, .865, .925)
-	var bg := style(Color("17201fec"), Color.TRANSPARENT)
+	bounds(panel, .1, .07, .9, .93)
+	var bg := style(Color.TRANSPARENT, Color.TRANSPARENT)
 	for side in [SIDE_LEFT, SIDE_RIGHT]:
-		bg.set_content_margin(side, 32)
-	bg.content_margin_top = 23
-	bg.content_margin_bottom = 20
+		bg.set_content_margin(side, 24)
+	bg.content_margin_top = 18
+	bg.content_margin_bottom = 18
 	panel.add_theme_stylebox_override("panel", bg)
-	page = stack(panel, 9)
+	page = stack(panel, 8)
+	if not kicker.is_empty():
+		var tag := label(page, kicker.replace("    ", "  "), MONO, 14, DIM)
+		tag.add_theme_constant_override("outline_size", 0)
 	var top := row(page)
-	var k := label(top, title, SERIF, 39, BONE, true)
+	var k := label(top, title, SERIF, 46, BONE, true)
 	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if id in ["calls", "evidence", "balance", "rinse", "contact", "comparator", "splicer", "compare", "destinations", "circuit"]:
 		button(top, "Hint  [H]", func(): game.ui.hint())
 	button(top, "Return  [Esc]", back)
-	rule(page)
+	rule(page, RUST)
 	var scroll := ScrollContainer.new()
 	page.add_child(scroll)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL

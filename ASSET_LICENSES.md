@@ -11,7 +11,8 @@ The source repository is private. Original GDScript, story adaptation, field-not
 | Blood, water, stain and crack decals | Original procedural textures made with tools/make_decals.py. |
 | Field signage, crayon drawing, icon | Original designs. The generator is in tools/make_prints.py. |
 | Tape, hum, shore, ventilation, footsteps and coda | Original synthesized recordings made with tools/make_sound.py. The undertone, dripping water and the building's distant groans, knocks and hinge are synthesized with tools/make_dread.py. The child’s hummed phrase is synthesized. Dialogue fragments use text and transcripts. |
-| Barlow Condensed, IBM Plex Mono, Crimson Text | Google Fonts distributions under the SIL Open Font License 1.1. The three family-specific notices accompany the binaries in the licenses directory. Source font files and licenses live in assets/fonts. |
+| IM FELL English, Barlow Condensed, IBM Plex Mono, Crimson Text | Google Fonts distributions under the SIL Open Font License 1.1. IM FELL English is the interface's heading and prose face; the other three remain on signage and printed records. The family-specific notices accompany the binaries in the licenses directory. Source font files and licenses live in assets/fonts. |
+| Special Elite | Astigmatic's typewriter face from Google Fonts under the Apache License 2.0, used for interface prompts and records. The license accompanies the binaries in the licenses directory. |
 | Godot Engine and bundled libraries | Godot 4.5.1 under MIT with third-party notices in licenses/Godot-LICENSE.txt and licenses/Godot-COPYRIGHT.txt. |
 
 The release ZIPs carry the relevant notices. Godot's upstream source and copyright list are available at [godotengine/godot](https://github.com/godotengine/godot/tree/4.5.1-stable).
