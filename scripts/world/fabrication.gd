@@ -1,6 +1,7 @@
 extends Node3D
 
 const CONCRETE = preload("res://shaders/concrete.gdshader")
+const WEATHERED = preload("res://shaders/weathered.gdshader")
 const AXES: Array[Vector3] = [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
 const LETTERS = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
 var mats := {}
@@ -32,29 +33,42 @@ func concrete(id: String, color: String, wet: float, tile := false) -> void:
 	mats[id] = m
 
 
+## A scanned surface projected in world space and aged by shaders/weathered.gdshader.
 func surface_maps(
-	folder: String, tint: Color, meters: float, normal_strength: float, roughness: float, root := "res://assets/coast/"
-) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
+	folder: String,
+	tint: Color,
+	meters: float,
+	normal_strength: float,
+	roughness: float,
+	root := "res://assets/coast/",
+	metal := 0.,
+	grime := 1.,
+	damp := 1.
+) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = WEATHERED
 	var path := root + folder + "/"
-	m.albedo_color = tint
-	m.albedo_texture = load(path + "Diffuse.jpg")
-	m.normal_enabled = true
-	m.normal_texture = load(path + "nor_gl.jpg")
-	m.normal_scale = normal_strength
-	m.roughness_texture = load(path + "Rough.jpg")
-	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-	m.roughness = roughness
-	m.uv1_triplanar = true
-	m.uv1_world_triplanar = true
-	m.uv1_scale = Vector3.ONE / meters
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.set_shader_parameter("albedo_map", load(path + "Diffuse.jpg"))
+	m.set_shader_parameter("normal_map", load(path + "nor_gl.jpg"))
+	m.set_shader_parameter("rough_map", load(path + "Rough.jpg"))
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("metres", meters)
+	m.set_shader_parameter("normal_strength", normal_strength)
+	m.set_shader_parameter("roughness", roughness)
+	m.set_shader_parameter("metallic", metal)
+	m.set_shader_parameter("grime", grime)
+	m.set_shader_parameter("damp", damp)
 	return m
 
 
 ## A scanned Poly Haven surface from assets/surfaces, projected in world space.
 func surface(id: String, folder: String, tint: String, meters: float, normal_strength := .8, roughness := .85) -> void:
 	mats[id] = surface_maps(folder, Color(tint), meters, normal_strength, roughness, "res://assets/surfaces/")
+
+
+## Painted or bare steel: the rust scan under a tint, with less grime than walls.
+func metal(id: String, tint: String, meters: float, metal_amount: float, roughness := .8) -> void:
+	mats[id] = surface_maps("rusty_metal_02", Color(tint), meters, .5, roughness, "res://assets/coast/", metal_amount, .5, .4)
 
 
 func prop(scene: PackedScene, p: Vector3, yaw := 0., s := Vector3.ONE) -> Node3D:
@@ -75,14 +89,10 @@ func palette() -> void:
 	concrete("outside", "374345", 0.6)
 	for d in [
 		["iron", "303d3d", 0.55],
-		["rust", "874b3c", 0.35],
-		["rail", "87918a", 0.65],
 		["wood", "725b47", 0],
 		["cloth", "a8aa99", 0],
 		["linen", "d3d0b9", 0],
 		["paper", "e0d3ae", 0],
-		["black", "1a2324", 0.2],
-		["enamel", "b3b4a0", 0.3],
 		["brick", "64453a", 0]
 	]:
 		material(d[0], d[1], d[2])
@@ -93,8 +103,12 @@ func palette() -> void:
 	mats["concrete"] = surface_maps("peeling_painted_wall", Color("b1b9af"), 2.65, .84, .88)
 	mats["wainscot"] = surface_maps("peeling_painted_wall", Color("647b73"), 2.65, .65, .78)
 	mats["floor"] = surface_maps("worn_tile_floor", Color("88928c"), 2.1, .92, .44)
-	mats["iron"] = surface_maps("rusty_metal_02", Color("62706b"), 1.85, .58, .78)
-	mats["iron"].metallic = .47
+	metal("iron", "62706b", 1.85, .47, .78)
+	# Rails and frames read as old green-grey paint, rust as rust, enamel as chipped cream.
+	metal("rail", "9aa49c", 1.1, .5, .66)
+	metal("rust", "b0644a", 1.3, .25, .86)
+	metal("enamel", "d0cfbd", 1.4, .2, .7)
+	metal("black", "2c3232", 1.2, .3, .7)
 	mats["wood"] = surface_maps("dark_wooden_planks", Color("b6ac92"), 1.85, .65, .68)
 	# Each wing was finished differently: clinical tile, dormitory paper, office plaster, service concrete.
 	surface("clinic_tile", "long_white_tiles", "b9bdb4", 1.4, .7, .38)
