@@ -17,6 +17,10 @@ The source repository is private. Original GDScript, story adaptation, field-not
 
 The release ZIPs carry the relevant notices. Godot's upstream source and copyright list are available at [godotengine/godot](https://github.com/godotengine/godot/tree/4.5.1-stable).
 
+## Observation tunic and hand motion
+
+The tunic uses the fitted Rocketbox torso, original fabric folds and an original cotton weave, seam pattern, fastenings and ward laundry mark. The bare left forearm is adapted from the same avatar. Walk, sneak and run use edited shoulder, elbow, wrist and finger rotations from the licensed Rocketbox clips. The pattern and fit are reproducible with tools/fit_observation.py and tools/sew_observation.py. [Rocketbox MIT notice](licenses/Rocketbox-MIT.txt)
+
 ## Poly Haven
 
 Models, wood, metal, wall and tile scans, and the misty sky are distributed under CC0. Runtime assets use resized maps and optimized geometry. [Poly Haven asset license](https://polyhaven.com/license)

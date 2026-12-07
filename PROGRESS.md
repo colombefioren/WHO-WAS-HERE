@@ -19,6 +19,14 @@ The archive now opens onto the conservatory. Its three linked experiments test s
 
 The source, extracted Linux game and extracted Windows game all passed a continuous input-driven walkthrough from the title to the second accession. The Windows check ran under Wine 11. A regression test saves midway through each of the first two benches and restores both. It also rejects dry linen, an unproven sleeve, a disproven sleeve and wrong or reversed impressions. A separate case-file test verifies the two-weighing strategy for every possible glass sleeve. Both release ZIPs passed integrity checks. Captured the released Linux executable with Forward+ and OpenGL Compatibility. Inspected the fitted character at rest, in stride and crouched. The face uses the source mesh and maps without a facial animation rig.
 
+## Observation tunic and walking hands
+
+Paloma wears a washable cotton observation tunic over the ward trousers. The yoke opens at the shoulder for access to recording leads, and the back closes beside the spine so the fastenings sit clear of her back when she lies down. The hem and sleeves follow her existing skeleton. The cloth has its own surface and texture maps, so footwear and trousers can be dressed independently.
+
+The walk, sneak and run clips have a softer elbow swing, a slight delay through each wrist and separate finger curls. The index finger rests more open than the little finger. The exposed left wrist uses the avatar’s bare forearm geometry. [Walk and hand detail](docs/screenshots/paloma-hands.webp) · [Front and back of the tunic](docs/screenshots/observation-tunic.jpg)
+
+Checked the same outfit on the standing, walking, sneaking, running and deep crouch poses in Godot. The hem is skinned to the pelvis and thighs and can crease sharply in the deepest crouch. The chapter walkthrough passed from both exported ZIPs on Linux and under Wine. The tunic also rendered alongside the separate lace-up shoe changes in an integration checkout.
+
 ## Night call register — v0.3.0
 
 - Replaced the earlier figure and procedural gait with a textured Rocketbox character, adapted shoes and a native walk, run, idle, crouch and slow stride. Inspected the side profile and recorded a walking sequence from the game.
