@@ -5,6 +5,7 @@ extends "res://scripts/world/signage.gd"
 const DECALS := "res://assets/art/decals/"
 const PROPS := "res://assets/props/"
 const Flicker = preload("res://scripts/world/flicker.gd")
+const Sway = preload("res://scripts/world/sway.gd")
 var rng := RandomNumberGenerator.new()
 ## Where the dead lie, for the soundscape's flies.
 var casualty_spots: Array[Vector3] = []
@@ -85,6 +86,7 @@ func casualties(relay_shutter: Node3D) -> void:
 	decal("blood_soak", Vector3(-2.45, .45, -3.4), Vector2(.46, .4), Vector3.UP, .4, Color(1, 1, 1, .95), .9)
 	decal("blood_soak", Vector3(-2.92, .45, -3.45), Vector2(.56, .44), Vector3.UP, 2.6, Color(1, 1, 1, .75), .9)
 	mourn(Vector3(-2.5, .35, -3.4))
+	hanging_lamp(Vector3(-2.65, 5.05, -3.05), 2.25)
 	# Relay: he crawled out of the gallery and got as far as the light.
 	casualty("casualty_prone", Vector3(2.55, 0, -10.1), 0.)
 	decal("blood_pool", Vector3(2.45, 0, -9.35), Vector2(1.5, 1.2), Vector3.UP, .3, Color.WHITE, .1)
@@ -147,6 +149,58 @@ func mourn(p: Vector3) -> void:
 	swarm.draw_pass_1 = speck
 	add_child(swarm)
 	swarm.position = p + Vector3.UP * .25
+
+
+## A shaded lamp on a long cable, swaying, its light sliding back and forth over the floor.
+func hanging_lamp(anchor: Vector3, drop: float) -> void:
+	var pivot := Node3D.new()
+	pivot.set_script(Sway)
+	add_child(pivot)
+	pivot.position = anchor
+	var cable := MeshInstance3D.new()
+	var wire := CylinderMesh.new()
+	wire.top_radius = .006
+	wire.bottom_radius = .006
+	wire.height = drop
+	wire.radial_segments = 6
+	cable.mesh = wire
+	cable.material_override = mats["black"]
+	pivot.add_child(cable)
+	cable.position.y = -drop * .5
+	var shade := MeshInstance3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = .045
+	cone.bottom_radius = .21
+	cone.height = .17
+	cone.radial_segments = 20
+	shade.mesh = cone
+	shade.material_override = mats["enamel"]
+	pivot.add_child(shade)
+	shade.position.y = -drop - .08
+	var bulb := MeshInstance3D.new()
+	var glass := SphereMesh.new()
+	glass.radius = .04
+	glass.height = .08
+	bulb.mesh = glass
+	bulb.material_override = mats["lamp"]
+	pivot.add_child(bulb)
+	bulb.position.y = -drop - .15
+	var beam := SpotLight3D.new()
+	beam.light_color = Color("ffd7a6")
+	beam.light_energy = 1.7
+	beam.spot_range = 6.5
+	beam.spot_angle = 52.
+	beam.spot_attenuation = 1.2
+	# A softer highlight, so the bulb does not burn a hot spot into the wet floor.
+	beam.light_specular = .3
+	beam.shadow_enabled = true
+	pivot.add_child(beam)
+	beam.position.y = -drop - .14
+	beam.rotation.x = -PI / 2
+	var stutter := Flicker.new()
+	stutter.lamp = beam
+	stutter.glass = bulb
+	add_child(stutter)
 
 
 func hall_damage() -> void:
