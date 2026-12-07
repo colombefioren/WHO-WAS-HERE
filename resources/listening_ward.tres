@@ -270,39 +270,39 @@ leads = {
     "Stand at the recorder, press E, then choose Reel 06 → 04. Choose Keep listening until the tape ends, then Stop the tape."
   ],
   "glass_door": [
-    "Continue through the archive shutter.",
-    "The north shutter leads to the greenhouse.",
-    "The recorder releases the shutter after playback.",
+    "Go through the archive shutter into the glasshouse.",
+    "The shutter at the far end of the archive opens onto a glasshouse.",
+    "Once the reel has ended, the accession page offers to follow the shutter.",
     "Choose Follow the shutter into the glasshouse on the accession page."
   ],
   "rinse": [
-    "Rinse the pressed linen at the west bench.",
-    "Inside the glasshouse, use the rinse rack on the left. Trace the pipe from the inlet.",
-    "Bright pipe means water reached that elbow. Turn the first dry elbow to receive it. All six must run.",
+    "Rinse the salt out of the linen around the pressed fern.",
+    "Seawater has glued the linen around a pressed fern shut. The rinse rack on the left-hand bench, just inside the glasshouse, runs rainwater through six elbows.",
+    "Bright pipe means water has reached that elbow. Turn the first dry elbow until its opening catches the flow. All six must run.",
     "Follow the wet elbows from the inlet to the bath."
   ],
   "specimen": [
-    "Inspect the fern on the east workbench.",
-    "With the linen open, examine the pressed fern on the right-hand bench farther in.",
-    "Look at which lower branch is short and which side has a missing node.",
-    "Press E at the fern, then E again. Its two distinguishing marks go in the notebook."
+    "Look closely at the pressed fern.",
+    "With the linen rinsed open, the fern lies on the right-hand bench, farther into the glasshouse.",
+    "Note which lower branch is broken short and which side has a bare node. Its print has to show both.",
+    "Press E at the fern, then E again. Its two marks go in the notebook."
   ],
   "envelope": [
-    "Read Inez’s envelope beside the microscope.",
-    "The microscope is on the left-hand workbench, across the aisle from the fern.",
-    "Look at the folded envelope beside its base.",
-    "Examine the envelope with E twice. Inez’s pencil note tells you which way up to hold the prints."
+    "Read the note on the envelope beside the microscope.",
+    "The microscope is on the left-hand bench, across the aisle from the fern.",
+    "The folded envelope by its base has a pencil note about how to hold the prints.",
+    "Examine the envelope with E twice."
   ],
   "balance": [
-    "Find the glass sleeve on the east balance.",
-    "Use the balance on the right near the glasshouse entrance. One sealed sleeve is heavier.",
-    "Weigh equal numbers on each pan. A level beam rules out all the sleeves you weighed.",
+    "Find the sleeve that holds the glass print carrier.",
+    "The contact frame at the far end needs its glass carrier. It is sealed in one of six sleeves on the balance, on the right by the entrance, and the glass makes that sleeve heavier.",
+    "Put the same number of sleeves on each pan. If the beam stays level, none of those sleeves holds the glass.",
     "Weigh two equal groups, then test the sleeves still possible."
   ],
   "lightframe": [
-    "Match the fern at the far contact frame.",
-    "At the far end of the glasshouse compare the two fronds. Start with the pinhole.",
-    "Turn the sheet so the holes align. Both the low broken branch and the high missing node must match.",
+    "Find the print of this fern in the contact frame.",
+    "At the far end of the glasshouse, the contact frame holds prints of several ferns. One of them is the fern on the bench.",
+    "Turn the sheet over so the pinhole lines up. The right print shows both marks: the short lower branch and the bare node.",
     "Choose the sheet with both breaks, line up the pinholes and file it."
   ],
   "done": [

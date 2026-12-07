@@ -58,6 +58,13 @@ static func questions(file) -> Array:
 		if s.get("finished"):
 			mara.append("Her lesson is on the reel in drawer 04: the sea, then Mara copying it, then my voice copying her.")
 		asked.append(["Where is Mara?", mara])
+	if s.get("glass_started"):
+		var ferns := ["I can name every fern in the glasshouse. I never learned them."]
+		if "specimen" in e or "envelope" in e:
+			ferns.append("A girl called Inez, from Bed 09, pressed these ferns and printed them.")
+		if s.get("glass_done"):
+			ferns.append("I found Inez's print of her fern without trying. Her way of looking was copied into me too.")
+		asked.append(["Why do I know these plants?", ferns])
 	if "chart" in e:
 		var done := ["My chart says I had a 'session with the Director' at 02:00. Nothing was written after that."]
 		if s.get("finished"):

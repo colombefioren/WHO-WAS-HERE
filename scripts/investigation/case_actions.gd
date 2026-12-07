@@ -423,7 +423,7 @@ func room_memory() -> void:
 		)
 	elif p.z < -35.3:
 		id = "glass"
-		words = "A drip lands on the beam. For a moment the empty pans disagree."
+		words = "Pressed ferns, prints, a balance. Someone careful worked here. Whose eyes am I looking through?"
 	elif p.z < -28.2:
 		id = "archive"
 		words = "I know the smell of this room. I wish I didn’t."
@@ -437,7 +437,7 @@ func continue_to_glass() -> void:
 	game.file.stages["glass_started"] = true
 	game.ui.play()
 	open_door("glass_door")
-	game.ui.say("The archive shutter lifts. I can smell wet earth through the gap.")
+	game.ui.say("The shutter lifts onto a glasshouse full of ferns. I know every one of their names, and I never learned them.", 7)
 
 
 func identify_print(sheet: int, flipped: bool) -> void:
