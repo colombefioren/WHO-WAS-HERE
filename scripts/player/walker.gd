@@ -21,7 +21,6 @@ var reduced := false
 var pitch := -.13
 var yaw := 0.0
 var shoulder_offset := .29
-var step_time := 0.
 signal footfall(speed: float)
 
 
@@ -37,6 +36,8 @@ func _ready() -> void:
 	hull.position.y = .845
 	add_child(hull)
 	add_child(model)
+	# Steps sound as her heels land in the animation, whatever her pace.
+	model.footfall.connect(func() -> void: footfall.emit(Vector2(velocity.x, velocity.z).length()))
 	add_child(pivot)
 	pivot.position.y = 1.49
 	pivot.add_child(arm)
@@ -92,18 +93,28 @@ func _physics_process(dt: float) -> void:
 	if not observer:
 		direction = direction.rotated(Vector3.UP, yaw)
 	var rate := CROUCH_SPEED if crouched else (SPRINT_SPEED if Input.is_action_pressed("sprint") else WALK_SPEED * walk_multiplier)
-	var blend := minf(1, dt * 13)
-	velocity.x = lerpf(velocity.x, direction.x * rate, blend)
-	velocity.z = lerpf(velocity.z, direction.z * rate, blend)
+	var target := Vector2(direction.x, direction.z) * rate
+	var current := Vector2(velocity.x, velocity.z)
+	# She takes a step or two to reach her pace and stops within about one.
+	var response := 7. if target.length() > current.length() else 11.
+	current = current.lerp(target, 1. - exp(-dt * response))
+	velocity.x = current.x
+	velocity.z = current.y
 	velocity.y -= dt * 16.
 	if is_on_floor():
 		velocity.y = -.25
 	move_and_slide()
 	var ground_velocity := Vector2(get_real_velocity().x, get_real_velocity().z)
 	var speed := ground_velocity.length()
+	var turn_rate := 0.
 	if speed > .11:
 		var angle := atan2(-ground_velocity.x, -ground_velocity.y)
-		model.rotation.y = lerp_angle(model.rotation.y, angle, 1 - exp(-dt * 12))
+		var facing := lerp_angle(model.rotation.y, angle, 1 - exp(-dt * 9))
+		turn_rate = angle_difference(model.rotation.y, facing) / dt
+		model.rotation.y = facing
+	# Like any walker she leans a little into a turn to keep her balance.
+	var lean := clampf(.45 * speed * turn_rate / 9.8, -.09, .09)
+	model.rotation.z = lerpf(model.rotation.z, lean, 1 - exp(-dt * 8))
 	model.pose(dt, speed, crouched, reduced)
 	pivot.position.y = lerpf(pivot.position.y, 1.05 if crouched else 1.51, 1 - exp(-dt * 11))
 	shoulder_offset = lerpf(shoulder_offset, 0. if first else .29, 1 - exp(-dt * 18))
@@ -113,8 +124,3 @@ func _physics_process(dt: float) -> void:
 	# The spring arm may be shortened by a wall when leaving inspection view.
 	var clearance := .26 if model.visible else .38
 	model.visible = observer or (not first and camera.position.z >= clearance)
-	step_time += dt * speed
-	var step_length := .64 if crouched else (1.27 if speed >= 2.55 else .77)
-	if step_time >= step_length:
-		step_time -= step_length
-		footfall.emit(speed)

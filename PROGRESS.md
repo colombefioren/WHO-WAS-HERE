@@ -49,10 +49,18 @@ The fallen staff have slack jaws, half-closed eyes, grey skin and soiled clothes
 
 The case-file checks and the complete input walkthrough passed from the source tree after each change. Inspected rendered frames of every wing, the title, Paloma's shoes and close views of each body. The release ZIPs were not rebuilt.
 
+## Paloma's drape and gait
+
+The observation tunic now hangs from Paloma's bust, shoulder blades and hips and spans the hollow of her waist, instead of flaring out from a tight shirt. The cloth is subdivided once, with soft vertical folds that open toward the hem, and its texture no longer copies the source shirt's creases. Twelve short spring chains carry the hem. Godot simulates them in her own frame, so the hem sways with her hips and capsules on her thighs push it aside instead of the hem riding on her legs.
+
+At her default pace she walks with Rocketbox's brisk walking capture instead of a casual walk played almost twice as fast. The casual walk, brisk walk and run share one cycle that starts as her left foot lands, so they blend in step as her speed changes. At 2.35 m/s she takes about 164 steps a minute and her planted feet slip by about 0.1 m/s at most. Footstep sounds play as each heel lands. She takes about a step to reach her pace or to stop, turns through a short arc and leans slightly into it.
+
+Inspected frames of the walk, run, crouch and crouched walk from the side, front and behind, and probed foot contact, foot slip and step timing at each pace. The case-file checks and the complete input walkthrough passed after each change. The release ZIPs were not rebuilt.
+
 ## Known limitations
 
 - This release contains the first chapter. The medical rescue, mother’s consent, full-body transfer and three campaign endings are specified in the story bible for later milestones.
-- Paloma uses a customized Microsoft Rocketbox avatar and five baked locomotion clips. The face has no dialogue performance. Spoken dialogue is still transcribed.
+- Paloma uses a customized Microsoft Rocketbox avatar and six baked locomotion clips. The face has no dialogue performance. Spoken dialogue is still transcribed.
 - The 15–25 minute duration is a design target. A blind human playtest and a native Windows hardware session remain outstanding.
 - Keyboard and mouse are supported. The input actions can support a later controller pass. The current release provides movement rebinding.
 - The saved checkpoint is local and single-slot. New Investigation asks before replacing it.

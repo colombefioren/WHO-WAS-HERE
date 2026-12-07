@@ -33,7 +33,7 @@ class Avatar:
         dtype = np.dtype(
             {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}[a["componentType"]]
         )
-        width = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
+        width = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}[a["type"]]
         return np.ndarray(
             (a["count"], width),
             dtype,
@@ -65,6 +65,96 @@ def ease(value):
     return t * t * (3 - 2 * t)
 
 
+# The torso's vertical axis in model space, slightly behind the sternum.
+AXIS_Z = -0.01
+
+
+def polar(points):
+    return (
+        np.arctan2(points[:, 0], points[:, 2] - AXIS_Z),
+        np.hypot(points[:, 0], points[:, 2] - AXIS_Z),
+    )
+
+
+def upper_hull(xs, ys):
+    """The least concave function over the points, sampled back at xs."""
+    hull = []
+    for point in zip(xs, ys):
+        while len(hull) >= 2:
+            (x0, y0), (x1, y1) = hull[-2], hull[-1]
+            if (x1 - x0) * (point[1] - y0) - (y1 - y0) * (point[0] - x0) >= 0:
+                hull.pop()
+            else:
+                break
+        hull.append(point)
+    hx, hy = np.array(hull).T
+    return np.interp(xs, hx, hy)
+
+
+class Drape:
+    """Where loose cotton settles around the torso.
+
+    Cotton hangs from the widest point above it, the bust in front, the shoulder
+    blades behind and the hips at the sides, and spans the hollows in between
+    instead of clinging to the waist like the source avatar's fitted shirt.
+    """
+
+    ANGLES, FLOOR, STEP, ROWS = 36, 0.70, 0.02, 33
+
+    def __init__(self, points):
+        theta, radius = polar(points)
+        a = np.floor((theta + np.pi) / (2 * np.pi) * self.ANGLES).astype(int)
+        a %= self.ANGLES
+        h = np.clip(((points[:, 1] - self.FLOOR) / self.STEP).astype(int), 0, self.ROWS - 1)
+        body = np.zeros((self.ANGLES, self.ROWS))
+        np.maximum.at(body, (a, h), radius)
+        rows = np.arange(self.ROWS)
+        for column in body:
+            filled = column > 0
+            column[:] = np.interp(rows, rows[filled], column[filled])
+        heights = self.FLOOR + (rows + 0.5) * self.STEP
+        centres = (np.arange(self.ANGLES) + 0.5) / self.ANGLES * 2 * np.pi - np.pi
+        # Below the armpits only: the sleeves are not something the hem falls from.
+        side = np.abs(np.sin(centres))[:, None]
+        top = 1.29 - 0.08 * side
+        supported = np.where(heights[None, :] <= top, body, 0)
+        hang = np.maximum.accumulate(supported[:, ::-1], axis=1)[:, ::-1]
+        # Between two supports, such as the ribs and the hips, cotton spans the
+        # waist in a straight line rather than following it in.
+        for column, limit, spanned in zip(supported, top[:, 0], hang):
+            inside = heights <= limit
+            spanned[inside] = np.maximum(
+                spanned[inside], upper_hull(heights[inside], column[inside])
+            )
+        # Cloth also bridges sideways, from each breast to the other for instance.
+        spans = np.zeros_like(hang)
+        for step in range(-3, 4):
+            spans = np.maximum(
+                spans, np.roll(hang, step, axis=0) * np.cos(np.radians(10 * step))
+            )
+        self.body, self.hang = body, np.maximum(hang, spans)
+
+    def sample(self, grid, theta, y):
+        u = (theta + np.pi) / (2 * np.pi) * self.ANGLES - 0.5
+        v = np.clip((y - self.FLOOR) / self.STEP - 0.5, 0, self.ROWS - 1.001)
+        a0 = np.floor(u).astype(int)
+        h0 = v.astype(int)
+        du, dv = u - a0, v - h0
+        a0 %= self.ANGLES
+        a1 = (a0 + 1) % self.ANGLES
+        lower = grid[a0, h0] * (1 - du) + grid[a1, h0] * du
+        upper = grid[a0, h0 + 1] * (1 - du) + grid[a1, h0 + 1] * du
+        return lower * (1 - dv) + upper * dv
+
+    def radius(self, theta, y):
+        body = self.sample(self.body, theta, y)
+        hang = self.sample(self.hang, theta, y)
+        # Soft cotton sags a little way back into each hollow, and gains ease
+        # toward the hem so it swings clear of the hips.
+        allowance = 0.007 + 0.017 * ease((1.1 - y) / 0.3)
+        return body + 0.8 * (hang - body) + allowance
+
+
 def fit_cut(avatar):
     points = avatar.attribute("POSITION")
     old = points.copy()
@@ -72,35 +162,21 @@ def fit_cut(avatar):
     cloth = shirt_vertices(uv)
     x, y, z = old.T
     hem = np.clip((1.18 - y) / 0.26, 0, 1) * cloth
-    belly = np.exp(-(((y - 1.08) / 0.15) ** 2)) * cloth
-    # Ease around the waist, with clearance over each thigh and a higher side vent.
+    # The back panel falls below the front, and the sides rise to a short vent.
     flank = np.abs(x) / 0.17
-    points[:, 0] += x * (0.16 * belly + 0.16 * hem)
-    points[:, 2] += (z + 0.026) * (0.14 * belly + 0.31 * hem)
     front = ease((z + 0.035) / 0.09)
-    points[:, 1] -= hem * (0.137 - 0.085 * front - 0.025 * np.clip(flank, 0, 1) ** 4)
-    points[:, 2] += 0.018 * front * hem
-    points[:, 2] += hem * 0.005 * np.cos(x * 90)
-    # Keep the original cap-to-arm seam seated through the folded crouch pose.
-    # The torso opens at the hem and the back panel falls below the front.
-    # Let the lower side panels follow their nearest trouser surface when crouching.
-    joints, weights = avatar.attribute("JOINTS_0"), avatar.attribute("WEIGHTS_0")
-    trousers = np.flatnonzero((~cloth) & (y > 0.70) & (y < 0.96) & (abs(x) < 0.21))
-    for i in np.flatnonzero(hem > 0.42):
-        closest = trousers[np.argmin(np.sum((old[trousers] - points[i]) ** 2, axis=1))]
-        amt = 0.9 * ease((hem[i] - 0.42) / 0.58)
-        influences = {}
-        for vertex, factor in ((i, 1 - amt), (closest, amt)):
-            for joint, weight in zip(joints[vertex], weights[vertex]):
-                influences[int(joint)] = (
-                    influences.get(int(joint), 0) + float(weight) * factor
-                )
-        chosen = sorted(influences, key=influences.get, reverse=True)[:4]
-        joints[i, : len(chosen)] = chosen
-        result = np.array([influences[j] for j in chosen])
-        weights[i] = 0
-        weights[i, : len(chosen)] = result / result.sum()
-
+    lowered = y - hem * (0.137 - 0.085 * front - 0.025 * np.clip(flank, 0, 1) ** 4)
+    torso = (abs(x) < 0.23) & (y > 0.72) & (y < 1.34)
+    torso &= ~(cloth & (np.abs(x) > 0.175) & (y > 1.2))
+    drape = Drape(old[torso])
+    theta, radius = polar(old)
+    # Above the bust the yoke keeps the original fit over the shoulders.
+    loose = ease((1.22 - lowered) / 0.1) * cloth
+    target = drape.radius(theta, lowered)
+    radius = radius + loose * np.maximum(target - radius, 0)
+    points[:, 0] = radius * np.sin(theta)
+    points[:, 1] = lowered
+    points[:, 2] = AXIS_Z + radius * np.cos(theta)
     kept = avatar.values(avatar.body["indices"]).reshape(-1, 3)
     normals = avatar.attribute("NORMAL")
     sewn = kept[np.all(cloth[kept], axis=1)]
@@ -160,6 +236,241 @@ def refit_wrist(avatar):
     avatar.doc["accessors"][avatar.body["indices"]]["count"] = finished.size
 
 
+def weld(points):
+    _, groups = np.unique(points.round(5), axis=0, return_inverse=True)
+    return groups.ravel()
+
+
+def merge_influences(joints, weights, pairs):
+    """Average the skin influences of each vertex pair, keeping the strongest four."""
+    joined = np.concatenate([joints[pairs[:, 0]], joints[pairs[:, 1]]], axis=1)
+    halves = 0.5 * np.concatenate([weights[pairs[:, 0]], weights[pairs[:, 1]]], axis=1)
+    merged_joints = np.zeros((len(pairs), 4), joints.dtype)
+    merged_weights = np.zeros((len(pairs), 4), weights.dtype)
+    for row, (ids, amounts) in enumerate(zip(joined, halves)):
+        total = {}
+        for joint, amount in zip(ids, amounts):
+            if amount > 0:
+                total[int(joint)] = total.get(int(joint), 0.0) + float(amount)
+        chosen = sorted(total, key=total.get, reverse=True)[:4]
+        merged_joints[row, : len(chosen)] = chosen
+        kept = np.array([total[j] for j in chosen])
+        merged_weights[row, : len(chosen)] = kept / kept.sum()
+    return merged_joints, merged_weights
+
+
+def subdivide(attributes, faces, frozen):
+    """One Loop subdivision step over the tunic.
+
+    Positions are smoothed over the welded surface so the UV seams stay closed;
+    the other attributes are interpolated inside their own UV island. Frozen
+    border vertices, where the cotton meets bare skin, keep their place so no gap
+    opens at the neck or the cuffs. The free hem follows the curve rule.
+    """
+    points = attributes["POSITION"].astype(float)
+    groups = weld(points)
+    welded = np.zeros((groups.max() + 1, 3))
+    welded[groups] = points
+    first, second, third = faces.T
+    tail = np.concatenate([first, second, third])
+    head = np.concatenate([second, third, first])
+    across = np.concatenate([third, first, second])
+    keys = np.sort(np.stack([groups[tail], groups[head]], axis=1), axis=1)
+    edges, edge_of, counts = np.unique(
+        keys, axis=0, return_inverse=True, return_counts=True
+    )
+    edge_of = edge_of.ravel()
+    opposite = np.zeros((len(edges), 3))
+    np.add.at(opposite, edge_of, welded[groups[across]])
+    ends = welded[edges[:, 0]] + welded[edges[:, 1]]
+    edge_points = np.where(
+        (counts == 2)[:, None], 0.375 * ends + 0.125 * opposite, 0.5 * ends
+    )
+    neighbours = np.zeros_like(welded)
+    np.add.at(neighbours, edges[:, 0], welded[edges[:, 1]])
+    np.add.at(neighbours, edges[:, 1], welded[edges[:, 0]])
+    valence = np.bincount(edges.ravel(), minlength=len(welded)).astype(float)
+    beta = (0.625 - (0.375 + 0.25 * np.cos(2 * np.pi / valence)) ** 2) / valence
+    vertex_points = (1 - valence * beta)[:, None] * welded + beta[:, None] * neighbours
+    border = edges[counts == 1]
+    border_valence = np.bincount(border.ravel(), minlength=len(welded))
+    border_sum = np.zeros_like(welded)
+    np.add.at(border_sum, border[:, 0], welded[border[:, 1]])
+    np.add.at(border_sum, border[:, 1], welded[border[:, 0]])
+    curve = border_valence == 2
+    vertex_points[curve] = 0.75 * welded[curve] + 0.125 * border_sum[curve]
+    pinned = np.zeros(len(welded), bool)
+    pinned[groups[frozen]] = True
+    still = (pinned & (border_valence > 0)) | (border_valence > 2)
+    vertex_points[still] = welded[still]
+
+    original = np.sort(np.stack([tail, head], axis=1), axis=1)
+    pairs, pair_of = np.unique(original, axis=0, return_inverse=True)
+    pair_of = pair_of.ravel()
+    welded_edge = np.zeros(len(pairs), int)
+    welded_edge[pair_of] = edge_of
+    result = {}
+    for name, values in attributes.items():
+        if name == "POSITION":
+            result[name] = np.vstack(
+                [vertex_points[groups], edge_points[welded_edge]]
+            ).astype(values.dtype)
+        elif name in ("JOINTS_0", "WEIGHTS_0"):
+            continue
+        else:
+            middle = 0.5 * (
+                values[pairs[:, 0]].astype(float) + values[pairs[:, 1]].astype(float)
+            )
+            if values.dtype.kind == "u":
+                middle = np.rint(middle)
+            result[name] = np.vstack([values, middle.astype(values.dtype)])
+    joints, weights = merge_influences(
+        attributes["JOINTS_0"], attributes["WEIGHTS_0"], pairs
+    )
+    result["JOINTS_0"] = np.vstack([attributes["JOINTS_0"], joints])
+    result["WEIGHTS_0"] = np.vstack([attributes["WEIGHTS_0"], weights])
+    count = len(points)
+    split = count + pair_of.reshape(3, -1)
+    near, mid, far = split
+    refined = np.concatenate(
+        [
+            np.stack([first, near, far], axis=1),
+            np.stack([second, mid, near], axis=1),
+            np.stack([third, far, mid], axis=1),
+            np.stack([near, mid, far], axis=1),
+        ]
+    )
+    return result, refined
+
+
+def fold(points):
+    """Soft vertical folds that open toward the hem, irregular around the body."""
+    theta, radius = polar(points)
+    depth = 0.0055 * ease((0.99 - points[:, 1]) / 0.17)
+    wave = np.cos(11 * theta + 0.9 * np.sin(2 * theta + 0.4) + 0.5 * np.sin(5 * theta + 1.3))
+    radius = radius + depth * wave
+    points[:, 0] = radius * np.sin(theta)
+    points[:, 2] = AXIS_Z + radius * np.cos(theta)
+
+
+def smooth_normals(points, faces):
+    groups = weld(points)
+    corners = points[faces]
+    face_normals = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    total = np.zeros((groups.max() + 1, 3))
+    for corner in faces.T:
+        np.add.at(total, groups[corner], face_normals)
+    normals = total[groups]
+    return normals / np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-12)
+
+
+# Spring chains hang around the hem so it can swing; Godot simulates them.
+HEM_CHAINS = 12
+
+
+def hem_line(points, faces):
+    """Heights of the free hem, as a function of the angle around the body."""
+    groups = weld(points)
+    welded = np.zeros((groups.max() + 1, 3))
+    welded[groups] = points
+    keys = np.sort(
+        np.stack([groups[faces], groups[np.roll(faces, -1, axis=1)]], axis=2).reshape(
+            -1, 2
+        ),
+        axis=1,
+    )
+    edges, counts = np.unique(keys, axis=0, return_counts=True)
+    border = welded[np.unique(edges[counts == 1])]
+    border = border[border[:, 1] < 1.0]
+    theta, _ = polar(border)
+    order = np.argsort(theta)
+    return lambda angle: np.interp(
+        angle, theta[order], border[order, 1], period=2 * np.pi
+    )
+
+
+def surface_radius(points, theta, y):
+    angles, radii = polar(points)
+    near = (
+        np.abs(np.angle(np.exp(1j * (angles - theta)))) / 0.12
+    ) ** 2 + ((points[:, 1] - y) / 0.012) ** 2
+    closest = np.argsort(near)[:6]
+    return radii[closest].mean()
+
+
+def hang_hem(avatar, arrays, faces, append_accessor):
+    """Rig short spring chains around the hem and weight the free cotton to them.
+
+    Each chain pivots just below where the cloth leaves the body, so the cotton
+    above it stays on her pelvis and the hem below it is free to swing.
+    """
+    doc = avatar.doc
+    nodes = doc["nodes"]
+    skin = doc["skins"][0]
+    pelvis = next(i for i, node in enumerate(nodes) if node.get("name") == "Bip01 Pelvis")
+    binds = np.array(avatar.values(skin["inverseBindMatrices"])).reshape(-1, 4, 4)
+    binds = binds.transpose(0, 2, 1)
+    to_pelvis = binds[skin["joints"].index(pelvis)]
+    points = arrays["POSITION"].astype(float)
+    hem_height = hem_line(points, faces)
+    angles = np.arange(HEM_CHAINS) * 2 * np.pi / HEM_CHAINS
+    angles = np.angle(np.exp(1j * angles))
+    tips = hem_height(angles)
+    # The front hangs from the bust over the belly, the rest from the hips.
+    pivots = tips + 0.10 + 0.03 * (1 - np.clip(np.cos(angles), 0, 1) ** 2)
+    first = len(skin["joints"])
+    new_binds = []
+    for chain, (angle, pivot, tip) in enumerate(zip(angles, pivots, tips)):
+        parent, offset = pelvis, np.zeros(3)
+        for part, height in (("Upper", pivot), ("Lower", 0.5 * (pivot + tip))):
+            reach = surface_radius(points, angle, height) - 0.006
+            at = np.array(
+                [reach * np.sin(angle), height, AXIS_Z + reach * np.cos(angle), 1.0]
+            )
+            local = (to_pelvis @ at)[:3]
+            node = {"name": f"Hem {chain:02d} {part}", "translation": (local - offset).tolist()}
+            nodes.append(node)
+            nodes[parent].setdefault("children", []).append(len(nodes) - 1)
+            skin["joints"].append(len(nodes) - 1)
+            shift = np.eye(4)
+            shift[:3, 3] = -local
+            new_binds.append(shift @ to_pelvis)
+            parent, offset = len(nodes) - 1, local
+    every = np.concatenate([binds, np.array(new_binds)]).transpose(0, 2, 1)
+    template = doc["accessors"][skin["inverseBindMatrices"]]
+    skin["inverseBindMatrices"] = append_accessor(
+        every.reshape(len(every), 16).astype(np.float32), template
+    )
+
+    theta, _ = polar(points)
+    step = 2 * np.pi / HEM_CHAINS
+    turn = np.mod(theta, 2 * np.pi) / step
+    left = np.floor(turn).astype(int) % HEM_CHAINS
+    right = (left + 1) % HEM_CHAINS
+    mix = turn - np.floor(turn)
+    pivot = pivots[left] * (1 - mix) + pivots[right] * mix
+    tip = tips[left] * (1 - mix) + tips[right] * mix
+    down = (pivot - points[:, 1]) / (pivot - tip)
+    free = ease((down + 0.1) / 0.35)
+    lower = ease((down - 0.3) / 0.4)
+    joints, weights = arrays["JOINTS_0"], arrays["WEIGHTS_0"]
+    for i in np.flatnonzero(free > 0):
+        total = {}
+        for joint, weight in zip(joints[i], weights[i]):
+            if weight > 0:
+                total[int(joint)] = total.get(int(joint), 0.0) + (1 - free[i]) * float(weight)
+        for chain, share in ((left[i], 1 - mix[i]), (right[i], mix[i])):
+            upper, below = first + 2 * chain, first + 2 * chain + 1
+            total[upper] = total.get(upper, 0.0) + free[i] * share * (1 - lower[i])
+            total[below] = total.get(below, 0.0) + free[i] * share * lower[i]
+        chosen = sorted(total, key=total.get, reverse=True)[:4]
+        kept = np.array([total[j] for j in chosen])
+        joints[i] = 0
+        weights[i] = 0
+        joints[i, : len(chosen)] = chosen
+        weights[i, : len(chosen)] = kept / kept.sum()
+
+
 def separate_tunic(avatar, output_dir):
     # Keep the skin, trousers and footwear on their existing wardrobe material.
     origin, extent, atlas_size = paint_panels(avatar, output_dir)
@@ -201,16 +512,30 @@ def separate_tunic(avatar, output_dir):
         doc["accessors"].append(accessor)
         return len(doc["accessors"]) - 1
 
-    attrs = {}
+    arrays = {}
     for name, original in avatar.body["attributes"].items():
-        values = avatar.values(original)[vertices]
+        values = np.array(avatar.values(original)[vertices])
         if name == "TEXCOORD_0":
             values = ((values * (atlas_size - 1) - origin + 0.5) / extent).astype(
                 values.dtype
             )
-        attrs[name] = append_accessor(values, doc["accessors"][original])
+        arrays[name] = values
+    # The fitted shirt was cut for a tight torso. Refine it so the loose cotton
+    # reads as a continuous drape, with folds finer than the source polygons.
+    tunic_faces = new_indices.reshape(-1, 3)
+    frozen = arrays["POSITION"][:, 1] > 1.2
+    arrays, tunic_faces = subdivide(arrays, tunic_faces, frozen)
+    fold(arrays["POSITION"])
+    arrays["NORMAL"] = smooth_normals(arrays["POSITION"], tunic_faces).astype(
+        arrays["NORMAL"].dtype
+    )
+    hang_hem(avatar, arrays, tunic_faces, append_accessor)
+    attrs = {
+        name: append_accessor(values, doc["accessors"][avatar.body["attributes"][name]])
+        for name, values in arrays.items()
+    }
     indices = append_accessor(
-        new_indices.astype(faces.dtype).reshape(-1, 1), body_index
+        tunic_faces.astype(faces.dtype).reshape(-1, 1), body_index
     )
 
     def texture(filename):
