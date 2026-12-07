@@ -1,10 +1,13 @@
-extends "res://scripts/world/aftermath.gd"
+extends "res://scripts/world/lockdown.gd"
 
-var targets := {}
 var doors := {}
-var contacts: Array[Vector3] = [Vector3(-3.8, 0, -18.7), Vector3(3.35, 0, -21.4), Vector3(-1.0, 0, -25)]
-var marks: Array[Label3D] = []
-var camera_feed: Camera3D
+## The red lamp over each door, lit while the door is held by the lockdown.
+var door_lamps := {}
+var release_cover: Node3D
+var release_handle: Node3D
+var intercom_lamp: StandardMaterial3D
+var bell_figure: Node3D
+var intercom_blink: Tween
 var exposure_head := Node3D.new()
 var arrest_grille := Node3D.new()
 var scan_light := SpotLight3D.new()
@@ -34,7 +37,8 @@ func _ready() -> void:
 	room(Vector2.ZERO, Vector2(9.6, 10), ["n", "s", "e", "w"], [], 5.1, "hall")
 	room(Vector2(-10, 0), Vector2(10.4, 10), ["e"], ["w"], 4.1, "dorm")
 	room(Vector2(10, 0), Vector2(10.4, 10), ["w"], ["e"], 4.5, "office")
-	room(Vector2(0, -10), Vector2(9.6, 10), ["n", "s"], ["w"], 4.8, "service")
+	# The relay has no windows: without power it is black inside.
+	room(Vector2(0, -10), Vector2(9.6, 10), ["n", "s"], [], 4.8, "service")
 	room(Vector2(0, -21), Vector2(12, 12), ["n", "s"], ["w", "e"], 8.9, "gallery")
 	room(Vector2(0, -31), Vector2(9.6, 8), ["s", "n"], [], 4.65, "archive")
 	observation()
@@ -56,6 +60,7 @@ func _ready() -> void:
 	aftermath(doors["relay_door"])
 	build_exposure_head()
 	scan_light.visible = false
+	set_lockdown({})
 	bake_boxes(cubes)
 	bake_geometry(rods, round_mesh)
 
@@ -239,10 +244,6 @@ func wall(p: Vector3, across: bool, length: float, bottom: float, top: float) ->
 		box(p + Vector3.UP * .09, Vector3(length, .18, .227) if across else Vector3(.227, .18, length), "iron")
 
 
-func target(id: String, title: String, p: Vector3, detail := false) -> void:
-	targets[id] = {"name": title, "pos": p, "detail": detail}
-
-
 func door(id: String, title: String, z: float) -> void:
 	var b := body_box(Vector3(0, 1.54, z), Vector3(2.17, 3.08, .16))
 	var slab := MeshInstance3D.new()
@@ -264,6 +265,15 @@ func door(id: String, title: String, z: float) -> void:
 		b.add_child(slit)
 		slit.position = Vector3(.27, .51, j * .09)
 	doors[id] = b
+	var lamp := MeshInstance3D.new()
+	lamp.mesh = box_mesh
+	lamp.scale = Vector3(.2, .085, .05)
+	var glow := StandardMaterial3D.new()
+	glow.emission_enabled = true
+	lamp.material_override = glow
+	add_child(lamp)
+	lamp.position = Vector3(-.78, 3.2, z + .12)
+	door_lamps[id] = lamp
 	target(id, title, Vector3(0, 1.45, z + .18))
 	plate("door_" + id, Vector3(0, 3.42, z + .1), Vector3.BACK, .3, .012 * sin(z * 3.1))
 
@@ -272,6 +282,10 @@ func set_door(id: String, opened: bool, animate := false) -> void:
 	var b: StaticBody3D = doors[id]
 	b.collision_layer = 0 if opened else 1
 	var x := 2.25 if opened else 0.0
+	var glow: StandardMaterial3D = door_lamps[id].material_override
+	glow.albedo_color = Color("2d4a32") if opened else Color("8c2a1e")
+	glow.emission = Color("3f7a4a") if opened else Color("ff3b24")
+	glow.emission_energy_multiplier = .6 if opened else 2.4
 	if animate:
 		create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).tween_property(b, "position:x", x, .72)
 	else:
@@ -295,11 +309,21 @@ func observation() -> void:
 	band.position = Vector3(-2.03, .778, 8.72)
 	band.scale = Vector3(1., 1., .66)
 	box(Vector3(-2.13, .763, 8.735), Vector3(.095, .005, .04), "paper", false, Vector3(0, .16, 0))
-	target("band", "Read the wrist strip", Vector3(-2.07, .8, 8.72), true)
+	target("band", "Read the band", Vector3(-2.07, .8, 8.72), true)
+	# The night's chart hangs from the foot rail.
+	clip_board(Vector3(-2.25, .78, 10.25))
+	target("chart", "Read the chart at the foot of the bed", Vector3(-2.25, .8, 10.29), true)
 	chair(2.7, 7.2, -.32)
+	supper(-1.25, 8.45)
+	# Left of the door, clear of the leaf as it slides right into its pocket.
+	release_panel(Vector3(-1.66, 1.3, 5.115))
+	intercom(Vector3(-2.95, 1.42, 5.11))
 	fixture(-1., 8.3, 3.72, true)
 	stencil("stencil_observation", Vector3(-2.28, 2.3, 5.1), Vector3.BACK, 1.5)
 	door("ward_door", "Observation release", 5)
+	# Someone pulled a sheet over the orderly in the hall; his badge is still clipped on.
+	target("rook", "Lift the corner of the sheet", Vector3(-2.4, .42, -3.4), true)
+	fire_point(Vector3(-1.85, 1.35, -4.885))
 	plate("way_residence", Vector3(-2.68, 2.55, -4.9), Vector3.BACK, .26, .01)
 	plate("way_records", Vector3(2.7, 2.55, -4.9), Vector3.BACK, .26, -.006)
 	fixture(1.5, .8, 4.7, false, true)
@@ -309,6 +333,163 @@ func observation() -> void:
 	table(2.85, 3.7)
 	recorder(2.85, 3.7)
 	target("station", "Record a personal checkpoint", Vector3(2.85, 1.13, 3.7))
+
+
+## A bedside table with the supper nobody ate. The spoon is the first thing Paloma can carry.
+func supper(x: float, z: float) -> void:
+	box(Vector3(x, .3, z), Vector3(.48, .6, .42), "wood", true)
+	box(Vector3(x, .612, z), Vector3(.42, .018, .3), "enamel")
+	var bowl := CylinderMesh.new()
+	bowl.top_radius = .075
+	bowl.bottom_radius = .048
+	bowl.height = .05
+	piece(self, bowl, mats["enamel"], Vector3(x - .07, .646, z + .02))
+	var broth := CylinderMesh.new()
+	broth.top_radius = .066
+	broth.bottom_radius = .066
+	broth.height = .004
+	piece(self, broth, mats["broth"], Vector3(x - .07, .662, z + .02))
+	var cup := CylinderMesh.new()
+	cup.top_radius = .036
+	cup.bottom_radius = .031
+	cup.height = .085
+	piece(self, cup, mats["enamel"], Vector3(x + .12, .664, z - .07))
+	keepsake("spoon", Vector3(x + .07, .624, z + .07), .5)
+	target("spoon", "Take the spoon", Vector3(x + .07, .64, z + .07))
+
+
+## The manual release beside the observation door: a screwed cover over a red pull handle.
+func release_panel(p: Vector3) -> void:
+	box(p, Vector3(.36, .46, .05), "iron")
+	release_cover = Node3D.new()
+	add_child(release_cover)
+	release_cover.position = p + Vector3(0, 0, .033)
+	piece(release_cover, box_mesh, mats["signal"], Vector3.ZERO, Vector3(.32, .42, .016))
+	var screw := CylinderMesh.new()
+	screw.top_radius = .011
+	screw.bottom_radius = .011
+	screw.height = .008
+	for corner in [Vector2(-1, -1), Vector2(-1, 1), Vector2(1, -1), Vector2(1, 1)]:
+		piece(release_cover, screw, mats["steel"], Vector3(corner.x * .13, corner.y * .17, .01), Vector3.ONE, Vector3(PI / 2, 0, 0))
+	var words := sign3("EMERGENCY\nRELEASE", Vector3(0, .08, .009), 0., .0011, Color("f4e7cf"))
+	words.reparent(release_cover, false)
+	words.position = Vector3(0, .07, .009)
+	release_handle = Node3D.new()
+	add_child(release_handle)
+	release_handle.position = p + Vector3(0, -.12, .03)
+	piece(release_handle, box_mesh, mats["signal"], Vector3(0, .09, 0), Vector3(.045, .18, .04))
+	piece(release_handle, box_mesh, mats["signal"], Vector3(0, .18, .0), Vector3(.15, .035, .045))
+	release_handle.visible = false
+	target("release_panel", "Open the release panel", p + Vector3(0, 0, .06))
+
+
+## A wall intercom to the night desk: a speaker grille, a call button and a lamp that blinks while it rings.
+func intercom(p: Vector3) -> void:
+	box(p, Vector3(.22, .3, .045), "enamel")
+	for i in 6:
+		box(p + Vector3(0, .07 - i * .022, .025), Vector3(.15, .008, .01), "black")
+	box(p + Vector3(0, -.1, .025), Vector3(.05, .035, .015), "signal")
+	intercom_lamp = StandardMaterial3D.new()
+	intercom_lamp.albedo_color = Color("3d2a1c")
+	intercom_lamp.emission = Color("ffb347")
+	piece(self, SphereMesh.new(), intercom_lamp, p + Vector3(.075, -.1, .025), Vector3.ONE * .022)
+	target("intercom", "Press the intercom", p + Vector3(0, 0, .05))
+
+
+## Rings the intercom while someone is calling: the lamp blinks twice with each buzz.
+func ring(on: bool, buzz := Callable()) -> void:
+	if intercom_blink:
+		intercom_blink.kill()
+	intercom_lamp.emission_enabled = on
+	targets["intercom"].name = "Answer the intercom" if on else "Press the intercom"
+	if not on:
+		return
+	intercom_blink = create_tween().set_loops()
+	if buzz.is_valid():
+		intercom_blink.tween_callback(buzz)
+	for blink in 2:
+		intercom_blink.tween_property(intercom_lamp, "emission_energy_multiplier", 3., .05)
+		intercom_blink.tween_interval(.4)
+		intercom_blink.tween_property(intercom_lamp, "emission_energy_multiplier", 0., .05)
+		intercom_blink.tween_interval(.2)
+	intercom_blink.tween_interval(2.2)
+
+
+## June Bell's night desk: a glazed booth in the corner of Records. She has barricaded
+## herself inside. The player only ever sees her shadow, thrown onto the frosted glass by
+## the lamp on her desk.
+func night_desk() -> void:
+	var west := 12.25
+	var north := 1.45
+	var east := 15.1
+	var south := 4.9
+	var hatch := Vector2(2.85, 3.35)
+	var door := Vector2(13.2, 14.1)
+	frost_wall(Vector3(west, 0, north), Vector3(west, 0, hatch.x))
+	frost_wall(Vector3(west, 0, hatch.y), Vector3(west, 0, south))
+	frost_wall(Vector3(west, 0, north), Vector3(door.x, 0, north))
+	frost_wall(Vector3(door.y, 0, north), Vector3(east, 0, north))
+	# The booth door, shut and dead like the rest, with a filing cabinet behind it.
+	var leaf_x := (door.x + door.y) * .5
+	box(Vector3(leaf_x, 1.05, north), Vector3(door.y - door.x, 2.1, .06), "wainscot", true)
+	box(Vector3(leaf_x, 1.45, north - .035), Vector3(.32, .4, .01), "frosted")
+	box(Vector3(leaf_x + .34, 1.0, north - .05), Vector3(.04, .12, .04), "rail")
+	box(Vector3(leaf_x, 2.3, north), Vector3(door.y - door.x, .4, .06), "frosted")
+	box(Vector3(leaf_x, 2.1, north), Vector3(door.y - door.x + .06, .06, .1), "iron")
+	box(Vector3(leaf_x, .7, north + .35), Vector3(.5, 1.4, .6), "iron", true)
+	# The hatch: a sliding pane over a steel counter, open only at the tray slot.
+	var mid := (hatch.x + hatch.y) * .5
+	var width := hatch.y - hatch.x
+	box(Vector3(west, .5, mid), Vector3(.1, 1., width), "wainscot", true)
+	box(Vector3(west, 1.79, mid), Vector3(.06, 1.42, width), "frosted")
+	body_box(Vector3(west, 1.75, mid), Vector3(.1, 1.5, width))
+	for z in [hatch.x, hatch.y]:
+		box(Vector3(west, 1.75, z), Vector3(.12, 1.5, .04), "iron")
+	box(Vector3(west, 1.08, mid), Vector3(.12, .03, width), "iron")
+	box(Vector3(west - .14, .99, mid), Vector3(.26, .03, width + .06), "steel", true)
+	box(Vector3(west + .05, 1.02, mid), Vector3(.2, .02, width - .1), "steel")
+	sign3("NIGHT DESK", Vector3(west - .07, 2.3, mid), -PI / 2, .0034, Color("e6dcc4"))
+	target("hatch", "Talk to Bell through the hatch", Vector3(west - .12, 1.25, mid))
+	# Inside: her desk under the window, a chair, and the lamp she has kept burning.
+	box(Vector3(14.65, .74, 3.2), Vector3(.75, .05, 2.4), "wood", true)
+	box(Vector3(14.65, .37, 3.2), Vector3(.65, .7, 2.3), "wainscot")
+	box(Vector3(13.85, .44, mid), Vector3(.48, .05, .46), "wood")
+	box(Vector3(13.85, .22, mid), Vector3(.06, .44, .06), "iron")
+	box(Vector3(13.5, .25, mid + .55), Vector3(.4, .5, .4), "wainscot")
+	var lamp := light(Vector3(14.75, 1.12, mid + .2), Color("ffbf7a"), 1.6, 5., true)
+	lamp.light_volumetric_fog_energy = .4
+	lamp.distance_fade_enabled = false
+	# Bell herself, sitting with her bad leg up on a box: a dark figure, never seen clearly.
+	var shade := StandardMaterial3D.new()
+	shade.albedo_color = Color("141716")
+	shade.roughness = 1.
+	bell_figure = prop(load("res://assets/models/casualties/casualty_seated.glb"), Vector3(13.95, .46, mid), -PI / 2)
+	for part: MeshInstance3D in bell_figure.find_children("*", "MeshInstance3D", true, false):
+		part.material_override = shade
+	var breath := create_tween().set_loops()
+	breath.tween_property(bell_figure, "rotation:z", .035, 2.1).set_trans(Tween.TRANS_SINE)
+	breath.tween_property(bell_figure, "rotation:z", -.01, 2.4).set_trans(Tween.TRANS_SINE)
+
+
+## A straight run of booth partition from a to b: a solid panel to waist height, then frosted glass.
+func frost_wall(a: Vector3, b: Vector3) -> void:
+	var mid := (a + b) * .5
+	var along_x := absf(b.x - a.x) > absf(b.z - a.z)
+	var length := a.distance_to(b)
+	var size := Vector3(length, 0, .1) if along_x else Vector3(.1, 0, length)
+	box(mid + Vector3.UP * .5, size + Vector3.UP, "wainscot", true)
+	box(mid + Vector3.UP * 1.75, size + Vector3.UP * 1.5 - (Vector3(0, 0, .04) if along_x else Vector3(.04, 0, 0)), "frosted")
+	body_box(mid + Vector3.UP * 1.75, size + Vector3.UP * 1.5)
+	box(mid + Vector3.UP * 2.53, size + Vector3(0, .06, .04) if along_x else size + Vector3(.04, .06, 0), "iron")
+	box(mid + Vector3.UP * 1.02, size + Vector3(0, .04, .04) if along_x else size + Vector3(.04, .04, 0), "iron")
+
+
+## Shows the release as found, unscrewed, or pulled.
+func set_release(opened: bool, pulled: bool) -> void:
+	release_cover.visible = not opened
+	release_handle.visible = opened
+	release_handle.rotation.x = .9 if pulled else 0.
+	targets["release_panel"].name = "Pull the red handle" if opened else "Open the release panel"
 
 
 func records_and_residence() -> void:
@@ -330,72 +511,61 @@ func records_and_residence() -> void:
 	table(10, 1.05, 2.6)
 	sheet(9.75, 1.05, .12, preload("res://assets/art/records/shutter.jpg"))
 	target("shutter", "Read the shutter roll", Vector3(9.75, 1.01, 1.05), true)
-	table(13.8, 3.9)
-	sheet(13.85, 3.86, -.14, preload("res://assets/art/breakfast.png"))
-	target("photo", "Turn over the photograph", Vector3(13.85, 1, 3.86), true)
+	sheet(10.85, 1.2, -.14, preload("res://assets/art/breakfast.png"))
+	target("photo", "Turn over the photograph", Vector3(10.85, 1, 1.2), true)
+	night_desk()
 	chair(11.6, 1.5, .7)
-	terminal(12.55, -2.55)
-	target("survey", "Compare acoustic survey strips", Vector3(12.55, 1.34, -2.22))
+	extinguisher(Vector3(7.2, .42, 4.785))
 	fixture(10, .5, 4.18)
 	stencil("stencil_records", Vector3(10, 2.95, -4.9), Vector3.BACK, 1.9)
 	door("relay_door", "Coastal relay", -5)
 
 
 func relay_and_gallery() -> void:
-	for x in [-2.8, -1.15, 2.7]:
+	for x in [-2.8, -1.15]:
 		rack(x, -13.95)
+	fuse_board(Vector3(-1.15, 1.3, -13.53))
+	generator(Vector3(3.25, 0, -13.75))
+	drying_cabinet(Vector3(4.36, 0, -7.9))
+	dryer_isolator(Vector3(4.67, 1.3, -9.15))
 	table(-2.6, -7.05)
-	sheet(-2.6, -7.0, 0., preload("res://assets/art/records/diagram.jpg"))
-	target("diagram", "Read the supply schedule", Vector3(-2.6, 1, -7.0), true)
-	target("circuit", "Operate the distribution rack", Vector3(-1.15, 1.35, -13.52))
+	var note := PlaneMesh.new()
+	note.size = Vector2(.2, .27)
+	piece(self, note, mats["paper"], Vector3(-2.55, .977, -7.0), Vector3.ONE, Vector3(0, .2, 0))
+	target("price_note", "Read the note on the table", Vector3(-2.55, 1, -7.0), true)
+	target("price", "Kneel beside the man on the floor", Vector3(2.4, .35, -9.55))
 	plate("distribution", Vector3(-2.45, 2.93, -14.9), Vector3.BACK, .3, -.008)
 	plate("hazard_voltage", Vector3(-3.75, 2.25, -14.9), Vector3.BACK, .26, .02)
-	fixture(-.7, -10, 4.46, false, true)
+	relay_fixture(Vector3(-.7, 4.46, -10))
 	door("gallery_door", "Walking gallery", -15)
 	terminal(3.55, -16.48)
-	target("observer", "Link to observer 02", Vector3(3.55, 1.4, -16.13))
 	table(-3.65, -16.65)
 	sheet(-3.68, -16.65, 0., preload("res://assets/art/records/index.jpg"))
-	target("index", "Read the walking test", Vector3(-3.65, 1, -16.62), true)
+	target("index", "Read the notice", Vector3(-3.65, 1, -16.62), true)
 	table(4.65, -21.4, 1.6)
 	for x in [-.4, 0, .4]:
 		box(Vector3(-1 + x, .013, -25), Vector3(.075, .025, .85), "iron")
-	for i in contacts.size():
-		var label := sign3(["01  WINDOW", "02  DESK", "03  DRAIN"][i], contacts[i] + Vector3.UP * .05, 0, .012, Color("f2e2ad"))
-		label.rotation.x = -PI / 2
-		label.visible = false
-		marks.append(label)
-		var ring := TorusMesh.new()
-		ring.inner_radius = .79
-		ring.outer_radius = .84
-		var marker := MeshInstance3D.new()
-		marker.mesh = ring
-		marker.material_override = mats["paper"]
-		add_child(marker)
-		marker.position = contacts[i] + Vector3.UP * .016
-		marker.scale.y = .12
+	target("okafor", "Kneel beside the man by the wall", Vector3(4.35, .35, -24.7))
+	card_reader(Vector3(1.6, 1.3, -26.885))
 	fixture(0, -21, 7.0)
 	exposure_lamp = light(Vector3(0, 3.65, -20), Color("ff6943"), 2.4, 12)
 	prop(preload("res://assets/models/security_camera_01.glb"), Vector3(.32, 7.97, -17.52), .12).rotation.x = -.58
-	camera_feed = Camera3D.new()
-	add_child(camera_feed)
-	camera_feed.position = Vector3(0, 8.17, -17.65)
-	camera_feed.look_at(Vector3(0, 0, -21.32))
-	camera_feed.fov = 86
 	box(Vector3(0, 8.58, -17.4), Vector3(.62, .43, .66), "black")
 	door("archive_door", "Accession archive", -27)
 
 
 func archive() -> void:
 	fixture(-1.2, -32, 4.35, true, true)
-	for x in [-3.9, -2.7, 3.8]:
+	for x in [-3.9, -2.7]:
 		cabinet(x, -34.2)
+	drawer_bank(Vector3(3.8, 0, -34.2))
+	target("lund", "Kneel beside the woman by the wall", Vector3(-3.95, .75, -32.55))
 	table(-2.8, -30.2)
 	sheet(-2.8, -30.18, 0., preload("res://assets/art/records/reel.jpg"))
-	target("reel", "Collect the three tape strips", Vector3(-2.8, 1, -30.2), true)
+	target("reel", "Read the edit sheet", Vector3(-2.8, 1, -30.2), true)
 	table(2.35, -32.9)
 	recorder(2.36, -32.87)
-	target("splicer", "Thread the accession recorder", Vector3(2.36, 1.18, -32.55))
+	target("recorder", "Accession recorder", Vector3(2.36, 1.18, -32.55))
 	table(3.3, -28.35)
 	var boat := PrismMesh.new()
 	boat.size = Vector3(.24, .085, .12)
@@ -412,13 +582,12 @@ func archive() -> void:
 
 func set_dressing() -> void:
 	poster(preload("res://assets/art/listen-plate.png"), Vector3(2.42, 2.0, 5.124), Vector2(.83, 1.09))
-	poster(preload("res://assets/art/line-plate.png"), Vector3(3.31, 3.18, -14.87), Vector2(.87, 1.14))
+	poster(preload("res://assets/art/line-plate.png"), Vector3(2.35, 2.45, -14.87), Vector2(.87, 1.14))
 	poster(preload("res://assets/art/walk-plate.png"), Vector3(-4.4, 2.33, -26.86), Vector2(1.16, 1.52))
 	trolley(-3.15, 6.32)
 	trolley(3.82, -7.35)
 	vent(Vector3(-2.8, 3.23, 5.14))
 	vent(Vector3(3.05, 3.35, -4.87))
-	clip_board(Vector3(-1.56, 1.63, 5.14))
 	clip_board(Vector3(1.63, 1.65, -4.86))
 	clip_board(Vector3(-6.55, 1.64, -4.87))
 	for j in 5:

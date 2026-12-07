@@ -10,18 +10,26 @@ Move with WASD or the arrow keys. Move the mouse to look around.
 E examines or operates the object in front of you. Some evidence needs
 a closer look. Press E again to read it, or use V to change perspective.
 Set your walking speed in Settings > Controls (70% to 140%).
-F toggles the flashlight. Hold Shift to hurry and C to crouch.
-Tab opens your notebook. H opens hints for the current objective. Esc pauses or returns.
+Hold Shift to hurry and C to crouch.
 
-The notebook keeps what you have seen, even when your hypothesis is wrong.
-At the surveillance monitor, W moves away from the lens. The exposure lamp
-warns before it turns red. You can take your time.
-Your choices and progress are saved locally. The pause menu also offers
-a manual checkpoint. Sound clues have written and visual equivalents.
+I opens what you carry. Choose an object to combine it with another.
+Using a door, panel or machine with E lists what you could use on it.
+R talks to the night nurse on the walkie-talkie, once she has given it
+to you. F switches the torch on and off, once it has batteries.
+Tab opens your notebook: your questions, and the records you have found.
+H opens hints for the current objective. The last hint names the exact
+keys to press, and Show me where marks the next doorway or object.
+Esc pauses or returns.
+
+When the nurse tells you what happened, you can press her on any
+statement, or hold up a record from your notebook that proves it false.
+In the walking gallery the exposure lamp warns in amber before it turns
+red. Under red, stand still or crouch. You can take your time.
+
+Your progress is saved locally. The pause menu also offers a manual
+checkpoint. Sound clues have written equivalents.
 
 Colombe Fioren · Godot Engine 4.5.1
-The archive ending now opens into Inez’s glasshouse. Each new bench saves
-your work. Press H at a bench for a thought; Esc takes you back to the same
-setup. In the ward, Show me where marks the next doorway or object.
-Read the reverse of the shutter roll to reconstruct the night call.
-An existing completed ward checkpoint can continue into the glasshouse.
+The archive ending opens into Inez’s glasshouse. Each bench saves your
+work. Press H at a bench for a thought; Esc takes you back to the same
+setup.

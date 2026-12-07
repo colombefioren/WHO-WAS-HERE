@@ -44,7 +44,7 @@ func rack(x: float, z: float) -> void:
 		var y := .32 + i * .395
 		box(Vector3(x, y, z + .34), Vector3(1.18, .32, .04), "wainscot")
 		for j in 4:
-			box(Vector3(x - .37 + j * .22, y, z + .375), Vector3(.11, .085, .025), "lamp" if (i + j) % 4 == 0 else "black")
+			box(Vector3(x - .37 + j * .22, y, z + .375), Vector3(.11, .085, .025), "indicator" if (i + j) % 4 == 0 else "black")
 		box(Vector3(x + .44, y, z + .39), Vector3(.035, .19, .04), "rail")
 
 

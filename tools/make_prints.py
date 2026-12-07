@@ -24,17 +24,30 @@ def poster(code,title,subtitle,kind):
             d.line((x,358-83*v,x,358+83*v),fill=rust,width=2)
         lines=["01   Establish a room tone.","02   Listen for a response.","03   Isolate the receiver."]
     elif kind=="walk":
-        d.rectangle((40,255,480,461),outline=dark,width=4)
-        for j,(x,y) in enumerate([(120,300),(355,344),(199,416)]):
-            d.ellipse((x-15,y-15,x+15,y+15),outline=rust,width=4)
-            d.text((x+24,y-18),str(j+1),font=font(28),fill=dark)
-        lines=["01   Window","02   Instrument desk","03   Sea drain"]
+        # The exposure lamp's three states, each with what to do under it.
+        for j,(fill,name,rule) in enumerate([("#2b302f","DARK","Walk"),("#d08a2e","AMBER","Get ready"),("#c0392b","RED","Freeze or crouch")]):
+            y=258+j*70
+            d.ellipse((48,y,104,y+56),fill=fill,outline=dark,width=4)
+            d.text((126,y+4),name,font=font(40),fill=dark)
+            d.text((262,y+16),rule,font=font(24,True),fill=rust if j==2 else dark)
+        lines=["The safety shutter drops on anything","that moves upright under a red lamp.","Stay still, or low, until it is dark."]
     else:
-        d.rectangle((63,267,459,443),outline=dark,width=4)
-        for x in (110,242,374):
-            d.line((x,267,x,317,x+30,317,x+30,443),fill=dark,width=4)
-            d.ellipse((x-5,309,x+5,319),fill=rust)
-        lines=["01   Image head     2 A","02   Release coil   1 A","03   Dryer socket   3 A"]
+        # The generator feeds the line through the main fuse; the dryer branch is crossed out.
+        d.rectangle((44,300,144,400),outline=dark,width=4)
+        d.text((78,318),"G",font=font(52),fill=dark)
+        d.line((144,350,196,350),fill=dark,width=4)
+        d.rectangle((196,336,250,364),outline=rust,width=4)
+        d.line((196,350,250,350),fill=rust,width=3)
+        d.text((190,372),"3 A",font=font(17,True),fill=rust)
+        d.line((250,350,292,350),fill=dark,width=4)
+        d.line((292,278,292,430),fill=dark,width=4)
+        for y,name in [(278,"RELAY LIGHTS"),(354,"NIGHT DESK"),(430,"DRYER")]:
+            d.line((292,y,332,y),fill=dark,width=4)
+            d.text((342,y-17),name,font=font(28),fill=dark)
+        d.line((302,418,322,442),fill=rust,width=4)
+        d.line((302,442,322,418),fill=rust,width=4)
+        d.text((410,420),"ISOLATE\nIF WET",font=font(13,True),fill=rust)
+        lines=["01   Fit the 3 A main fuse.","02   Switch the dryer OFF if wet.","03   Pull the starter cord."]
     for j,line in enumerate(lines):d.text((36,490+j*34),line,font=font(20,True),fill=dark)
     d.line((34,610,487,610),fill=dark,width=2)
     d.text((36,625),code+"    /    ENGINEERING COPY",font=font(15,True),fill=rust)
@@ -46,8 +59,8 @@ def poster(code,title,subtitle,kind):
     im.save(ART/(kind+"-plate.png"))
 
 poster("O-04","ROOM TONE","OBSERVATION PROCEDURE","listen")
-poster("G-02","WALKING TEST","PHOTOMETRIC CONTACTS","walk")
-poster("D-03","EMERGENCY LINE","COASTAL DISTRIBUTION","line")
+poster("G-02","EXPOSURE LAMP","WALKING GALLERY SAFETY","walk")
+poster("D-03","EMERGENCY LINE","BACKUP GENERATOR START","line")
 
 rng=random.Random(6)
 im=Image.new("RGB",(700,430),"#d7c7a2")

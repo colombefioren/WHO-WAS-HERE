@@ -2,7 +2,7 @@
 
 *I remember a life I never lived.*
 
-**The Listening Ward** is the playable opening chapter of a fully navigable 3D psychological detective adventure. Paloma wakes on an isolated research island. A transfer register places a child in a sealed room. A reel made fifteen minutes later contains the sound of waves.
+**The Listening Ward** is the playable opening chapter of a fully navigable 3D psychological detective adventure. Paloma wakes on an isolated research island with no memory of her own name. A night nurse trapped behind frosted glass says a child called Mara is safe in a sealed room. The records Paloma finds say otherwise.
 
 ![The Listening Ward title screen](docs/screenshots/title.jpg)
 
@@ -10,9 +10,9 @@
 
 Download the Linux or Windows x86-64 ZIP from the [private milestone release](https://github.com/colombefioren/WHO-WAS-HERE/releases/tag/v0.3.0). Extract the whole archive and launch the executable beside its PCK. Each download also includes an OpenGL Compatibility launcher.
 
-Move with WASD or arrows. Look with the mouse, use **E** to interact, **V** to change perspective, and **F** for the flashlight. Hold **C** to crouch or **Shift** to sprint. **Tab** opens the notebook. **H** opens hints for the next reachable clue. Its final level names an action, and **Show me where** marks the route through the ward. **Esc** closes hints or pauses. Movement keys can be rebound in Settings.
+Move with WASD or arrows. Look with the mouse, use **E** to interact or to use a carried object on something, and **V** to change perspective. **I** opens what Paloma carries, where two objects can be combined. **R** talks to June Bell on the walkie-talkie once she has given it to you, and **F** switches the torch on once it works. Hold **C** to crouch or **Shift** to sprint. **Tab** opens the notebook with Paloma's questions and records. **H** opens hints for the next step. Its final level names the exact keys, and **Show me where** marks the route through the ward. **Esc** closes hints or pauses. Movement keys can be rebound in Settings.
 
-Beyond the seven-room ward, the archive shutter opens into Inez’s glasshouse. Its rinse rack, two-pan balance and photographic contact frame extend the five original puzzles. The balance has six possible setups. A fresh investigation draws one and keeps it across checkpoints. The shutter roll also holds an optional call-board puzzle. Reconstruct the two handsets that shared a line at 18:16. A completed v0.1.0 save opens at the archive with the new route available. Saves stay on the player's machine.
+Paloma restores the ward's power with tools she finds, breaks the nurse's account of the night with the records, and follows Mara's trail through the walking gallery to the archive. Beyond it, the archive shutter opens into Inez’s glasshouse, with a rinse rack, a two-pan balance and a photographic contact frame. The balance has six possible setups. A fresh investigation draws one and keeps it across checkpoints. Saves stay on the player's machine.
 
 ![Paloma in the glasshouse, rendered by Godot](docs/screenshots/paloma.jpg)
 
@@ -44,6 +44,7 @@ The two uploadable archives appear in `dist/`. Choose a **Downloadable** project
 ## Project notes
 
 - [Game design](GAME_DESIGN.md) describes the opening investigation and threat.
+- [Research notes](docs/RESEARCH.md) record what the chapter takes from other detective and adventure games.
 - [Story bible — full campaign spoilers](STORY_BIBLE.md) preserves character identities, scientific rules and all three canonical endings.
 - [Architecture](ARCHITECTURE.md) describes the scene, persistence and interaction systems.
 - [Development plan](DEVELOPMENT_PLAN.md) tracks the later campaign.

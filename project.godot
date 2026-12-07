@@ -36,3 +36,5 @@ view={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":86)]}
 journal={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194306)]}
 hint={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":72)]}
 pause={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194305)]}
+items={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":73)]}
+radio={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":82)]}

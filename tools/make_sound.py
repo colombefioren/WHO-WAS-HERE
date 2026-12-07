@@ -55,9 +55,3 @@ def shore_reference(t,a,p,q):
     peaks = sum(math.exp(-((t-s)/.22)**2) for s in [1.0,1.8,2.85,4.6])
     return (p*2.2+q*2.8)*(.16+.75*peaks) + .035*sin(t*tau*54)
 render("duct", 7.5, shore_reference)
-
-for name, marks in [("survey_a",[.3,1.1,1.9,2.7]), ("survey_b",[.8,1.25,2.3,3.95]), ("survey_c",[.4,1.8,2.2,3.6])]:
-    def survey(t,a,p,q):
-        env = sum(math.exp(-10*(t-start)) for start in marks if t>=start)
-        return .012*a + env*(p*1.2+.24*sin(t*tau*104))
-    render(name, 4.6, survey)

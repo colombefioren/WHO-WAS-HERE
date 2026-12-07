@@ -30,7 +30,7 @@ func setup(host) -> void:
 
 
 func clear(next: String) -> void:
-	if mode in ["comparator", "splicer"] and next != mode:
+	if mode == "playback" and next != mode:
 		game.stop_audition()
 	if is_instance_valid(screen):
 		surface.remove_child(screen)
@@ -183,7 +183,7 @@ func frame(id: String, kicker: String, title: String, back: Callable) -> void:
 	var top := row(page)
 	var k := label(top, title, SERIF, 46, BONE, true)
 	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if id in ["calls", "evidence", "balance", "rinse", "contact", "comparator", "splicer", "compare", "destinations", "circuit"]:
+	if id in ["testimony", "present", "evidence", "balance", "rinse", "contact", "use"]:
 		button(top, "Hint  [H]", func(): game.ui.hint())
 	button(top, "Return  [Esc]", back)
 	rule(page, RUST)
@@ -195,7 +195,7 @@ func frame(id: String, kicker: String, title: String, back: Callable) -> void:
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
-const FORM_KEYS := ["transfer", "shutter", "diagram", "index", "surf", "echo", "second_donor", "reel"]
+const FORM_KEYS := ["transfer", "shutter", "index", "surf", "echo", "second_donor", "reel"]
 
 
 func paper_entry(parent: Control, id: String) -> void:
@@ -225,5 +225,5 @@ func paper_entry(parent: Control, id: String) -> void:
 			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			picture.custom_minimum_size.y = 167
 			col.add_child(picture)
-		label(col, data[2], ITALIC if id in ["note", "envelope"] else MONO, 22, INK, true)
+		label(col, data[2], ITALIC if id in ["note", "envelope", "price_note"] else MONO, 22, INK, true)
 	label(parent, "“" + data[3] + "”", ITALIC, 23, Color("c8cebe"), true)

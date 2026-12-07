@@ -1,0 +1,566 @@
+extends RefCounted
+## The chapter's words: Paloma's waking thoughts and questions, June Bell's conversations,
+## what Paloma can carry, and the fittings in the ward that need one of those things.
+
+## Paloma's first thoughts, in the dark, before she can see the room.
+const WAKING := [
+	"Rain. Somewhere close, water is dripping into water.",
+	"There is tape on my temples. Wires, cut short.",
+	"I don't know this room.",
+	"I reach for my own name, and there is nothing there. No face. No name. Nothing at all.",
+	"Breathe. Get up. Find someone who knows.",
+]
+
+
+## The questions Paloma keeps asking herself, each with what she has found out so far.
+static func questions(file) -> Array:
+	var s: Dictionary = file.stages
+	var e: Array = file.evidence
+	var who := ["I don't remember my own name, or anyone else's."]
+	if "band" in e:
+		who = ["The band by my pillow says PALOMA, 19, OBSERVATION 04.", "It must be me. The name means nothing to me."]
+	var where := ["A small clinical room. A bed, a supper tray, a locked door. Rain and sea outside the window."]
+	if s.get("met_bell"):
+		who.append("June Bell, the night nurse, knows me. She says I came here three weeks ago to help with the children's lessons.")
+	if s.get("bell_heard"):
+		where = ["The ECHO Institute, a ward on an island. They teach children here with a machine that copies one person's learning into another."]
+	if s.get("ward_door"):
+		where.append("Outside my room is a hall with signs: Residence, Records, Coastal relay.")
+	var happened := ["The lights are dim and nobody answers. The door was locked from outside."]
+	if s.get("bell_heard"):
+		happened = ["Bell says there was a bang from the north wing at two in the morning. The power died and every door locked itself."]
+	if "rook" in e:
+		happened.append("Tom Rook, the orderly, is dead in the hall. Someone covered him with a sheet.")
+	if "price" in e:
+		happened.append("Evan Price, the maintenance man, died in the relay with a spare fuse in his hand.")
+	if s.get("power"):
+		happened.append("I got the generator running. Bell reached the mainland: a boat is coming at first light.")
+	if "okafor" in e:
+		happened.append("Dr Okafor is dead in the walking gallery. The safety shutter came down on him.")
+	if "lund" in e:
+		happened.append("Helen Lund, the archivist, sat down against the archive wall and never got up.")
+	if s.get("own_record"):
+		who.append("On the corridor recorder I said: “%s”" % s.own_record)
+	var asked := [["Who am I?", who], ["Where am I?", where], ["What happened here?", happened]]
+	if s.get("power_call"):
+		var mara := ["Bell says Mara, the girl in Bed 06, is safe in Q-12 with the other children. She says she took her there herself at six."]
+		if int(s.get("testimony", 0)) > 0:
+			mara = [
+				"Bell lied. Q-12 was sealed at 17:40, so Mara never went in.",
+				"Now Bell says Mara stayed in her own bed in Residence, asleep by six."
+			]
+		if s.get("confessed"):
+			mara = [
+				"Mara was awake at a quarter past six. Her tape caught her humming.",
+				"At half past six Dr Okafor took her to the listening room in the north wing, past the walking gallery. Bell wrote Q-12 on the slip to hide it.",
+				"Mara never came back."
+			]
+		if s.get("finished"):
+			mara.append("Her lesson is on the reel in drawer 04: the sea, then Mara copying it, then my voice copying her.")
+		asked.append(["Where is Mara?", mara])
+	if s.get("glass_started"):
+		var ferns := ["I can name every fern in the glasshouse. I never learned them."]
+		if "specimen" in e or "envelope" in e:
+			ferns.append("A girl called Inez, from Bed 09, pressed these ferns and printed them.")
+		if s.get("glass_done"):
+			ferns.append("I found Inez's print of her fern without trying. Her way of looking was copied into me too.")
+		asked.append(["Why do I know these plants?", ferns])
+	if "chart" in e:
+		var done := ["My chart says I had a 'session with the Director' at 02:00. Nothing was written after that."]
+		if s.get("finished"):
+			done.push_front("At 21:30, my 'listening lesson', they copied what Mara had learned into me. I can hum her tune.")
+		asked.append(["What did they do to me last night?", done])
+	return asked
+
+
+## Conversations with June Bell, the night nurse. Each beat has lines to say, then either
+## choices or the next beat. A choice is [words, next beat] or [words, next beat, condition].
+## A hub lists questions; a question already answered drops out of its list. "do" names an
+## effect the beat has on the game when it is reached.
+const TALKS := {
+	"intercom":
+	{
+		"open":
+		{
+			"say":
+			[
+				["", "The intercom crackles. A woman's voice, hoarse, very close to the speaker."],
+				["BELL", "Hello? Obs Four? I heard your door go. Is somebody in there?"]
+			],
+			"ask": [["Yes. I'm here. Who is that?", "name"], ["Please help me. I can't get out.", "name"]]
+		},
+		"name":
+		{
+			"say":
+			[
+				["BELL", "Paloma? Is that you, love? Oh, thank God. It's June. June Bell, the night nurse."],
+				["PALOMA", "I don't know who that is. I don't know who I am. The band on the bed says Paloma."],
+				["BELL", "...You don't remember me? Three weeks I've sat with you."],
+				["BELL", "Right. All right. One thing at a time, pet. Ask me what you need to."]
+			],
+			"then": "hub"
+		},
+		"hub":
+		{
+			"say": [],
+			"ask":
+			[
+				["Where am I?", "where"],
+				["What happened here?", "what"],
+				["Is anyone else alive?", "alive"],
+				["Why can't I remember anything?", "memory"],
+				["How do I get out of this room?", "out"]
+			]
+		},
+		"where":
+		{
+			"say":
+			[
+				["BELL", "The ward. The ECHO Institute, on the island. They teach children here, with a machine that copies what one person has learned into somebody else."],
+				["BELL", "You came three weeks ago to help with the lessons. You signed up for it. You were proud of it."]
+			],
+			"then": "hub"
+		},
+		"what":
+		{
+			"say":
+			[
+				["BELL", "At two in the morning there was a bang from the north wing. The power died and every door in the place locked itself. Lockdown."],
+				["BELL", "I heard people shouting, then nothing. I'm shut in the night office in Records. I came down hard on my ankle. I think it's broken."]
+			],
+			"then": "hub"
+		},
+		"alive":
+		{
+			"say":
+			[
+				["BELL", "I don't know. The telephone's dead and the big radio needs the mains. You're the first voice I've heard since half past two."]
+			],
+			"then": "hub"
+		},
+		"memory":
+		{
+			"say":
+			[
+				["BELL", "..."],
+				["BELL", "I don't know, pet. You had a session last night. Maybe that's it. It'll come back."],
+				["", "She doesn't sound sure."]
+			],
+			"then": "hub"
+		},
+		"out":
+		{
+			"say":
+			[
+				["BELL", "Every door has a manual release beside it, behind a red cover. Four screws. Find something thin and flat to turn them, then pull the handle."],
+				["BELL", "Then come to me. The night office is in Records: across the hall, on the right. Come quick."]
+			],
+			"do": "heard_bell"
+		},
+	},
+	"hatch":
+	{
+		"open":
+		{
+			"say":
+			[
+				["", "Behind the frosted glass, a shadow leans toward the hatch. The pane slides up a hand's width. Lamp light, and the smell of antiseptic."],
+				["BELL", "Paloma! You got out. Let me look at you..."],
+				["BELL", "Oh, pet. You've still got the tape on your temples."]
+			],
+			"ask": [["Open the door, June.", "door"], ["Are you badly hurt?", "door"]]
+		},
+		"door":
+		{
+			"say":
+			[
+				["BELL", "I can't open it. When the shouting started I pushed the filing cabinet across the door, and now I can't shift it back with this ankle."],
+				["BELL", "The lock's dead anyway, like all the others. Nothing opens properly until the power's back."]
+			],
+			"then": "plan"
+		},
+		"plan":
+		{
+			"say":
+			[
+				["BELL", "Listen to me. The backup generator is in the coastal relay, behind the steel door at the north end of the hall. Get it running and I can call the mainland on the big radio."],
+				["BELL", "That door's motor is dead like all the rest. There's a crowbar in the fire point beside it. You'll have to break the glass; the little hammer went missing months ago."],
+				["BELL", "And it's black as pitch in the relay. Take my torch. The batteries are flat, I left it on all night. The children's tape players take the same ones."],
+				["", "A walkie-talkie and a heavy rubber torch slide through the slot under the glass."],
+				["BELL", "The walkie's on channel two. Press R and talk to me, wherever you are."]
+			],
+			"do": "give_radio",
+			"then": "hub"
+		},
+		"hub":
+		{
+			"say": [],
+			"ask":
+			[
+				["Who is the man under the sheet in the hall?", "tom", "seen:rook"],
+				["Where are the children?", "children", "!stage:confessed"],
+				["Why did you lie to me about Mara?", "lied", "stage:confessed"],
+				["What did they do to me last night?", "session"],
+				["I'll get the power back.", "bye"]
+			]
+		},
+		"tom":
+		{
+			"say":
+			[
+				["BELL", "Tom Rook. The orderly. He carried the little ones to breakfast on his back, every morning."],
+				["BELL", "I covered him. I couldn't leave him looking at the ceiling like that."]
+			],
+			"then": "hub"
+		},
+		"children":
+		{
+			"say":
+			[
+				["BELL", "Safe. They were all moved to the quiet room before the storm. Q-12, right in the middle of the island. No windows. Nothing can get at them in there."],
+				["BELL", "Mara too. I took her myself, at six."]
+			],
+			"then": "hub"
+		},
+		"session":
+		{
+			"say":
+			[
+				["BELL", "I'm a nurse, pet. They don't tell me what the sessions are. They tell me when to wake you and when not to."],
+				["BELL", "Last night it was: don't wake her before two."]
+			],
+			"then": "hub"
+		},
+		"lied":
+		{
+			"say":
+			[
+				["BELL", "Because I was frightened, pet. Of Okafor, of the Director, of losing the only job on this island."],
+				["BELL", "And because they always came back. Sleepy, a bit quiet, but they came back. I told myself it was only lessons."],
+				["BELL", "Find her, Paloma. Then you can hate me all you like."]
+			],
+			"then": "hub"
+		},
+		"bye": {"say": [["BELL", "Be careful. And Paloma... come back and tell me what you find."]]},
+		"again": {"say": [["BELL", "You're back. What is it, pet?"]], "then": "hub"},
+	},
+	"power":
+	{
+		"open":
+		{
+			"say":
+			[
+				["", "The walkie-talkie crackles in my pocket."],
+				["BELL", "Paloma! The lights! Every lamp on my board just came on!"],
+				["BELL", "Hold on, pet. I'm on the big radio now. Mainland, mainland, this is the ECHO ward on the island, do you hear me..."],
+				["", "Minutes of static. Then her voice again, shaking."],
+				["BELL", "They heard me. There's a boat coming at first light. Help is coming, love."],
+				["BELL", "And the doors answer my desk again. I can open anything in the ward from here."]
+			],
+			"do": "power_call",
+			"ask": [["June, where is Mara?", "mara"]]
+		},
+		"mara":
+		{
+			"say":
+			[
+				["BELL", "Mara? She's safe in Q-12 with the others, pet. I told you."],
+				["PALOMA", "I played her tape. Tell me exactly what happened to her last night. All of it."],
+				["BELL", "...If it'll put your mind at rest."]
+			],
+			"testify": true
+		},
+	},
+	"testimony":
+	{
+		"q12":
+		{
+			"say":
+			[
+				["PALOMA", "The Q-12 shutter came down at 17:40, June. Price checked the seal at six, at handover, and it was intact."],
+				["PALOMA", "The roll marks every lift, and there's no other mark all night. Nobody walked into Q-12 at six o'clock. Not you, and not Mara."],
+				["", "A long silence on the channel."],
+				["BELL", "...Evan and his bloody roll."],
+				["BELL", "All right. She didn't go to Q-12. She never went."]
+			],
+			"do": "testimony_next",
+			"testify": true
+		},
+		"tape":
+		{
+			"say":
+			[
+				["PALOMA", "Mara's tape player was recording at a quarter past six. She was wide awake. She was humming, and she asked someone to leave the tape on while she slept."],
+				["BELL", "Stop it. Please."],
+				["", "When she speaks again, her voice is very small."],
+				["BELL", "Dr Okafor came for her at half past six. He said the Director wanted her for a listening lesson in the north wing. The listening room, past the walking gallery."],
+				["BELL", "He had me sign the slip blank. I wrote Q-12 on it after he'd gone. Like the other times. They always brought them back by morning, Paloma. Always."],
+				["BELL", "She didn't come back."],
+				["BELL", "I'm opening the north wing for you now. Go and find her. Please."]
+			],
+			"do": "confess"
+		},
+	},
+	"radio":
+	{
+		"open":
+		{
+			"say": [["", "Static, then the click of her handset."], ["BELL", "I'm here, pet. What do you need?"]],
+			"ask": [["What should I do next?", "advice"], ["Over and out.", "bye"]]
+		},
+		"mara":
+		{
+			"say": [["", "Static, then the click of her handset."], ["BELL", "Mara again? ...Go on, then. Ask me whatever you want."]],
+			"testify": true
+		},
+		"advice": {"say": [["BELL", "{advice}"]], "then": "open_again"},
+		"open_again": {"say": [], "ask": [["Over and out.", "bye"]]},
+		"bye": {"say": [["BELL", "Mind how you go."]]},
+	},
+}
+
+
+## June Bell's account of where Mara went, in two rounds. Paloma can press her on each
+## statement, or hold a record from her notebook up against it. "breaks" names the record
+## that proves a statement false, and "broken" the beat in which Bell answers it.
+const TESTIMONY := [
+	{
+		"title": "Where is Mara?",
+		"broken": "q12",
+		"near": "This record matters, but not against these words. Which statement says when Mara went into Q-12?",
+		"statements":
+		[
+			{
+				"say": "Every child on the ward went into Q-12 before the storm. It's the safest room on the island: one shutter, no windows.",
+				"press": "Evan checks the seal himself. Nothing gets in or out of Q-12 once that shutter's down."
+			},
+			{
+				"say": "Mara was the last. I walked her down myself at six o'clock, and signed her slip at the door.",
+				"press": "Six on the dot. She had her blanket under her arm, and that tape player of hers.",
+				"breaks": "shutter"
+			},
+			{
+				"say": "Then I came back up to my desk. That's the last I saw of her.",
+				"press": "I had the night reports to write. I didn't leave the office again."
+			},
+		],
+	},
+	{
+		"title": "Where is Mara, really?",
+		"broken": "tape",
+		"near": "This record matters, but not against these words. Which statement says what Mara was doing in the evening?",
+		"statements":
+		[
+			{
+				"say": "She'd a temperature, so I kept her back in her own bed in Residence. Bed six, by the window.",
+				"press": "I wrote Q-12 on the slip so the day staff wouldn't fuss. That's all it was."
+			},
+			{
+				"say": "She was fast asleep by six. Not a peep out of her all evening.",
+				"press": "Out like a light, poor lamb. I looked in on her myself.",
+				"breaks": "surf"
+			},
+			{
+				"say": "When the bang came at two, I was here at my desk. I couldn't get to her.",
+				"press": "Every door locked at once. I couldn't get to anybody."
+			},
+		],
+	},
+]
+
+## What Bell answers when Paloma holds up a record that doesn't break her statement, and
+## what Paloma thinks then. Records not listed get the last pair.
+const REPLIES := {
+	"transfer":
+	[
+		"That's my signature on it, pet. Six o'clock, Q-12, just like I said.",
+		"The slip only says what somebody wrote on it. I need something that recorded Q-12 by itself."
+	],
+	"price_note":
+	[
+		"Evan was a good man. What's he got to do with Mara?",
+		"Price looked after the machines in this place. The generator, the fuses... and the shutters."
+	],
+	"price":
+	[
+		"Oh, Evan. Don't. What's he got to do with Mara?",
+		"Price looked after the machines in this place. The generator, the fuses... and the shutters."
+	],
+	"rook": ["Don't, pet. Not Tom. Not now.", "Tom has nothing to do with what she just said."],
+	"photo": ["Sunday breakfast. You took that picture yourself, love.", "I don't remember holding a camera. And it doesn't touch what she said."],
+	"band": ["That's your name, pet. I know who you are.", "That's about me, not about Mara."],
+	"chart": ["That's your chart, love, not Mara's.", "That's about me, not about Mara."],
+	"": [
+		"What's that got to do with what I just said?",
+		"That doesn't touch these words. I need a record about the same place, or the same time."
+	],
+}
+
+
+## What Bell says over the radio when asked what to do next, by the current lead.
+## Leads without an entry fall back to the objective and its first hint.
+const ADVICE := {
+	"extinguisher":
+	"You need something heavy for that glass. There's a fire extinguisher on the wall in Records, to the right as you come in. It's empty, but it's heavy.",
+	"case": "Swing the extinguisher at the glass, pet. Turn your face away.",
+	"crowbar": "Take the crowbar out of the case. Mind the edges.",
+	"lever": "Get the flat end of the crowbar into the gap at the edge of the relay door and lean on it. The door runs along a track.",
+	"batteries":
+	"Mara's tape player is on the table between the beds in Residence. Play her tape if you want, then have the batteries out of it.",
+	"combine": "Put the batteries in my torch, pet. Press I, choose the torch, and try it with the batteries.",
+	"fuse":
+	"Evan went to the stores for a spare fuse when it all went dark. Have you seen him? ...He's in the relay? Oh, God. Look in his hands, love. He'd not have let go of it.",
+	"board": "The fuse goes in the white board on the middle rack at the back of the relay. The one that says MAIN FUSE.",
+	"dryer": "If that drying cabinet is switched on, it'll short the whole line. Its switch is on the wall beside it. Knock it down to OFF.",
+	"generator": "Now pull the starter cord on the generator, the big green engine in the corner. Pull hard.",
+	"okafor":
+	"The archive door takes a staff card, and Okafor never went anywhere without his. If he's in that gallery, look on him. And mind the red lamp, pet: when it goes red, you freeze.",
+	"card": "Hold Okafor's card to the reader by the archive door. It's at the far end of the gallery.",
+	"lund": "Helen Lund keeps the archive. Every child's tapes are locked in drawers by bed number, and she wears the keys on her belt.",
+	"drawers": "The drawers go by bed number, pet. Yours is 04. Lund's keys are stamped.",
+	"recorder": "Put the reel on the recorder and listen. Whatever's on it... I want to know too.",
+}
+
+
+## Each object: its name, what Paloma notices about it, and what she thinks as she takes it.
+const ITEMS := {
+	"spoon":
+	[
+		"Spoon",
+		"A steel spoon from the supper tray I never touched. The handle is thin and flat.",
+		"A spoon. Thin and flat. It could turn a screw."
+	],
+	"radio":
+	[
+		"Walkie-talkie",
+		"June Bell's spare handset, set to channel two. Press R to talk to her.",
+		"Bell's walkie-talkie. Channel two."
+	],
+	"dead_torch":
+	[
+		"Dead torch",
+		"Bell's heavy rubber torch. She left it on all night and the batteries are flat. She says the children's tape players take the same batteries.",
+		"Bell's torch. The batteries are flat."
+	],
+	"extinguisher":
+	[
+		"Fire extinguisher",
+		"A steel fire extinguisher from the wall in Records. Empty, but heavy as a stone.",
+		"A fire extinguisher. Empty, but heavy enough to break glass."
+	],
+	"crowbar":
+	[
+		"Crowbar",
+		"A steel crowbar from the fire point in the hall. One end is flat enough to force into a gap.",
+		"A crowbar. Strong enough to force a door."
+	],
+	"batteries":
+	[
+		"Batteries",
+		"Two fat batteries from Mara's tape player.",
+		"Two batteries from Mara's tape player. They should fit Bell's torch."
+	],
+	"torch":
+	[
+		"Torch",
+		"Bell's torch, running on the batteries from Mara's tape player. Press F to switch it on or off.",
+		"The torch works."
+	],
+	"card":
+	[
+		"Okafor's card",
+		"Dr Okafor's staff card, on a lanyard. ACCESS: ARCHIVE / LISTENING ROOM.",
+		"I unclip the card from his lanyard. ARCHIVE / LISTENING ROOM."
+	],
+	"keys":
+	[
+		"Lund's keys",
+		"A ring of small brass keys from the archivist's belt. Each is stamped with a drawer number, 01 to 12.",
+		"I unhook the ring of keys from her belt. Small brass keys, stamped 01 to 12."
+	],
+	"tape_reel":
+	[
+		"Reel 06 → 04",
+		"A small tape reel in a card box from drawer 04. On the lid, in grease pencil: MARA V. 06 → PALOMA 04. LISTENING. 21:30.",
+		"The reel from drawer 04: MARA V. 06 → PALOMA 04."
+	],
+	"fuse":
+	[
+		"Fuse",
+		"A white ceramic fuse marked 3 A. Evan Price was holding it when he died.",
+		"I take the fuse out of his hand. He was bringing it back to the board."
+	],
+}
+
+## What the reel from drawer 04 holds, part by part: the sound it plays, the part named on
+## the edit sheet, and what Paloma hears.
+const PLAYBACK := [
+	["duct", "REFERENCE", "The sea, close by, knocking in a pipe. Four uneven knocks, then the same four again."],
+	["room_tone", "ACQUISITION", "A girl hums the four knocks back, a little off, then right. It's Mara."],
+	["recall", "RECALL", "No sea now. A small, dry room. A young woman hums the same four knocks, perfectly, the first time."],
+]
+const PLAYBACK_END := "That's my voice. I know that tune the way you know a stair in the dark. But it was never mine. It was Mara's."
+
+## Two carried objects that go together: what they make, and what Paloma says as she does it.
+## Keys list the two ids in alphabetical order, joined by "+".
+const COMBOS := {
+	"batteries+dead_torch":
+	[
+		"torch",
+		"I unscrew the cap and drop Mara's batteries into the torch. It flickers, then holds.  [F] switches it on and off."
+	],
+}
+
+## Each fitting that takes an object: the object that works on it, what Paloma thinks
+## when she carries nothing that fits, and what she thinks when she tries the wrong one.
+const FITTINGS := {
+	"release_panel":
+	{
+		"item": "spoon",
+		"name": "release panel",
+		"need": "Four slotted screws hold the cover on. I need something thin and flat to turn them.",
+		"wrong": "That won't turn a slotted screw. I need something thin and flat."
+	},
+	"fire_case":
+	{
+		"item": "extinguisher",
+		"name": "fire point",
+		"need": "The little hammer that should hang on the chain is gone. I need something heavy to break the glass.",
+		"wrong": "That isn't heavy enough to break the glass."
+	},
+	"relay_door":
+	{
+		"item": "crowbar",
+		"name": "relay door",
+		"need": "The door's motor is dead, but there's a finger's gap at its edge. A strong lever could force it along its track.",
+		"wrong": "That won't shift a steel door. I need a strong lever."
+	},
+	"archive_door":
+	{
+		"item": "card",
+		"name": "archive door",
+		"need": "A card reader beside the door, its lamp red. It wants a staff card with archive access.",
+		"wrong": "The reader wants a staff card."
+	},
+	"drawers":
+	{
+		"item": "keys",
+		"name": "accession drawers",
+		"need": "Twelve steel drawers, one for each bed, each with its own lock. Drawer 04 is mine.",
+		"wrong": "That won't turn a drawer lock."
+	},
+	"recorder":
+	{
+		"item": "tape_reel",
+		"name": "accession recorder",
+		"need": "A reel recorder with both spindles empty. It needs a reel.",
+		"wrong": "That isn't a tape reel."
+	},
+	"fuse_board":
+	{
+		"item": "fuse",
+		"name": "main fuse board",
+		"need": "The MAIN FUSE holder is empty. Nothing on the line can work without a fuse in it.",
+		"wrong": "That doesn't fit the fuse holder."
+	},
+}

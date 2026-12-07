@@ -21,6 +21,29 @@ Project ECHO initially taught skills by transferring patterns between minds. Chi
 
 Every ending costs a consciousness. No moral rankings, secret universal rescue, simulations, supernatural causes or parallel worlds. The opening chapter ends before the identity and family revelations.
 
+## Chapter one: the night in the ward
+
+The opening chapter keeps its cast small, and every adult has an ordinary job.
+
+- **June Bell**, the night nurse, is the only living adult Paloma meets. She is trapped in the Records night office behind a filing cabinet she pushed across the door, with a broken ankle. She knew the original Paloma for three weeks and calls her "pet". For years she signed blank transfer slips when the researchers took a child for a night lesson, because the children always came back by morning. She lies about Mara until the records break her story.
+- **Dr S. Okafor** ran the listening studies in the north wing. He took Mara from her bed at 18:30 and told Bell to write Q–12 on the slip. The gallery's safety shutter killed him during the 02:00 failure.
+- **Helen Lund**, the archivist, kept the accession drawers locked by bed number and wore the keys on her belt. She sat down against the archive wall and did not get up.
+- **Evan Price**, the maintenance engineer, signed the Q–12 shutter check at handover. When the main fuse blew he went for a spare, and he died in the relay with it in his hand.
+- **Tom Rook**, the orderly, carried the youngest children to breakfast on his back. Bell covered his body with a sheet.
+
+The evening, in order:
+
+| Time | Event | Where the player reads it |
+| --- | --- | --- |
+| 17:40 | Q–12's shutter comes down on the other children and stays down all night. | Q–12 shutter roll |
+| 18:00 | Price finds the seal intact at handover. Bell signs a blank transfer slip. | Shutter roll, transfer slip |
+| 18:15 | Mara, awake in Bed 06, tapes the sea knocking in the duct and hums it back. | Mara's tape |
+| 18:30 | Okafor takes Mara to the listening room. Bell writes Q–12 on the slip. | Bell's confession |
+| 21:30 | Paloma's "listening lesson": Mara's learned interval is copied into her. | Her chart, reel 06 → 04, the accession record |
+| 02:00 | Paloma's session with the Director. A bang in the north wing, the power fails and the doors lock. | Her chart, Bell, Price's note |
+
+Where Mara and the children in Q–12 are now is left for later chapters.
+
 ## Glasshouse continuity
 
 Inez of Bed 09 pressed ferns and compared the photographs she made of them. Her note about the mirror image was written for the next person who handled the specimens. The accession sheet records that Paloma retained Mara’s auditory learning when she acquired specimen recognition from Inez. The player learns what those two children contributed. The director’s procedure and Paloma’s first moment of consciousness are still unknown to her.

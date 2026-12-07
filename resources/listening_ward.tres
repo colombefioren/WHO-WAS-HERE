@@ -3,7 +3,6 @@
 [resource]
 script = ExtResource("1")
 entries = {
-  "call_record": ["TELEPHONE EXCHANGE", "Two open handsets", "18:16   Bed 06 / night desk\nDuration   11 minutes\nCaller stayed on the line until the change of watch.", "Mara asked them to leave the tape on. Someone stayed."],
   "envelope": [
     "PERSONAL EFFECT",
     "Inez’s seed envelope",
@@ -22,17 +21,23 @@ entries = {
     "VISUAL TRIAL    09 → 04\nInez to Paloma. First exposure. Both breaks identified.\nRepeat auditory test from 06: retained.\n\nReturn Inez’s prints to her drawer.",
     "She signed the back of every sheet."
   ],
-  "ductprint": [
-    "ACOUSTIC SURVEY",
-    "Source duct · west intake",
-    "ACOUSTIC SURVEY    Strip II\nWest seawater intake / coastal listening ward\nFour impacts. Bed 06 reel matches at all four.",
-    "Pencil mark on the reel box: WEST."
-  ],
   "band": [
-    "PERSONAL EFFECT",
-    "Cot 04 · wrist strip",
-    "PALOMA     19\nOBS. 04\nLeave bedside tape running. — J.B.",
-    "The blue ink has come off on the sheet."
+    "WRIST BAND",
+    "Paper band from my pillow",
+    "PALOMA     19\nOBSERVATION 04\nECHO WARD  ·  ISLAND",
+    "Paloma. It must be me. It doesn't sound like anyone I know."
+  ],
+  "rook": [
+    "STAFF BADGE",
+    "Badge under the sheet in the hall",
+    "T. ROOK\nORDERLY  ·  RESIDENCE\nECHO INSTITUTE  ·  ISLAND WARD",
+    "Someone pulled the sheet up over his face. Someone cared about him."
+  ],
+  "chart": [
+    "PATIENT CHART",
+    "My chart, from the foot of the bed",
+    "PALOMA, 19  ·  OBSERVATION 04\nAdmitted three weeks ago. Consent signed.\n\n20:00   Settled. Supper not eaten.\n21:30   Listening lesson, north wing. Came back asleep.\n02:00   Session with the Director. Do not wake her before.\n\nNothing is written after 02:00.",
+    "A listening lesson at half past nine. A session with someone called the Director at two. I remember neither."
   ],
   "transfer": [
     "WARD REGISTER",
@@ -42,13 +47,13 @@ entries = {
   ],
   "shutter": [
     "MAINTENANCE LOG",
-    "Shutter witness roll",
-    "Q–12     SHUTTER WITNESS\n17:40     DOWN / SEALED\n06:00     Seal checked at handover. No lift overnight.\n              E. Price, maintenance",
-    "Just one notch in the foil. It’s under 17:40."
+    "Q–12 shutter roll",
+    "Q–12     SHUTTER WITNESS\n17:40     DOWN / SEALED\n18:00     Seal checked at handover. Intact.\n              E. Price, maintenance",
+    "One notch in the foil, under 17:40. The roll marks every lift, and there’s no other notch all night."
   ],
   "surf": [
     "AUDIO RECORDING",
-    "Room tone · 18:15",
+    "Mara’s tape · 18:15",
     "18:15    Bed 06    Mara V.\n[Water strikes the duct. Four uneven knocks.]\nMara hums them back.\n“Can you leave it on while I sleep?”",
     "I rewound it. The knocks come before her voice."
   ],
@@ -64,17 +69,35 @@ entries = {
     "On the back, in blue biro:\n“Breakfast, Sunday. Mara wouldn’t give my cup back.”",
     "Six faces. Seven cups."
   ],
-  "diagram": [
-    "ENGINEERING CARD",
-    "Island supply schedule",
-    "BACKUP LINE     Fuse 3 A\nImaging head      2 A\nLatch coil              1 A\nDrying cabinet     3 A\n\nLeave dryer isolated until socket is dry. — E.P.",
-    "There’s silt in the bottom socket."
+  "price_note": [
+    "HANDWRITTEN NOTE",
+    "Price's note on the relay table",
+    "02:10   Main fuse blew when the north wing went.\nGoing to the gallery store for a spare.\n\nDRYING CABINET: leave it OFF. Its socket is\nunder seawater and it will short the whole line.\n\n— E. Price",
+    "He underlined OFF three times."
+  ],
+  "price": [
+    "STAFF BADGE",
+    "Badge on the man in the relay",
+    "E. PRICE\nMAINTENANCE  ·  POWER AND PLANT\nECHO INSTITUTE  ·  ISLAND WARD\n\nHis right hand is closed around a white fuse.",
+    "He crawled this far with it. He was bringing it back."
   ],
   "index": [
-    "CALIBRATION CARD",
-    "Walking test · observer 02",
-    "OBS–02    Floor test\n1  Window     2  Desk     3  Drain\nStand in each ring, in order. Use the monitor to see the paint.\nRed exposure lamp: keep still or stay low.",
-    "There’s a heel mark by the first ring."
+    "SAFETY NOTICE",
+    "Notice at the gallery door",
+    "WALKING GALLERY   ·   EXPOSURE TESTS IN PROGRESS\nAMBER LAMP     Exposure about to begin.\nRED LAMP       Stand still, or stay low.\nThe safety shutter drops on anything that moves upright under a red lamp.",
+    "Someone has scratched beside RED LAMP: IT DOESN'T CARE WHO YOU ARE."
+  ],
+  "okafor": [
+    "STAFF CARD",
+    "Lanyard on the man in the gallery",
+    "DR  S. OKAFOR\nLISTENING STUDIES  ·  NORTH WING\nECHO INSTITUTE  ·  ISLAND WARD\n\nACCESS     ARCHIVE  /  LISTENING ROOM",
+    "Dr Okafor. He came for Mara at half past six. The shutter caught him on his way back out."
+  ],
+  "lund": [
+    "STAFF BADGE",
+    "Badge on the woman in the archive",
+    "H. LUND\nARCHIVIST  ·  ACCESSION BOOK\nECHO INSTITUTE  ·  ISLAND WARD\n\nA ring of small brass keys hangs from her belt, each stamped with a drawer number.",
+    "She sat down against the wall to wait for someone. Nobody came."
   ],
   "note": [
     "UNSENT LETTER",
@@ -84,9 +107,9 @@ entries = {
   ],
   "reel": [
     "MAGNETIC TAPE",
-    "Spliced teaching reel",
+    "Edit sheet for the teaching reels",
     "THREAD FROM LEFT\nReference     Microphone at intake. No voice.\nAcquisition   Mara repeats the intake.\nRecall           Second voice. Duct shut.",
-    "The three loose ends still have grease-pencil marks."
+    "Reference, acquisition, recall. The sound itself, the child who learns it, and whoever it is copied into next."
   ],
   "echo": [
     "SCIENTIFIC FINDING",
@@ -96,143 +119,190 @@ entries = {
   ]
 }
 leads = {
-  "calls": ["Find the two handsets used at 18:16.", "Look for sockets that could light lamp 4. Both handsets must fit the same reading.", "Only Bed 06 lights lamp 4. Which other socket supplies both lamps it leaves dark among 1 through 4?", "Connect Bed 06 and Night desk. Disconnect any other plugs, then choose File the call."],
   "band": [
-    "Read the wristband on the cot.",
-    "Look beside the pillow on the bed.",
-    "Walk up to the cot and face the strip next to the pillow.",
-    "Press E to lean in, then E again to read the wristband. Esc closes the record."
+    "Read the band by your pillow.",
+    "There is a paper band on the bed, beside the pillow. It may have my name on it.",
+    "Walk to the head of the bed and look down at the pillow. The band lies just next to it.",
+    "Stand beside the pillow, aim at the band and press E to lean in. Press E again to read it."
   ],
-  "ward_door": [
-    "Open the observation-room door.",
-    "Go to the door marked Observation release.",
-    "Face the handle at the end of the bed.",
-    "Move close enough for the E prompt, then press E. The main corridor is on the other side."
+  "intercom": [
+    "Answer the intercom by the door.",
+    "Someone is calling through the intercom on the wall, to the left of the door.",
+    "The intercom is the small cream box on the wall left of the door, past the red release panel. Its lamp is blinking.",
+    "Walk to the intercom left of the door and press E. Ask her anything, then ask how to get out."
   ],
-  "transfer": [
-    "Find Mara’s transfer slip in Residence.",
-    "Enter the room marked Residence, across the hall from Records.",
-    "There are two papers together on the table between the beds. Look at the carbon slip.",
-    "Stand beside the slip, look at it and press E twice. Read the time and destination."
+  "bell": [
+    "Find June Bell's night office in Records.",
+    "Bell said the night office is in Records: across the hall and on the right.",
+    "Go out into the hall and take the doorway on the right, marked Records. The night desk is the glass booth in the far corner.",
+    "In Records, walk to the hatch in the side of the glass booth and press E."
   ],
-  "surf": [
-    "Play the bedside tape in Residence.",
-    "Stay in Residence. The tape player is across the room from the transfer slip.",
-    "Walk between the beds to the table with the tape player.",
-    "Face the player and press E. File the 18:15 recording in your notebook."
+  "spoon": [
+    "Find something flat to turn the release panel's screws.",
+    "The red release panel beside the door is held by four slotted screws. Anything thin, flat and made of metal will turn them.",
+    "My untouched supper is on the little table beside the head of the bed. There is a spoon on the tray.",
+    "Walk to the bedside table, aim at the spoon on the tray and press E to take it."
+  ],
+  "panel": [
+    "Unscrew the release panel with the spoon.",
+    "The release panel is the red box on the wall to the left of the door, at chest height.",
+    "Face the panel and press E. A list of what I carry opens. Choose the spoon.",
+    "Stand at the red panel left of the door, press E, then choose Spoon."
+  ],
+  "release": [
+    "Pull the red handle behind the panel.",
+    "The cover is off the release panel to the left of the door. A red handle is behind it.",
+    "Face the open panel and press E to pull the handle down.",
+    "Press E at the open panel. The lock lets go and the door slides open."
+  ],
+  "extinguisher": [
+    "Find something heavy to break the fire point's glass.",
+    "The crowbar is in the fire point, the red case beside the steel door at the north end of the hall. Its little glass hammer is missing.",
+    "A fire extinguisher is heavy enough to break glass. There is one in Records.",
+    "In Records, the extinguisher hangs low on the wall to your right as you come in. Walk to it and press E."
+  ],
+  "case": [
+    "Break the fire point's glass with the extinguisher.",
+    "The fire point is the red case on the wall left of the steel door at the north end of the hall.",
+    "Face the case and press E. A list of what I carry opens. Choose the fire extinguisher.",
+    "Stand at the red case, press E, then choose Fire extinguisher."
+  ],
+  "crowbar": [
+    "Take the crowbar from the fire point.",
+    "The glass is broken. The crowbar is still in the red case in the hall.",
+    "Face the broken case and press E.",
+    "Press E at the broken fire point to take the crowbar."
+  ],
+  "lever": [
+    "Force the relay door open with the crowbar.",
+    "The steel door at the north end of the hall leads to the coastal relay. Its motor is dead, but a lever can force it.",
+    "Face the door and press E, then choose the crowbar.",
+    "Stand at the north door of the hall, press E, then choose Crowbar."
+  ],
+  "batteries": [
+    "Find batteries for Bell's torch.",
+    "Bell said the children's tape players take the same batteries as her torch.",
+    "Mara's tape player is on the table between the two beds at the back of Residence, through the doorway on the left of the hall.",
+    "In Residence, press E at the tape player to play Mara's tape, close the record, then press E again to take the batteries."
+  ],
+  "combine": [
+    "Put the batteries in the torch.",
+    "Open the objects I carry with I and choose the dead torch.",
+    "With the torch open on the right-hand page, choose Use it with: Batteries.",
+    "Press I, choose Dead torch, then choose Use it with: Batteries. Press F to switch the torch on."
+  ],
+  "fuse": [
+    "Find a fuse for the main fuse board.",
+    "The MAIN FUSE holder in the relay is empty. Price's note on the table by the door says he went to fetch a spare.",
+    "Evan Price is lying on the relay floor, near the generator. He has something in his hand.",
+    "In the relay, switch the torch on with F, walk to the man on the floor to the right and press E."
+  ],
+  "board": [
+    "Put the fuse in the main fuse board.",
+    "The main fuse board is the white panel on the middle rack at the back of the relay.",
+    "Face the white panel marked MAIN FUSE and press E. Choose the fuse.",
+    "Stand at the middle rack, press E at the MAIN FUSE panel, then choose Fuse."
+  ],
+  "dryer": [
+    "Switch off the drying cabinet.",
+    "Price's note warns that the drying cabinet's socket is flooded. While it is switched on, it shorts the line.",
+    "The drying cabinet stands against the right-hand wall of the relay. Its switch is on the wall just beside it.",
+    "Walk to the switch marked DRYER on the right-hand wall and press E. The lever drops to OFF."
+  ],
+  "generator": [
+    "Start the generator.",
+    "The backup generator is the big green engine in the far right corner of the relay.",
+    "Its starter cord is on the front of the engine. Face it and press E.",
+    "Walk to the front of the green generator and press E to pull the cord."
+  ],
+  "radio_call": [
+    "Listen for Bell on the walkie-talkie.",
+    "Bell is trying to reach the mainland on the big radio. She will call back.",
+    "Wait a moment, or press R to call her.",
+    "Press R to talk to Bell."
   ],
   "shutter": [
-    "Read the shutter roll in Records.",
-    "Cross the corridor from Residence to Records.",
-    "Look at the paper on the table in the middle of Records. It lists a shutter closing time.",
-    "Press E at the shutter roll, then E again. Compare its Q–12 time with Mara’s slip."
+    "Check Bell's story against the Q–12 shutter roll.",
+    "Bell says she walked Mara into Q–12 at six o'clock. Records keeps a mechanical roll that marks every time the Q–12 shutter moves.",
+    "The shutter roll is the metal drum on the table in the middle of Records.",
+    "In Records, walk to the table in the middle of the room and press E at the shutter roll. Then press R to talk to Bell."
   ],
-  "survey": [
-    "Match the bedside tape at the Records survey desk.",
-    "Use the survey machine at the back of Records. Compare the gaps between the four knocks.",
-    "Try the three survey strips. Slide the first mark into place in your head. Do the other three line up?",
-    "Select Survey II, then File this match. The label identifies the west intake."
+  "testimony": [
+    "Show Bell the record that breaks her story.",
+    "Bell says she walked Mara into Q–12 at six o'clock. The shutter roll says Q–12 was sealed at 17:40 and never lifted again.",
+    "Press R to talk to Bell. Go to her statement about six o'clock, then present the record that proves it false.",
+    "Press R, then Go on. Choose Next statement until she says she walked Mara down at six. Choose Present a record, then Q–12 shutter roll."
   ],
-  "pair": [
-    "Compare two records in the notebook.",
-    "Press Tab, then choose Compare records. Pick two records that cannot both be right.",
-    "One puts Mara in Q–12. The other records when that room was sealed.",
-    "Select Carbon transfer slip and Shutter witness roll. Choose Test this pair."
+  "testimony_tape": [
+    "Show Bell the record that proves Mara was awake.",
+    "Bell now says Mara was fast asleep in her own bed by six. Mara's tape recorded her at a quarter past six.",
+    "Press R to talk to Bell. Go to her statement about Mara being asleep, then present the record that proves it false.",
+    "Press R, then Go on. Choose Next statement until she says Mara was fast asleep by six. Choose Present a record, then Mara’s tape · 18:15."
   ],
-  "destination": [
-    "Use the tape to place Mara.",
-    "Open the notebook comparison and trace Mara’s destination.",
-    "Which ward has the same seawater intake as the filed acoustic strip?",
-    "Choose Trace Mara’s destination and The coastal listening ward. The coastal relay door opens."
+  "okafor": [
+    "Find a staff card for the archive door.",
+    "The archive door at the far end of the gallery has a card reader. Dr Okafor took Mara this way, and he worked in the north wing.",
+    "Okafor is lying by the right-hand wall of the gallery, near the far end. Cross when the red lamp is dark; when it turns amber, stop or hold C.",
+    "Walk to the man on the floor by the right-hand wall and press E. If the lamp turns red, stand still or hold C until it goes dark."
   ],
-  "diagram": [
-    "Read the fuse schedule in the coastal relay.",
-    "Go through the north shutter from the central hall. The schedule is on the first worktable.",
-    "Read the card on the table to the left as you enter. Note the fuse limit and the wet socket.",
-    "Face the card and press E twice. Take those three loads to the distribution rack at the far wall."
+  "card": [
+    "Open the archive door with Okafor's card.",
+    "The card reader is beside the archive door, at the far end of the gallery.",
+    "Face the archive door and press E, then choose Okafor's card.",
+    "Stand at the archive door, press E, then choose Okafor's card."
   ],
-  "circuit": [
-    "Restore power at the distribution rack.",
-    "Use the middle rack at the far wall of the coastal relay. The camera needs a picture and a door release.",
-    "The dryer got wet. Disconnect it and keep both smaller loads within the 3 A fuse limit.",
-    "Connect Imaging head and Latch coil, disconnect Drying cabinet, then Energize the line."
+  "lund": [
+    "Find the key to the accession drawers.",
+    "The archive files every lesson on tape, in locked drawers numbered by bed. The archivist would keep the keys.",
+    "Helen Lund, the archivist, is sitting against the left-hand wall of the archive. Look at her belt.",
+    "Walk to the woman sitting against the left-hand wall of the archive and press E."
   ],
-  "index": [
-    "Read the walking-test card in the gallery.",
-    "Enter the gallery beyond the distribution rack. There’s a card on the left-hand table.",
-    "The card lists three floor contacts. Read it before using the monitor opposite it.",
-    "At the left table press E twice. Then cross to the monitor on the right."
+  "drawers": [
+    "Open drawer 04 with Lund's keys.",
+    "The accession drawers are the steel cabinet against the far wall, on the right. There is one drawer for each bed, and mine is 04.",
+    "Face the drawer cabinet and press E, then choose Lund's keys.",
+    "Stand at the steel drawer cabinet against the far wall on the right, press E, then choose Lund's keys."
   ],
-  "observer": [
-    "Use the OBS–02 monitor.",
-    "Use the monitor opposite the walking-test card to see the room from above.",
-    "The floor rings show up through the camera. You still control Paloma with WASD.",
-    "Press E at the right-hand monitor. Walk to the first ring beside the window. Hold C while the red lamp is on."
-  ],
-  "plate1": [
-    "Stand on ring 1 by the window.",
-    "Stay in the overhead camera. Find the window on the left just beyond the entrance.",
-    "Walk into the chalk ring labelled 01. Hold C to stay below the red exposure lamp.",
-    "Keep C held and use WASD until both feet enter ring 1. The contact counter advances when you reach it."
-  ],
-  "plate2": [
-    "Stand on ring 2 by the desk.",
-    "Stay in the overhead camera. Find the desk by the table on the right.",
-    "Walk into the chalk ring labelled 02. Hold C to stay below the red exposure lamp.",
-    "Keep C held and use WASD until both feet enter ring 2. The contact counter advances when you reach it."
-  ],
-  "plate3": [
-    "Stand on ring 3 by the drain.",
-    "Stay in the overhead camera. Find the drain near the far shutter.",
-    "Walk into the chalk ring labelled 03. Hold C to stay below the red exposure lamp.",
-    "Keep C held and use WASD until both feet enter ring 3. The contact counter advances when you reach it."
-  ],
-  "reel": [
-    "Pick up the loose tape in the archive.",
-    "Beyond the third ring is the archive. Find the worktable on the left.",
-    "Three loose strips lie together on that table. The other desk holds the machine.",
-    "Examine the strips with E, then take them to the accession recorder on the opposite side."
-  ],
-  "splicer": [
-    "Thread the three strips on the archive recorder.",
-    "Use the recorder across from the loose strips. Read the leader on each piece.",
-    "Listen for the sea alone, then the child with the sea, then the voice in the dry room.",
-    "Remove strips if necessary. Select Sea against the duct, Mara humming with the sea, then Dry voice in a closed room. Choose Run the reel."
+  "recorder": [
+    "Play the reel from drawer 04.",
+    "The accession recorder is on the table on the right-hand side of the archive.",
+    "Face the recorder and press E, then choose the reel.",
+    "Stand at the recorder, press E, then choose Reel 06 → 04. Choose Keep listening until the tape ends, then Stop the tape."
   ],
   "glass_door": [
-    "Continue through the archive shutter.",
-    "The north shutter leads to the greenhouse.",
-    "The recorder releases the shutter after playback.",
+    "Go through the archive shutter into the glasshouse.",
+    "The shutter at the far end of the archive opens onto a glasshouse.",
+    "Once the reel has ended, the accession page offers to follow the shutter.",
     "Choose Follow the shutter into the glasshouse on the accession page."
   ],
   "rinse": [
-    "Rinse the pressed linen at the west bench.",
-    "Inside the glasshouse, use the rinse rack on the left. Trace the pipe from the inlet.",
-    "Bright pipe means water reached that elbow. Turn the first dry elbow to receive it. All six must run.",
+    "Rinse the salt out of the linen around the pressed fern.",
+    "Seawater has glued the linen around a pressed fern shut. The rinse rack on the left-hand bench, just inside the glasshouse, runs rainwater through six elbows.",
+    "Bright pipe means water has reached that elbow. Turn the first dry elbow until its opening catches the flow. All six must run.",
     "Follow the wet elbows from the inlet to the bath."
   ],
   "specimen": [
-    "Inspect the fern on the east workbench.",
-    "With the linen open, examine the pressed fern on the right-hand bench farther in.",
-    "Look at which lower branch is short and which side has a missing node.",
-    "Press E at the fern, then E again. Its two distinguishing marks go in the notebook."
+    "Look closely at the pressed fern.",
+    "With the linen rinsed open, the fern lies on the right-hand bench, farther into the glasshouse.",
+    "Note which lower branch is broken short and which side has a bare node. Its print has to show both.",
+    "Press E at the fern, then E again. Its two marks go in the notebook."
   ],
   "envelope": [
-    "Read Inez’s envelope beside the microscope.",
-    "The microscope is on the left-hand workbench, across the aisle from the fern.",
-    "Look at the folded envelope beside its base.",
-    "Examine the envelope with E twice. Inez’s pencil note tells you which way up to hold the prints."
+    "Read the note on the envelope beside the microscope.",
+    "The microscope is on the left-hand bench, across the aisle from the fern.",
+    "The folded envelope by its base has a pencil note about how to hold the prints.",
+    "Examine the envelope with E twice."
   ],
   "balance": [
-    "Find the glass sleeve on the east balance.",
-    "Use the balance on the right near the glasshouse entrance. One sealed sleeve is heavier.",
-    "Weigh equal numbers on each pan. A level beam rules out all the sleeves you weighed.",
+    "Find the sleeve that holds the glass print carrier.",
+    "The contact frame at the far end needs its glass carrier. It is sealed in one of six sleeves on the balance, on the right by the entrance, and the glass makes that sleeve heavier.",
+    "Put the same number of sleeves on each pan. If the beam stays level, none of those sleeves holds the glass.",
     "Weigh two equal groups, then test the sleeves still possible."
   ],
   "lightframe": [
-    "Match the fern at the far contact frame.",
-    "At the far end of the glasshouse compare the two fronds. Start with the pinhole.",
-    "Turn the sheet so the holes align. Both the low broken branch and the high missing node must match.",
+    "Find the print of this fern in the contact frame.",
+    "At the far end of the glasshouse, the contact frame holds prints of several ferns. One of them is the fern on the bench.",
+    "Turn the sheet over so the pinhole lines up. The right print shows both marks: the short lower branch and the bare node.",
     "Choose the sheet with both breaks, line up the pinholes and file it."
   ],
   "done": [

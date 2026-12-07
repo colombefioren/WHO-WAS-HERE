@@ -6,7 +6,6 @@ const Interface = preload("res://scripts/ui/interface.gd")
 const Soundscape = preload("res://scripts/audio/soundscape.gd")
 const CaseFile = preload("res://scripts/saving/case_file.gd")
 const Exposure = preload("res://scripts/puzzles/exposure.gd")
-const reason = preload("res://scripts/investigation/reasoning.gd")
 const chapter = preload("res://resources/listening_ward.tres")
 const MOVES = {"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D}
 const ARROWS = {"forward": KEY_UP, "back": KEY_DOWN, "left": KEY_LEFT, "right": KEY_RIGHT}
@@ -37,6 +36,8 @@ var strip_sound: AudioStreamPlayer
 var world_root: Node3D
 var quitting := false
 var background: AudioStreamPlayer
+## Seconds until Bell calls back once the generator is running; negative when no call is due.
+var call_clock := -1.
 
 
 func _ready() -> void:
@@ -109,15 +110,21 @@ func begin(resume: bool) -> void:
 	player.update_aim()
 	player.perspective(false)
 	player.footfall.connect(func(speed): sound.located("step", player.position, "Effects", -13 if speed < 1.5 else -7))
-	ui.picks.clear()
-	ui.tape.clear()
 	ui.open_entry = ""
 	ui.tracking = false
-	ui.comparison_note = ""
-	ui.machine_note = ""
+	ui.carried_note = ""
 	scanner.reset()
 	for id in ward.doors:
 		ward.set_door(id, file.stages.get(id, false))
+	for id in ward.pickups:
+		ward.pickups[id].visible = not file.stages.get("took_" + id, false)
+	ward.set_release(file.stages.get("panel_open", false), file.stages.get("ward_door", false))
+	ring_intercom(file.stages.get("bell_calling", false) and not file.stages.get("bell_heard", false))
+	ward.set_lockdown(file.stages)
+	actions.label_tape()
+	if file.stages.get("power"):
+		run_engine()
+	call_clock = 1.5 if file.stages.get("power") and not file.stages.get("power_call") else -1.
 	ward.exposure_lamp.visible = false
 	apply_settings()
 	ui.play()
@@ -131,8 +138,6 @@ func begin(resume: bool) -> void:
 		ui.glass_ending()
 	elif file.stages.get("finished") and not file.stages.get("glass_started"):
 		ui.finale()
-	elif feed_available():
-		set_feed(true)
 
 
 func set_playing(value: bool) -> void:
@@ -148,24 +153,54 @@ func set_playing(value: bool) -> void:
 		background.volume_db = -24 if value else -14
 
 
-func stage() -> int:
-	return reason.stage(file.stages)
-
-
 const Guide = preload("res://scripts/investigation/guidance.gd")
+const Story = preload("res://scripts/investigation/ward_script.gd")
 
 
 func lead(view := "play") -> String:
-	return Guide.lead(file, is_instance_valid(player) and player.observer, view)
+	return Guide.lead(file, view)
 
 
 func objective() -> String:
 	return chapter.leads[lead()][0]
 
 
+## Rings the observation intercom, buzzing until it is answered, or stops it.
+func ring_intercom(on: bool) -> void:
+	ward.ring(on, func(): sound.located("buzz", ward.targets["intercom"].pos, "Effects", -14))
+
+
+## The generator's running note, looping in the relay for as long as the ward has power.
+func run_engine() -> void:
+	sound.located("engine", ward.targets["generator"].pos + Vector3.UP * .4, "Effects", -15, true)
+
+
+## Bell's answer when asked over the radio what to do next.
+func advice() -> String:
+	var key := lead()
+	if Story.ADVICE.has(key):
+		return Story.ADVICE[key]
+	return "%s %s" % [chapter.leads[key][0], chapter.leads[key][1]]
+
+
+## Leads whose marker belongs on a fitting with a different id.
+const LEAD_TARGETS := {
+	"panel": "release_panel",
+	"release": "release_panel",
+	"bell": "hatch",
+	"case": "fire_case",
+	"crowbar": "fire_case",
+	"lever": "relay_door",
+	"batteries": "surf",
+	"fuse": "price",
+	"board": "fuse_board",
+	"dryer": "dryer_switch",
+	"card": "archive_door",
+}
+
+
 func guide_point(key: String) -> Vector3:
-	if key.begins_with("plate"):
-		return ward.contacts[int(key.right(1)) - 1] + Vector3.UP * .30
+	key = LEAD_TARGETS.get(key, key)
 	if ward.targets.has(key):
 		return Guide.local_waypoint(player.global_position, ward.targets[key].pos)
 	return Vector3.INF
@@ -254,8 +289,14 @@ func _input(event: InputEvent) -> void:
 		ui.escape()
 	elif ui.mode == "binding":
 		bind_key(event.physical_keycode)
-	elif event.is_action_pressed("journal") and ui.mode in ["play", "notebook", "compare", "destinations"]:
+	elif event.is_action_pressed("journal") and ui.mode in ["play", "notebook"]:
 		if running:
+			ui.notebook()
+		else:
+			ui.play()
+	elif event.is_action_pressed("items") and ui.mode in ["play", "notebook"]:
+		if running or ui.section != "items":
+			ui.section = "items"
 			ui.notebook()
 		else:
 			ui.play()
@@ -264,16 +305,13 @@ func _input(event: InputEvent) -> void:
 		and (
 			ui.mode
 			in [
-				"calls",
+				"testimony",
+				"present",
 				"notebook",
-				"comparator",
-				"splicer",
 				"contact",
 				"balance",
 				"rinse",
-				"circuit",
-				"compare",
-				"destinations",
+				"use",
 				"hint",
 				"evidence",
 				"pause"
@@ -286,14 +324,24 @@ func _input(event: InputEvent) -> void:
 			refresh_targets()
 			actions.interact(target_id)
 		elif event.is_action_pressed("view"):
-			if player.observer:
-				set_feed(false)
-			elif feed_available() and player.first:
-				set_feed(true)
+			player.perspective(not player.first)
+		elif event.is_action_pressed("radio"):
+			if not file.carries("radio"):
+				ui.say("I have nothing to call anyone with.", 3)
+			elif file.stages.get("power") and not file.stages.get("power_call"):
+				call_clock = -1.
+				ui.talk("power")
+			elif file.stages.get("power_call") and not file.stages.get("confessed"):
+				ui.talk("radio", "mara")
 			else:
-				player.perspective(not player.first)
+				ui.talk("radio")
 		elif event.is_action_pressed("torch"):
-			player.torch.visible = not player.torch.visible
+			if file.carries("torch"):
+				player.torch.visible = not player.torch.visible
+			elif file.carries("dead_torch"):
+				ui.say("Click. Nothing. The torch's batteries are flat.", 3)
+			else:
+				ui.say("I have nothing to see by.", 3)
 		elif event.is_action_pressed("hint"):
 			ui.hint()
 		else:
@@ -309,6 +357,11 @@ func _physics_process(dt: float) -> void:
 	if player.position.y < -2:
 		begin(true)
 		return
+	if call_clock > 0:
+		call_clock -= dt
+		if call_clock <= 0:
+			ui.talk("power")
+			return
 	proximity_clock -= dt
 	if proximity_clock <= 0:
 		refresh_targets()
@@ -318,8 +371,6 @@ func _physics_process(dt: float) -> void:
 	if in_gallery() and file.stages.get("power") and not file.stages.get("gallery"):
 		status = tick_gallery(dt)
 	else:
-		if player.observer:
-			set_feed(false)
 		scanner.reset()
 		ward.exposure_lamp.visible = false
 		ward.scan_light.visible = false
@@ -339,8 +390,7 @@ func refresh_targets() -> void:
 	for id in ward.targets:
 		if id in ward.doors and file.stages.get(id):
 			continue
-		# The terminal is already linked while its feed is on screen.
-		if id == "observer" and player.observer:
+		if id in ward.pickups and file.stages.get("took_" + id):
 			continue
 		var item: Dictionary = ward.targets[id]
 		var delta: Vector3 = item.pos - eye
@@ -349,7 +399,7 @@ func refresh_targets() -> void:
 		if distance > limit:
 			continue
 		var dot := look.dot(delta.normalized())
-		if not player.observer and dot < (-.12 if distance < 1.35 else .18):
+		if dot < (-.12 if distance < 1.35 else .18):
 			continue
 		var ray := PhysicsRayQueryParameters3D.create(eye, item.pos, 1)
 		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
@@ -365,25 +415,10 @@ func in_gallery() -> bool:
 	return player.position.z < -15.12 and player.position.z > -27.05
 
 
-# The observer camera only runs while the walking test is live.
-func feed_available() -> bool:
-	var s := file.stages
-	return s.get("linked", false) and s.get("power", false) and not s.get("gallery", false) and in_gallery()
-
-
-func set_feed(on: bool) -> void:
-	player.perspective(false, on)
-	ward.camera_feed.current = on
-	if not on:
-		player.camera.make_current()
-	for mark in ward.marks:
-		mark.visible = on
-
-
+## Under the red exposure lamp the gallery's safety shutter drops on anything moving upright.
 func tick_gallery(dt: float) -> String:
 	var p := player.position
 	var exposed: bool = p.z < -17.7 and p.z > -26.25
-	ward.camera_feed.keep_aspect = (Camera3D.KEEP_WIDTH if get_viewport().get_visible_rect().size.aspect() < 1.22 else Camera3D.KEEP_HEIGHT)
 	var caught := scanner.advance(dt, exposed and Vector2(player.velocity.x, player.velocity.z).length() > .45, player.crouched)
 	ward.sampler_frame(scanner.time, scanner.phase)
 	ward.exposure_lamp.visible = scanner.phase != "idle"
@@ -395,33 +430,8 @@ func tick_gallery(dt: float) -> String:
 		sound.located("shutter", Vector3(1, 3, -21), "Effects", -3)
 		if file.settings.motion and file.settings.shake:
 			shake_clock = .3
-		ui.say("The shutter drove me back. When the lamp turns red, crouch or hold still. The contacts keep their place.", 7)
-	if player.observer:
-		var next: int = file.stages.get("contacts", 0)
-		for i in ward.contacts.size():
-			if Vector2(p.x - ward.contacts[i].x, p.z - ward.contacts[i].z).length() > .91:
-				continue
-			if i == next:
-				file.stages["contacts"] = i + 1
-				sound.play("relay", "Effects", -6)
-				if i == 2:
-					file.stages["gallery"] = true
-					actions.open_door("archive_door")
-					set_feed(false)
-					ui.say("Three contacts. The archive shutter is rising.")
-				else:
-					checkpoint()
-			elif i > next and scanner.last_plate != i:
-				ui.say("The relay waits for the earlier contact.")
-			scanner.last_plate = i
-			break
-		return "●  OBS–02     |     CONTACT %d / 3     |     %s" % [file.stages.get("contacts", 0), scanner.display()]
-	return "OBS–02     /     " + scanner.display() if exposed else ""
-
-
-func preview_strip(strip: String) -> void:
-	var track: String = {"Sea against the duct": "duct", "Mara humming with the sea": "room_tone", "Dry voice in a closed room": "recall"}[strip]
-	audition(track)
+		ui.say("The safety shutter slammed down in front of me and drove me back. When the lamp turns red, I have to freeze, or crouch with C.", 7)
+	return "EXPOSURE LAMP     /     " + scanner.display() if exposed else ""
 
 
 func audition(track: String) -> void:
@@ -435,14 +445,9 @@ func audition(track: String) -> void:
 	strip_sound.play()
 
 
-func play_survey(index: int) -> void:
-	audition(["survey_a", "survey_b", "survey_c"][index])
-
-
 func stand_up() -> void:
 	ui.play()
-	if file.settings.subtitles:
-		ui.say("[Rain against the observation glass. A slow breath.]", 3.8)
+	ui.say("Hello? ...Is anyone there?  Nobody answers. My name must be written down somewhere.", 6.5)
 
 
 func stop_audition() -> void:

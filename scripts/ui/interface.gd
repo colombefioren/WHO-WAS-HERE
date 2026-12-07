@@ -14,6 +14,7 @@ var message_time := 0.
 var save_time := 0.
 var origin := ""
 var settings_page := "Display"
+var pending: Array = []
 
 
 func title() -> void:
@@ -125,6 +126,9 @@ func play() -> void:
 		l.add_theme_constant_override("outline_size", 5)
 	message_time = 0
 	game.refresh_targets()
+	if not pending.is_empty():
+		say(pending[0], pending[1])
+		pending.clear()
 
 
 func hud(dt: float, id: String, status: String) -> void:
@@ -135,7 +139,6 @@ func hud(dt: float, id: String, status: String) -> void:
 	feed.text = status
 	next_goal.text = game.objective()
 	update_direction()
-	grade.set_shader_parameter("observer", 1. if game.player.observer else 0.)
 	prompt.text = ""
 	if not id.is_empty():
 		var act: String = game.ward.targets[id].name
@@ -154,6 +157,14 @@ func say(words: String, seconds := 5.5) -> void:
 	if mode == "play":
 		caption.text = words
 		message_time = seconds
+
+
+## A caption for the next time the player is back in the world, if a screen is open now.
+func later(words: String, seconds := 5.5) -> void:
+	if mode == "play":
+		say(words, seconds)
+	else:
+		pending = [words, seconds]
 
 
 func saved() -> void:
@@ -256,7 +267,7 @@ func settings() -> void:
 			toggle("Invert vertical look", "invert")
 			label(
 				content,
-				"WASD or arrows    Move     ·     Mouse    Look\nE    Interact     ·     V    Perspective     ·     F    Flashlight\nHold C    Crouch     ·     Shift    Sprint\nTab    Notebook     ·     H    Progressive hint     ·     Esc    Pause / back",
+				"WASD or arrows    Move     ·     Mouse    Look\nE    Interact     ·     V    Perspective     ·     F    Flashlight\nHold C    Crouch     ·     Shift    Sprint\nTab    Notebook     ·     I    Carried objects     ·     R    Radio\nH    Progressive hint     ·     Esc    Pause / back",
 				MONO,
 				16,
 				PALE,
@@ -323,7 +334,8 @@ func update_direction() -> void:
 	if not is_instance_valid(lens):
 		return
 	var metres := roundi(game.player.position.distance_to(point))
-	var waypoint := not key.begins_with("plate") and point.distance_to(game.ward.targets[key].pos) > .1
+	var spot: String = game.LEAD_TARGETS.get(key, key)
+	var waypoint := not key.begins_with("plate") and point.distance_to(game.ward.targets[spot].pos) > .1
 	var behind := lens.is_position_behind(point)
 	var pixel := lens.unproject_position(point) if not behind else screen.size * Vector2(.5, .23)
 	trail_marker.text = ("Turn around" if behind else ("Doorway" if waypoint else "◇")) + "   %d m" % metres
@@ -371,44 +383,50 @@ func leave_hint() -> void:
 			pause_menu()
 		"evidence":
 			read_entry(inspected)
-		"calls":
-			call_board()
+		"testimony", "present":
+			testify()
 		"rinse":
 			rinse_rack()
 		"balance":
 			balance()
 		"contact":
 			contact_frame()
-		"comparator":
-			comparator()
-		"compare":
-			compare()
-		"destinations":
-			destinations()
-		"splicer":
-			splicer()
-		"circuit":
-			circuitry()
+		"use":
+			use_on(fitting)
 		"notebook":
 			notebook()
 		_:
 			play()
 
 
+## Waking: Paloma's first thoughts arrive one at a time in the dark, then the room comes up.
 func awakening() -> void:
 	clear("awakening")
-	var tint := fill(screen, Color("10181855"))
+	var tint := fill(screen, Color("060808fe"))
+	var thoughts := stack(screen, 16)
+	bounds(thoughts, .14, .17, .86, .62)
+	var lines: Array[Label] = []
+	for line in game.Story.WAKING:
+		var thought := label(thoughts, line, ITALIC, 31, BONE, true)
+		thought.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		thought.modulate.a = 0.
+		lines.append(thought)
 	var col := stack(screen, 7)
-	bounds(col, .065, .54, .575, .965)
-
-	label(col, "Observation room", SERIF, 36)
-	label(col, "There’s a name on the band beside the pillow.", ITALIC, 24, BONE, true)
-	label(col, "WASD   Move     E   Examine     V   Perspective\nTab   Notebook     H   Hint      Esc   Pause", MONO, 15, PALE)
+	bounds(col, .065, .66, .575, .965)
+	var place := label(col, "Observation room 04", SERIF, 36)
+	var keys := label(col, "WASD   Move     E   Examine / use     V   Perspective\nTab   Notebook     I   Carried     H   Hint     Esc   Pause", MONO, 15, PALE)
 	var stand := button(col, "Stand up", game.stand_up, true)
 	stand.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	tint.modulate.a = 1
-	var fade := create_tween()
-	fade.tween_property(tint, "color", Color("10181855"), 1.3).from(Color("060808fe"))
+	for n: Control in [place, keys, stand]:
+		n.modulate.a = 0.
+	var waking := create_tween()
+	for thought in lines:
+		waking.tween_property(thought, "modulate:a", 1., 1.1)
+		waking.tween_interval(1.25)
+	waking.tween_property(tint, "color", Color("0a10108c"), 1.6)
+	for n: Control in [place, keys, stand]:
+		waking.parallel().tween_property(n, "modulate:a", 1., 1.2)
+	waking.tween_callback(stand.grab_focus)
 
 
 func finale() -> void:
@@ -441,15 +459,11 @@ func escape() -> void:
 			settings()
 		"confirm", "finale", "glass_ending":
 			title()
-		"calls":
-			read_entry("shutter")
+		"present":
+			testify()
 		"hint":
 			leave_hint()
 		"awakening":
 			game.stand_up()
-		"compare", "timeline":
-			notebook()
-		"destinations":
-			compare()
 		_:
 			play()
