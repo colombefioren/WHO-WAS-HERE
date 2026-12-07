@@ -20,7 +20,7 @@ The release ZIPs carry the relevant notices. Godot's upstream source and copyrig
 
 ## Observation tunic and hand motion
 
-The tunic uses the fitted Rocketbox torso, original fabric folds and an original cotton weave, seam pattern, fastenings and ward laundry mark. The bare left forearm is adapted from the same avatar. Walk, sneak and run use edited shoulder, elbow, wrist and finger rotations from the licensed Rocketbox clips. The pattern and fit are reproducible with tools/fit_observation.py and tools/sew_observation.py. [Rocketbox MIT notice](licenses/Rocketbox-MIT.txt)
+The tunic uses the fitted Rocketbox torso, re-cut and subdivided so the cotton hangs from the bust and hips in soft folds, with an original cotton weave, seam pattern, fastenings and ward laundry mark. The bare left forearm is adapted from the same avatar. Walk, sneak and run use edited shoulder, elbow, wrist and finger rotations from the licensed Rocketbox clips. The pattern and fit are reproducible with tools/fit_observation.py and tools/sew_observation.py. [Rocketbox MIT notice](licenses/Rocketbox-MIT.txt)
 
 ## Poly Haven
 

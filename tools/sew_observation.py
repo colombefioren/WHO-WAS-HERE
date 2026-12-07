@@ -97,7 +97,6 @@ def paint_panels(avatar, output_dir):
     x0, y0, x1, y1 = [int(t * size) for t in (0.515, 0.495, 0.575, 0.535)]
     source.paste(source.crop((x0, 2 * y0 - y1, x1, y0)), (x0, y0))
     source_luma = np.asarray(source.filter(ImageFilter.GaussianBlur(1.6)), float) / 255
-    normal = Image.open("assets/models/paloma_ward08_body-normal.jpg").convert("RGB")
     area, xyz, mask = pattern_coordinates(avatar, size)
     x, y, z = xyz.transpose(2, 0, 1)
     yy, xx = np.indices(x.shape)
@@ -110,11 +109,10 @@ def paint_panels(avatar, output_dir):
     sleeve_end = np.abs(x) + 0.58 * (1.36 - y)
     cuff = (np.abs(x) > 0.175) & (y > 1.23) & (sleeve_end > 0.24)
     cotton[cuff] = [169, 179, 163]
-    lum = source_luma[area]
-    broad = cv2.GaussianBlur(lum, (0, 0), 6)
-    shade = np.clip(
-        0.63 + 0.38 * broad / np.median(broad[mask]) + 0.18 * (lum - broad), 0.74, 1.16
-    )
+    # Keep only the source's broad occlusion under the bust and arms. Its creases
+    # belong to a tight shirt and would print stiff bands across the loose tunic.
+    broad = cv2.GaussianBlur(source_luma[area], (0, 0), 24)
+    shade = np.clip(0.84 + 0.16 * broad / np.median(broad[mask]), 0.9, 1.05)
     weave = 0.012 * np.sin(xx * 2.37 + yy * 0.25) + 0.009 * np.cos(
         yy * 2.87 - xx * 0.32
     )
@@ -180,8 +178,11 @@ def paint_panels(avatar, output_dir):
     rgb = np.full((*x.shape, 3), [147, 159, 149], dtype=np.uint8)
     rgb[mask] = np.clip(cotton * shade[..., None], 0, 255)[mask]
     normal_pixels = np.full((*x.shape, 3), [128, 128, 255], dtype=np.uint8)
-    n = np.asarray(normal)[area].astype(float) / 127.5 - 1.0
-    n[..., :2] *= 0.68
+    # The drape now comes from the tunic's own geometry, so the map carries only
+    # the plain weave and the stitched details.
+    n = np.zeros((*x.shape, 3))
+    n[..., 2] = 1.0
+    height += 0.32 * np.sin(xx * 2.37 + yy * 0.25) + 0.24 * np.cos(yy * 2.87 - xx * 0.32)
     # The detail field is in texture space, including the mirrored back island.
     dy, dx_tex = np.gradient(cv2.GaussianBlur(height, (0, 0), 0.85))
     n[..., 0] -= dx_tex * 0.21
