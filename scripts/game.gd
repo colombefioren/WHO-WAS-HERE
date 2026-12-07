@@ -310,7 +310,8 @@ func _input(event: InputEvent) -> void:
 		and (
 			ui.mode
 			in [
-				"calls",
+				"testimony",
+				"present",
 				"notebook",
 				"splicer",
 				"contact",
@@ -341,6 +342,8 @@ func _input(event: InputEvent) -> void:
 			elif file.stages.get("power") and not file.stages.get("power_call"):
 				call_clock = -1.
 				ui.talk("power")
+			elif file.stages.get("power_call") and not file.stages.get("confessed"):
+				ui.talk("radio", "mara")
 			else:
 				ui.talk("radio")
 		elif event.is_action_pressed("torch"):

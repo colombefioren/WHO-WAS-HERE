@@ -3,7 +3,6 @@
 [resource]
 script = ExtResource("1")
 entries = {
-  "call_record": ["TELEPHONE EXCHANGE", "Two open handsets", "18:16   Bed 06 / night desk\nDuration   11 minutes\nCaller stayed on the line until the change of watch.", "Mara asked them to leave the tape on. Someone stayed."],
   "envelope": [
     "PERSONAL EFFECT",
     "Inez’s seed envelope",
@@ -48,13 +47,13 @@ entries = {
   ],
   "shutter": [
     "MAINTENANCE LOG",
-    "Shutter witness roll",
-    "Q–12     SHUTTER WITNESS\n17:40     DOWN / SEALED\n06:00     Seal checked at handover. No lift overnight.\n              E. Price, maintenance",
-    "Just one notch in the foil. It’s under 17:40."
+    "Q–12 shutter roll",
+    "Q–12     SHUTTER WITNESS\n17:40     DOWN / SEALED\n18:00     Seal checked at handover. Intact.\n              E. Price, maintenance",
+    "One notch in the foil, under 17:40. The roll marks every lift, and there’s no other notch all night."
   ],
   "surf": [
     "AUDIO RECORDING",
-    "Room tone · 18:15",
+    "Mara’s tape · 18:15",
     "18:15    Bed 06    Mara V.\n[Water strikes the duct. Four uneven knocks.]\nMara hums them back.\n“Can you leave it on while I sleep?”",
     "I rewound it. The knocks come before her voice."
   ],
@@ -108,7 +107,6 @@ entries = {
   ]
 }
 leads = {
-  "calls": ["Find the two handsets used at 18:16.", "Look for sockets that could light lamp 4. Both handsets must fit the same reading.", "Only Bed 06 lights lamp 4. Which other socket supplies both lamps it leaves dark among 1 through 4?", "Connect Bed 06 and Night desk. Disconnect any other plugs, then choose File the call."],
   "band": [
     "Read the band by your pillow.",
     "There is a paper band on the bed, beside the pillow. It may have my name on it.",
@@ -210,6 +208,24 @@ leads = {
     "Bell is trying to reach the mainland on the big radio. She will call back.",
     "Wait a moment, or press R to call her.",
     "Press R to talk to Bell."
+  ],
+  "shutter": [
+    "Check Bell's story against the Q–12 shutter roll.",
+    "Bell says she walked Mara into Q–12 at six o'clock. Records keeps a mechanical roll that marks every time the Q–12 shutter moves.",
+    "The shutter roll is the metal drum on the table in the middle of Records.",
+    "In Records, walk to the table in the middle of the room and press E at the shutter roll. Then press R to talk to Bell."
+  ],
+  "testimony": [
+    "Show Bell the record that breaks her story.",
+    "Bell says she walked Mara into Q–12 at six o'clock. The shutter roll says Q–12 was sealed at 17:40 and never lifted again.",
+    "Press R to talk to Bell. Go to her statement about six o'clock, then present the record that proves it false.",
+    "Press R, then Go on. Choose Next statement until she says she walked Mara down at six. Choose Present a record, then Q–12 shutter roll."
+  ],
+  "testimony_tape": [
+    "Show Bell the record that proves Mara was awake.",
+    "Bell now says Mara was fast asleep in her own bed by six. Mara's tape recorded her at a quarter past six.",
+    "Press R to talk to Bell. Go to her statement about Mara being asleep, then present the record that proves it false.",
+    "Press R, then Go on. Choose Next statement until she says Mara was fast asleep by six. Choose Present a record, then Mara’s tape · 18:15."
   ],
   "index": [
     "Read the walking-test card in the gallery.",

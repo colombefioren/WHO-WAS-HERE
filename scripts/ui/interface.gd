@@ -384,8 +384,8 @@ func leave_hint() -> void:
 			pause_menu()
 		"evidence":
 			read_entry(inspected)
-		"calls":
-			call_board()
+		"testimony", "present":
+			testify()
 		"rinse":
 			rinse_rack()
 		"balance":
@@ -462,13 +462,11 @@ func escape() -> void:
 			settings()
 		"confirm", "finale", "glass_ending":
 			title()
-		"calls":
-			read_entry("shutter")
+		"present":
+			testify()
 		"hint":
 			leave_hint()
 		"awakening":
 			game.stand_up()
-		"timeline":
-			notebook()
 		_:
 			play()

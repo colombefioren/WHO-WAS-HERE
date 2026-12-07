@@ -183,7 +183,7 @@ func frame(id: String, kicker: String, title: String, back: Callable) -> void:
 	var top := row(page)
 	var k := label(top, title, SERIF, 46, BONE, true)
 	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if id in ["calls", "evidence", "balance", "rinse", "contact", "splicer", "use"]:
+	if id in ["testimony", "present", "evidence", "balance", "rinse", "contact", "splicer", "use"]:
 		button(top, "Hint  [H]", func(): game.ui.hint())
 	button(top, "Return  [Esc]", back)
 	rule(page, RUST)

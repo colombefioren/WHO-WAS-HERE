@@ -35,7 +35,23 @@ static func questions(file) -> Array:
 		happened.append("Evan Price, the maintenance man, died in the relay with a spare fuse in his hand.")
 	if s.get("power"):
 		happened.append("I got the generator running. Bell reached the mainland: a boat is coming at first light.")
+	if s.get("own_record"):
+		who.append("On the corridor recorder I said: “%s”" % s.own_record)
 	var asked := [["Who am I?", who], ["Where am I?", where], ["What happened here?", happened]]
+	if s.get("power_call"):
+		var mara := ["Bell says Mara, the girl in Bed 06, is safe in Q-12 with the other children. She says she took her there herself at six."]
+		if int(s.get("testimony", 0)) > 0:
+			mara = [
+				"Bell lied. Q-12 was sealed at 17:40, so Mara never went in.",
+				"Now Bell says Mara stayed in her own bed in Residence, asleep by six."
+			]
+		if s.get("confessed"):
+			mara = [
+				"Mara was awake at a quarter past six. Her tape caught her humming.",
+				"At half past six Dr Okafor took her to the listening room in the north wing, past the walking gallery. Bell wrote Q-12 on the slip to hide it.",
+				"Mara never came back."
+			]
+		asked.append(["Where is Mara?", mara])
 	if "chart" in e:
 		asked.append(
 			[
@@ -171,7 +187,8 @@ const TALKS := {
 			"ask":
 			[
 				["Who is the man under the sheet in the hall?", "tom", "seen:rook"],
-				["Where are the children?", "children"],
+				["Where are the children?", "children", "!stage:confessed"],
+				["Why did you lie to me about Mara?", "lied", "stage:confessed"],
 				["What did they do to me last night?", "session"],
 				["I'll get the power back.", "bye"]
 			]
@@ -203,6 +220,16 @@ const TALKS := {
 			],
 			"then": "hub"
 		},
+		"lied":
+		{
+			"say":
+			[
+				["BELL", "Because I was frightened, pet. Of Okafor, of the Director, of losing the only job on this island."],
+				["BELL", "And because they always came back. Sleepy, a bit quiet, but they came back. I told myself it was only lessons."],
+				["BELL", "Find her, Paloma. Then you can hate me all you like."]
+			],
+			"then": "hub"
+		},
 		"bye": {"say": [["BELL", "Be careful. And Paloma... come back and tell me what you find."]]},
 		"again": {"say": [["BELL", "You're back. What is it, pet?"]], "then": "hub"},
 	},
@@ -217,9 +244,50 @@ const TALKS := {
 				["BELL", "Hold on, pet. I'm on the big radio now. Mainland, mainland, this is the ECHO ward on the island, do you hear me..."],
 				["", "Minutes of static. Then her voice again, shaking."],
 				["BELL", "They heard me. There's a boat coming at first light. Help is coming, love."],
-				["BELL", "And I can work the doors from my desk again. I'm letting the north wing go. The walking gallery's open."]
+				["BELL", "And the doors answer my desk again. I can open anything in the ward from here."]
 			],
-			"do": "open_gallery"
+			"do": "power_call",
+			"ask": [["June, where is Mara?", "mara"]]
+		},
+		"mara":
+		{
+			"say":
+			[
+				["BELL", "Mara? She's safe in Q-12 with the others, pet. I told you."],
+				["PALOMA", "I played her tape. Tell me exactly what happened to her last night. All of it."],
+				["BELL", "...If it'll put your mind at rest."]
+			],
+			"testify": true
+		},
+	},
+	"testimony":
+	{
+		"q12":
+		{
+			"say":
+			[
+				["PALOMA", "The Q-12 shutter came down at 17:40, June. Price checked the seal at six, at handover, and it was intact."],
+				["PALOMA", "The roll marks every lift, and there's no other mark all night. Nobody walked into Q-12 at six o'clock. Not you, and not Mara."],
+				["", "A long silence on the channel."],
+				["BELL", "...Evan and his bloody roll."],
+				["BELL", "All right. She didn't go to Q-12. She never went."]
+			],
+			"do": "testimony_next",
+			"testify": true
+		},
+		"tape":
+		{
+			"say":
+			[
+				["PALOMA", "Mara's tape player was recording at a quarter past six. She was wide awake. She was humming, and she asked someone to leave the tape on while she slept."],
+				["BELL", "Stop it. Please."],
+				["", "When she speaks again, her voice is very small."],
+				["BELL", "Dr Okafor came for her at half past six. He said the Director wanted her for a listening lesson in the north wing. The listening room, past the walking gallery."],
+				["BELL", "He had me sign the slip blank. I wrote Q-12 on it after he'd gone. Like the other times. They always brought them back by morning, Paloma. Always."],
+				["BELL", "She didn't come back."],
+				["BELL", "I'm opening the north wing for you now. Go and find her. Please."]
+			],
+			"do": "confess"
 		},
 	},
 	"radio":
@@ -229,10 +297,92 @@ const TALKS := {
 			"say": [["", "Static, then the click of her handset."], ["BELL", "I'm here, pet. What do you need?"]],
 			"ask": [["What should I do next?", "advice"], ["Over and out.", "bye"]]
 		},
+		"mara":
+		{
+			"say": [["", "Static, then the click of her handset."], ["BELL", "Mara again? ...Go on, then. Ask me whatever you want."]],
+			"testify": true
+		},
 		"advice": {"say": [["BELL", "{advice}"]], "then": "open_again"},
 		"open_again": {"say": [], "ask": [["Over and out.", "bye"]]},
 		"bye": {"say": [["BELL", "Mind how you go."]]},
 	},
+}
+
+
+## June Bell's account of where Mara went, in two rounds. Paloma can press her on each
+## statement, or hold a record from her notebook up against it. "breaks" names the record
+## that proves a statement false, and "broken" the beat in which Bell answers it.
+const TESTIMONY := [
+	{
+		"title": "Where is Mara?",
+		"broken": "q12",
+		"near": "This record matters, but not against these words. Which statement says when Mara went into Q-12?",
+		"statements":
+		[
+			{
+				"say": "Every child on the ward went into Q-12 before the storm. It's the safest room on the island: one shutter, no windows.",
+				"press": "Evan checks the seal himself. Nothing gets in or out of Q-12 once that shutter's down."
+			},
+			{
+				"say": "Mara was the last. I walked her down myself at six o'clock, and signed her slip at the door.",
+				"press": "Six on the dot. She had her blanket under her arm, and that tape player of hers.",
+				"breaks": "shutter"
+			},
+			{
+				"say": "Then I came back up to my desk. That's the last I saw of her.",
+				"press": "I had the night reports to write. I didn't leave the office again."
+			},
+		],
+	},
+	{
+		"title": "Where is Mara, really?",
+		"broken": "tape",
+		"near": "This record matters, but not against these words. Which statement says what Mara was doing in the evening?",
+		"statements":
+		[
+			{
+				"say": "She'd a temperature, so I kept her back in her own bed in Residence. Bed six, by the window.",
+				"press": "I wrote Q-12 on the slip so the day staff wouldn't fuss. That's all it was."
+			},
+			{
+				"say": "She was fast asleep by six. Not a peep out of her all evening.",
+				"press": "Out like a light, poor lamb. I looked in on her myself.",
+				"breaks": "surf"
+			},
+			{
+				"say": "When the bang came at two, I was here at my desk. I couldn't get to her.",
+				"press": "Every door locked at once. I couldn't get to anybody."
+			},
+		],
+	},
+]
+
+## What Bell answers when Paloma holds up a record that doesn't break her statement, and
+## what Paloma thinks then. Records not listed get the last pair.
+const REPLIES := {
+	"transfer":
+	[
+		"That's my signature on it, pet. Six o'clock, Q-12, just like I said.",
+		"The slip only says what somebody wrote on it. I need something that recorded Q-12 by itself."
+	],
+	"price_note":
+	[
+		"Evan was a good man. What's he got to do with Mara?",
+		"Price looked after the machines in this place. The generator, the fuses... and the shutters."
+	],
+	"price":
+	[
+		"Oh, Evan. Don't. What's he got to do with Mara?",
+		"Price looked after the machines in this place. The generator, the fuses... and the shutters."
+	],
+	"rook": ["Don't, pet. Not Tom. Not now.", "Tom has nothing to do with what she just said."],
+	"photo": ["Sunday breakfast. You took that picture yourself, love.", "I don't remember holding a camera. And it doesn't touch what she said."],
+	"band": ["That's your name, pet. I know who you are.", "That's about me, not about Mara."],
+	"chart": ["That's your chart, love, not Mara's.", "That's about me, not about Mara."],
+	"": [
+		"What's that got to do with what I just said?",
+		"That doesn't touch these words. I need a record about the same place, or the same time."
+	],
 }
 
 

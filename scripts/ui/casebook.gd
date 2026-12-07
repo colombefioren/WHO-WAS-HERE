@@ -1,4 +1,4 @@
-extends "res://scripts/ui/call_board.gd"
+extends "res://scripts/ui/typesetter.gd"
 
 var open_entry := ""
 var section := "questions"
@@ -13,8 +13,6 @@ func read_entry(id: String) -> void:
 	inspected = id
 	frame("evidence", "", game.chapter.entries[id][1], play)
 	paper_entry(content, id)
-	if id == "shutter":
-		button(content, "Trace the call on the reverse", func(): call_board())
 	if id == "surf":
 		button(content, "Replay room tone", func(): game.sound.play("room_tone", "Dialogue", -3))
 	button(content, "File in notebook   [Esc]", play, true)
@@ -82,12 +80,9 @@ func notebook() -> void:
 			right.add_child(picture)
 		label(right, record[2], SERIF, 23, INK, true)
 		label(right, record[3], ITALIC, 23, Color("60452e"), true)
-		if open_entry == "shutter":
-			button(right, "Trace the call on the reverse", func(): call_board())
 	else:
 		label(right, "I should write down what I find.", ITALIC, 25, INK, true)
 	rule(right, Color("76664f88"))
-	button(right, "Timeline and questions", timeline)
 	button(right, "Hint  [H]", func(): game.ui.hint())
 	button(right, "Close notebook", play)
 
@@ -170,26 +165,3 @@ func choose_strip(strip: String) -> void:
 
 func play() -> void:
 	pass
-
-
-func timeline() -> void:
-	frame("timeline", "PALOMA    /    EVENT ORDER", "Timeline and open questions", notebook)
-	var found := false
-	for mark in [
-		["shutter", "17:40", "The mechanical roll records Q–12 closing."],
-		["transfer", "18:00", "A handwritten entry places Mara inside Q–12."],
-		["surf", "18:15", "A field recorder picks up the tide and Mara’s voice."]
-	]:
-		if mark[0] in game.file.evidence:
-			label(content, mark[1] + "    " + mark[2], MONO, 18, BONE, true)
-			found = true
-	if not found:
-		label(content, "I have no times to place yet.", ITALIC, 24, PALE)
-	rule(content)
-	if game.file.stages.get("contradiction"):
-		label(content, "Who changed the transfer slip after the shutter closed?", ITALIC, 25, GOLD, true)
-	else:
-		label(content, "Where did the residents go?", ITALIC, 25, GOLD, true)
-	if game.file.stages.get("own_record"):
-		label(content, "PERSONAL DICTATION", MONO, 14, GOLD)
-		label(content, "“" + game.file.stages.own_record + "”", ITALIC, 25, BONE, true)

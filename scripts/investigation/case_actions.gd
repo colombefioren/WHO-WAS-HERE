@@ -85,9 +85,11 @@ func interact(id: String) -> void:
 		offer("relay_door")
 		return
 	if id in game.ward.doors:
-		var gate: String = {"gallery_door": "power_call", "archive_door": "gallery", "glass_door": "glass_started"}[id]
+		var gate: String = {"gallery_door": "confessed", "archive_door": "gallery", "glass_door": "glass_started"}[id]
 		if game.file.stages.get(gate):
 			open_door(id)
+		elif id == "gallery_door" and game.file.stages.get("power"):
+			game.ui.say("Still locked. Bell can open it from her desk now, and she hasn't. What is she keeping from me?", 5)
 		else:
 			game.ui.say(
 				{
@@ -258,8 +260,11 @@ func combine(first: String, second: String) -> void:
 	game.ui.notebook()
 
 
-## A condition from a conversation: seen:<record>, has:<object> or stage:<flag>.
+## A condition from a conversation: seen:<record>, has:<object> or stage:<flag>,
+## or any of them after "!" to mean the opposite.
 func holds(condition: String) -> bool:
+	if condition.begins_with("!"):
+		return not holds(condition.substr(1))
 	var kind := condition.get_slice(":", 0)
 	var id := condition.get_slice(":", 1)
 	match kind:
@@ -283,8 +288,12 @@ func effect(id: String) -> void:
 			game.file.carry("dead_torch")
 			game.file.stages["met_bell"] = true
 			game.sound.play("pickup", "Effects", -8)
-		"open_gallery":
+		"power_call":
 			game.file.stages["power_call"] = true
+		"testimony_next":
+			game.file.stages["testimony"] = 1
+		"confess":
+			game.file.stages["confessed"] = true
 			open_door("gallery_door")
 	game.checkpoint()
 

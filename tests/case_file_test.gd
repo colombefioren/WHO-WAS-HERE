@@ -55,6 +55,12 @@ func _initialize() -> void:
 	file.stages["power"] = true
 	assert(Guide.lead(file, false) == "radio_call")
 	file.stages["power_call"] = true
+	assert(Guide.lead(file, false) == "shutter")
+	file.add_evidence("shutter")
+	assert(Guide.lead(file, false) == "testimony")
+	file.stages["testimony"] = 1
+	assert(Guide.lead(file, false) == "testimony_tape")
+	file.stages["confessed"] = true
 	assert(Guide.lead(file, false) == "index")
 	file.stages["elbows"] = [2, 1, 2, 0, 3, 3]
 	assert("elbow F clockwise 1 click" in Guide.direct_step("rinse", file, ""))

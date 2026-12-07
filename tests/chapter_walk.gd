@@ -82,6 +82,17 @@ func use(id: String) -> void:
 		key(KEY_E)
 
 
+## Holds up a notebook record against the statement Bell is making.
+func present(title: String) -> void:
+	click("Present a record from my notebook")
+	require(game.ui.mode == "present", "Record list open")
+	for node in game.ui.content.get_children():
+		if node is Button and node.text.begins_with(title + "    ·"):
+			node.pressed.emit()
+			return
+	require(false, "Missing record " + title)
+
+
 ## Answers a conversation by taking the first choice each time until it ends.
 func talk_through() -> void:
 	require(game.ui.mode == "talk", "Conversation open")
@@ -249,20 +260,7 @@ func run() -> void:
 	await walk(9.75, .15)
 	use("shutter")
 	click("Read transcript")
-	click("Trace the call on the reverse")
-	game.ui.switch_plug(2)
-	game.ui.switch_plug(3)
-	click("File the call")
-	require("call_record" not in game.file.evidence, "Unmatched call accepted")
-	key(KEY_H)
-	require(game.ui.hint_key == "calls", "Switchboard hint")
-	key(KEY_ESCAPE)
-	game.ui.switch_plug(2)
-	game.ui.switch_plug(3)
-	game.ui.switch_plug(0)
-	game.ui.switch_plug(1)
-	click("File the call")
-	require("call_record" in game.file.evidence, "Night call not filed")
+	require("shutter" in game.file.evidence and game.ui.mode == "evidence", "Shutter roll filed")
 	key(KEY_ESCAPE)
 	await walk(10.9, .15)
 	collect("photo")
@@ -332,7 +330,28 @@ func run() -> void:
 			break
 		await physics_frame
 	talk_through()
-	require(game.file.stages.get("gallery_door", false), "Bell opens the gallery from her desk")
+	require(game.ui.mode == "testimony" and not game.file.stages.get("gallery_door", false), "Bell gives her account of Mara")
+	present("Q–12 shutter roll")
+	require(game.ui.mode == "testimony" and not game.file.stages.has("testimony"), "The roll does not break her first statement")
+	key(KEY_H)
+	require(game.ui.hint_key == "testimony", "Testimony hint")
+	key(KEY_ESCAPE)
+	require(game.ui.mode == "testimony", "Hint returns to the testimony")
+	click("Next statement")
+	present("Q–12 shutter roll")
+	talk_through()
+	require(game.ui.mode == "testimony" and game.file.stages.get("testimony") == 1, "Bell changes her story")
+	click("Stop for now  [Esc]")
+	await walk(0.4, -13.8)
+	use("gallery_door")
+	require(not game.file.stages.get("gallery_door", false), "Gallery stays shut while Bell lies")
+	require(game.lead() == "testimony_tape", "Lead follows the second account")
+	key(KEY_R)
+	talk_through()
+	click("Next statement")
+	present("Mara’s tape · 18:15")
+	talk_through()
+	require(game.file.stages.get("confessed", false) and game.file.stages.get("gallery_door", false), "Bell confesses and opens the gallery")
 	await walk(0, -13)
 	await walk(0, -16.8)
 	await walk(-2.53, -16.65)
@@ -465,7 +484,7 @@ func run() -> void:
 	DirAccess.remove_absolute(game.file.path)
 	if not failed:
 		print(
-			"PASS menu, collision walk, investigation, carried tools, checkpoint, power chain, gallery, rinse, balance, mirrored print and both codas"
+			"PASS menu, collision walk, investigation, carried tools, checkpoint, power chain, testimony, gallery, rinse, balance, mirrored print and both codas"
 		)
 	if failed:
 		quit(1)
