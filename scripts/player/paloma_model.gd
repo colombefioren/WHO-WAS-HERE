@@ -2,6 +2,7 @@ extends Node3D
 
 const FIGURE = preload("res://assets/models/paloma.glb")
 # Metres per second measured from the source clips before removing root travel.
+# Playback scales with ground speed so the feet stay planted at the faster default walk.
 const CADENCE := {"Walk": 1.295, "Run": 3.157, "Sneak": .887}
 var motion: AnimationPlayer
 
@@ -38,5 +39,5 @@ func pose(dt: float, speed: float, crouch: bool, _quiet: bool) -> void:
 		clip = "Walk"
 	if motion.current_animation != clip:
 		motion.play(clip, .18)
-	motion.speed_scale = clampf(speed / (.97 * float(CADENCE[clip])), .45, 1.55) if CADENCE.has(clip) else 1.
+	motion.speed_scale = clampf(speed / (.97 * float(CADENCE[clip])), .45, 1.75) if CADENCE.has(clip) else 1.
 	motion.advance(dt)
