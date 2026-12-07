@@ -12,6 +12,17 @@ var exposure_lamp: OmniLight3D
 var environment: Environment
 var weather := preload("res://scripts/world/atmosphere.gd").new()
 var sunlight: DirectionalLight3D
+# Wall, lower wall, floor and lower-wall height for each wing.
+const STYLES := {
+	"clinic": ["clinic_wall", "clinic_tile", "floor", 1.55],
+	"hall": ["hall_wall", "wainscot", "hall_floor", 1.25],
+	"dorm": ["dorm_wall", "wainscot", "dorm_floor", 1.0],
+	"office": ["office_wall", "wainscot", "office_floor", 1.25],
+	"service": ["service_wall", "service_wall", "service_floor", 0.0],
+	"gallery": ["gallery_wall", "service_wall", "service_floor", 0.9],
+	"archive": ["office_wall", "clinic_tile", "office_floor", 1.2],
+}
+var style: Array = STYLES["hall"]
 
 
 func _ready() -> void:
@@ -19,13 +30,13 @@ func _ready() -> void:
 	sky_and_sea()
 	add_child(weather)
 	weather.rain_fields()
-	room(Vector2(0, 9), Vector2(8, 8), ["n"], ["e"], 3.95)
-	room(Vector2.ZERO, Vector2(9.6, 10), ["n", "s", "e", "w"], [], 5.1)
-	room(Vector2(-10, 0), Vector2(10.4, 10), ["e"], ["w"], 4.1)
-	room(Vector2(10, 0), Vector2(10.4, 10), ["w"], ["e"], 4.5)
-	room(Vector2(0, -10), Vector2(9.6, 10), ["n", "s"], ["w"], 4.8)
-	room(Vector2(0, -21), Vector2(12, 12), ["n", "s"], ["w", "e"], 8.9)
-	room(Vector2(0, -31), Vector2(9.6, 8), ["s", "n"], [], 4.65)
+	room(Vector2(0, 9), Vector2(8, 8), ["n"], ["e"], 3.95, "clinic")
+	room(Vector2.ZERO, Vector2(9.6, 10), ["n", "s", "e", "w"], [], 5.1, "hall")
+	room(Vector2(-10, 0), Vector2(10.4, 10), ["e"], ["w"], 4.1, "dorm")
+	room(Vector2(10, 0), Vector2(10.4, 10), ["w"], ["e"], 4.5, "office")
+	room(Vector2(0, -10), Vector2(9.6, 10), ["n", "s"], ["w"], 4.8, "service")
+	room(Vector2(0, -21), Vector2(12, 12), ["n", "s"], ["w", "e"], 8.9, "gallery")
+	room(Vector2(0, -31), Vector2(9.6, 8), ["s", "n"], [], 4.65, "archive")
 	observation()
 	records_and_residence()
 	relay_and_gallery()
@@ -61,7 +72,14 @@ func sky_and_sea() -> void:
 	environment.background_color = Color("849493")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("a1b0b3")
-	environment.ambient_light_energy = .31
+	environment.ambient_light_energy = .2
+	environment.glow_enabled = true
+	environment.glow_intensity = .55
+	environment.glow_bloom = .04
+	environment.glow_hdr_threshold = 1.1
+	environment.ssr_max_steps = 48
+	environment.ssr_fade_in = .2
+	environment.ssr_depth_tolerance = .3
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("9daead")
@@ -129,11 +147,12 @@ func sky_and_sea() -> void:
 		)
 
 
-func room(center: Vector2, extent: Vector2, openings: Array, windows: Array, height: float) -> void:
+func room(center: Vector2, extent: Vector2, openings: Array, windows: Array, height: float, finish: String) -> void:
 	var x := center.x
 	var z := center.y
-	box(Vector3(x, -.145, z), Vector3(extent.x, .29, extent.y), "floor", true)
-	box(Vector3(x, height + .12, z), Vector3(extent.x, .24, extent.y), "concrete", true)
+	style = STYLES[finish]
+	box(Vector3(x, -.145, z), Vector3(extent.x, .29, extent.y), style[2], true)
+	box(Vector3(x, height + .12, z), Vector3(extent.x, .24, extent.y), "ceiling", true)
 	for side in ["n", "s", "w", "e"]:
 		var across: bool = side in ["n", "s"]
 		var length := extent.x if across else extent.y
@@ -160,6 +179,13 @@ func room(center: Vector2, extent: Vector2, openings: Array, windows: Array, hei
 					Vector3(.15, height - 1.43, .25) if across else Vector3(.25, height - 1.43, .15),
 					"iron"
 				)
+			# Wired glass, with every fourth or so pane blown out by the storm.
+			for j in count:
+				if (j * 7 + int(absf(x + z) * 3.)) % 4 == 1:
+					continue
+				var mid := edge + tangent * ((j + .5) / count - .5) * length + Vector3.UP * (.83 + height - .63) * .5
+				var span := length / count - .16
+				box(mid, Vector3(span, height - 1.46, .02) if across else Vector3(.02, height - 1.46, span), "pane")
 			var rail_height := height * .62
 			box(edge + Vector3.UP * rail_height, Vector3(length, .072, .13) if across else Vector3(.13, .072, length), "rail")
 			body_box(edge + Vector3.UP * height * .5, Vector3(length, height, .12) if across else Vector3(.12, height, length))
@@ -174,17 +200,36 @@ func room(center: Vector2, extent: Vector2, openings: Array, windows: Array, hei
 			.075,
 			"rail"
 		)
-	for i in 3:
-		box(Vector3(x, height - .16, z + extent.y * (float(i) - 1) * .34), Vector3(extent.x, .32, .25), "wainscot")
+	structure(center, extent, height)
+
+
+## Corner piers, a cornice and ceiling beams break each room into structural bays.
+func structure(center: Vector2, extent: Vector2, height: float) -> void:
+	var half := Vector3(extent.x * .5, 0, extent.y * .5)
+	var c := Vector3(center.x, 0, center.y)
+	for sx in [-1., 1.]:
+		for sz in [-1., 1.]:
+			var corner := c + Vector3(sx * (half.x - .27), height * .5, sz * (half.z - .27))
+			box(corner, Vector3(.54, height, .54), style[0], true)
+			box(Vector3(corner.x, .09, corner.z), Vector3(.6, .18, .6), "iron")
+	for sx in [-1., 1.]:
+		box(c + Vector3(sx * (half.x - .17), height - .14, 0), Vector3(.34, .28, extent.y), style[0])
+	for sz in [-1., 1.]:
+		box(c + Vector3(0, height - .14, sz * (half.z - .17)), Vector3(extent.x, .28, .34), style[0])
+	var beams := maxi(1, int(extent.y / 3.4))
+	for i in beams:
+		var bz := -half.z + extent.y * (i + 1.) / (beams + 1.)
+		box(c + Vector3(0, height - .2, bz), Vector3(extent.x, .4, .34), "ceiling")
 
 
 func wall(p: Vector3, across: bool, length: float, bottom: float, top: float) -> void:
 	var s := Vector3(length, top - bottom, .18) if across else Vector3(.18, top - bottom, length)
-	box(p + Vector3.UP * (bottom + top) * .5, s, "concrete", true)
+	box(p + Vector3.UP * (bottom + top) * .5, s, style[0], true)
 	if bottom == 0.:
-		var trim := minf(1.25, top)
-		box(p + Vector3.UP * trim * .5, Vector3(length, trim, .204) if across else Vector3(.204, trim, length), "wainscot")
-		box(p + Vector3.UP * (trim - .07), Vector3(length, .083, .214) if across else Vector3(.214, .083, length), "rust")
+		var trim := minf(float(style[3]), top)
+		if trim > 0.:
+			box(p + Vector3.UP * trim * .5, Vector3(length, trim, .204) if across else Vector3(.204, trim, length), style[1])
+			box(p + Vector3.UP * (trim - .03), Vector3(length, .06, .222) if across else Vector3(.222, .06, length), "rust")
 		box(p + Vector3.UP * .09, Vector3(length, .18, .227) if across else Vector3(.227, .18, length), "iron")
 
 

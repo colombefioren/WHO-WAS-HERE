@@ -232,6 +232,7 @@ func apply_settings() -> void:
 	ward.sunlight.directional_shadow_max_distance = 85 if file.settings.quality else 32
 	player.torch.shadow_enabled = file.settings.quality
 	ward.environment.ssao_enabled = file.settings.quality and advanced
+	ward.environment.ssr_enabled = file.settings.quality and advanced
 	ward.weather.visible = file.settings.quality
 
 

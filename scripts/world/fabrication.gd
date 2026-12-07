@@ -31,9 +31,11 @@ func concrete(id: String, color: String, wet: float, tile := false) -> void:
 	mats[id] = m
 
 
-func surface_maps(folder: String, tint: Color, meters: float, normal_strength: float, roughness: float) -> StandardMaterial3D:
+func surface_maps(
+	folder: String, tint: Color, meters: float, normal_strength: float, roughness: float, root := "res://assets/coast/"
+) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	var path := "res://assets/coast/" + folder + "/"
+	var path := root + folder + "/"
 	m.albedo_color = tint
 	m.albedo_texture = load(path + "Diffuse.jpg")
 	m.normal_enabled = true
@@ -47,6 +49,11 @@ func surface_maps(folder: String, tint: Color, meters: float, normal_strength: f
 	m.uv1_scale = Vector3.ONE / meters
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return m
+
+
+## A scanned Poly Haven surface from assets/surfaces, projected in world space.
+func surface(id: String, folder: String, tint: String, meters: float, normal_strength := .8, roughness := .85) -> void:
+	mats[id] = surface_maps(folder, Color(tint), meters, normal_strength, roughness, "res://assets/surfaces/")
 
 
 func prop(scene: PackedScene, p: Vector3, yaw := 0., s := Vector3.ONE) -> Node3D:
@@ -88,6 +95,27 @@ func palette() -> void:
 	mats["iron"] = surface_maps("rusty_metal_02", Color("62706b"), 1.85, .58, .78)
 	mats["iron"].metallic = .47
 	mats["wood"] = surface_maps("dark_wooden_planks", Color("b6ac92"), 1.85, .65, .68)
+	# Each wing was finished differently: clinical tile, dormitory paper, office plaster, service concrete.
+	surface("clinic_tile", "long_white_tiles", "b9bdb4", 1.4, .7, .38)
+	surface("clinic_wall", "white_plaster_rough_01", "b8beb6", 2.4, .7, .9)
+	surface("hall_wall", "worn_plaster_wall", "a8aca4", 2.8, .8, .88)
+	surface("hall_floor", "terrazzo_tiles", "8c8f8a", 1.6, .5, .42)
+	surface("dorm_wall", "decrepit_wallpaper", "b3a796", 2.2, .8, .9)
+	surface("dorm_floor", "old_wood_floor", "9c9184", 2.2, .9, .7)
+	surface("office_wall", "painted_plaster_wall", "8f9c92", 2.6, .7, .86)
+	surface("office_floor", "old_linoleum_flooring_01", "6c6d66", 1.8, .6, .5)
+	surface("service_wall", "concrete_wall_006", "a3a49e", 3.2, .9, .9)
+	surface("service_floor", "concrete_floor_damaged_01", "9a9b95", 3.0, 1., .6)
+	surface("gallery_wall", "precast_concrete_wall", "9c9d97", 3.4, 1., .92)
+	surface("ceiling", "concrete_wall_006", "6e706c", 3.6, .8, .95)
+	surface("debris", "concrete_debris", "8d8c86", 1.4, 1., .95)
+	# Wired window glass, dulled by salt.
+	material("pane", "4d5a59")
+	var pane: StandardMaterial3D = mats["pane"]
+	pane.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pane.albedo_color = Color(.33, .39, .39, .3)
+	pane.roughness = .12
+	pane.metallic = .2
 
 
 func body_box(p: Vector3, s: Vector3, parent: Node3D = self) -> StaticBody3D:
