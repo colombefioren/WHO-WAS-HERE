@@ -19,7 +19,20 @@ const TRACKS = {
 	"groan": preload("res://assets/audio/groan.ogg"),
 	"knocks": preload("res://assets/audio/knocks.ogg"),
 	"hinge": preload("res://assets/audio/hinge.ogg"),
-	"flies": preload("res://assets/audio/flies.ogg")
+	"flies": preload("res://assets/audio/flies.ogg"),
+	"pickup": preload("res://assets/audio/pickup.ogg"),
+	"unscrew": preload("res://assets/audio/unscrew.ogg"),
+	"latch": preload("res://assets/audio/latch.ogg"),
+	"smash": preload("res://assets/audio/smash.ogg"),
+	"pry": preload("res://assets/audio/pry.ogg"),
+	"buzz": preload("res://assets/audio/buzz.ogg"),
+	"squelch": preload("res://assets/audio/squelch.ogg"),
+	"generator": preload("res://assets/audio/generator.ogg"),
+	"spark": preload("res://assets/audio/spark.ogg"),
+	"beep": preload("res://assets/audio/beep.ogg"),
+	"drawer": preload("res://assets/audio/drawer.ogg"),
+	"memory": preload("res://assets/audio/memory.ogg"),
+	"alarm": preload("res://assets/audio/alarm.ogg")
 }
 # Sounds the building makes somewhere out of sight, and how loud each one may get.
 const UNSEEN := {"groan": -9., "knocks": -12., "hinge": -14.}
