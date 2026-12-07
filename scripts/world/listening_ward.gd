@@ -556,14 +556,16 @@ func relay_and_gallery() -> void:
 
 func archive() -> void:
 	fixture(-1.2, -32, 4.35, true, true)
-	for x in [-3.9, -2.7, 3.8]:
+	for x in [-3.9, -2.7]:
 		cabinet(x, -34.2)
+	drawer_bank(Vector3(3.8, 0, -34.2))
+	target("lund", "Kneel beside the woman by the wall", Vector3(-3.95, .75, -32.55))
 	table(-2.8, -30.2)
 	sheet(-2.8, -30.18, 0., preload("res://assets/art/records/reel.jpg"))
-	target("reel", "Collect the three tape strips", Vector3(-2.8, 1, -30.2), true)
+	target("reel", "Read the edit sheet", Vector3(-2.8, 1, -30.2), true)
 	table(2.35, -32.9)
 	recorder(2.36, -32.87)
-	target("splicer", "Thread the accession recorder", Vector3(2.36, 1.18, -32.55))
+	target("recorder", "Accession recorder", Vector3(2.36, 1.18, -32.55))
 	table(3.3, -28.35)
 	var boat := PrismMesh.new()
 	boat.size = Vector3(.24, .085, .12)

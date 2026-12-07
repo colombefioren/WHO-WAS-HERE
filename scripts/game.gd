@@ -110,10 +110,8 @@ func begin(resume: bool) -> void:
 	player.update_aim()
 	player.perspective(false)
 	player.footfall.connect(func(speed): sound.located("step", player.position, "Effects", -13 if speed < 1.5 else -7))
-	ui.tape.clear()
 	ui.open_entry = ""
 	ui.tracking = false
-	ui.machine_note = ""
 	ui.carried_note = ""
 	scanner.reset()
 	for id in ward.doors:
@@ -310,7 +308,6 @@ func _input(event: InputEvent) -> void:
 				"testimony",
 				"present",
 				"notebook",
-				"splicer",
 				"contact",
 				"balance",
 				"rinse",
@@ -435,11 +432,6 @@ func tick_gallery(dt: float) -> String:
 			shake_clock = .3
 		ui.say("The safety shutter slammed down in front of me and drove me back. When the lamp turns red, I have to freeze, or crouch with C.", 7)
 	return "EXPOSURE LAMP     /     " + scanner.display() if exposed else ""
-
-
-func preview_strip(strip: String) -> void:
-	var track: String = {"Sea against the duct": "duct", "Mara humming with the sea": "room_tone", "Dry voice in a closed room": "recall"}[strip]
-	audition(track)
 
 
 func audition(track: String) -> void:

@@ -17,6 +17,8 @@ var engine: Node3D
 var engine_shake: Tween
 var dryer_socket := Vector3(4.68, .3, -8.75)
 var reader_lamp: MeshInstance3D
+var drawer_04: Node3D
+var drawer_rest := 0.
 
 
 func target(id: String, title: String, p: Vector3, detail := false) -> void:
@@ -280,9 +282,37 @@ func set_reader(open: bool) -> void:
 	reader_lamp.material_override = mats["go" if open else "stop"]
 
 
+## The accession drawers: one locked drawer for each bed, numbered 01 to 12.
+func drawer_bank(p: Vector3) -> void:
+	box(p + Vector3(0, .95, 0), Vector3(1.0, 1.9, .62), "iron", true)
+	for row in 4:
+		for col in 3:
+			var number := row * 3 + col + 1
+			var front := Node3D.new()
+			add_child(front)
+			front.position = p + Vector3(-.32 + col * .32, 1.62 - row * .42, .325)
+			piece(front, box_mesh, mats["wainscot"], Vector3.ZERO, Vector3(.29, .38, .03))
+			piece(front, box_mesh, mats["rail"], Vector3(0, -.09, .022), Vector3(.12, .03, .02))
+			piece(front, box_mesh, mats["paper"], Vector3(0, .11, .017), Vector3(.12, .055, .004))
+			var tag := sign3("%02d" % number, front.position + Vector3(0, .11, .0195), 0., .0009, Color("2b2a24"))
+			tag.shaded = true
+			tag.reparent(front)
+			if number == 4:
+				drawer_04 = front
+				drawer_rest = front.position.z
+				piece(front, box_mesh, mats["iron"], Vector3(0, -.03, -.3), Vector3(.27, .3, .56))
+	target("drawers", "Accession drawers, one for each bed", p + Vector3(0, 1.2, .42))
+
+
+## Drawer 04 slides out once Lund's key has opened it.
+func set_drawer(open: bool) -> void:
+	drawer_04.position.z = drawer_rest + (.3 if open else 0.)
+
+
 func set_lockdown(s: Dictionary) -> void:
 	set_fire_point(s.get("case_broken", false), s.get("took_crowbar", false))
 	fuse_carrier.visible = s.get("fuse_in", false)
 	set_dryer(not s.get("dryer_off", false))
 	set_power(s.get("power", false))
 	set_reader(s.get("gallery", false))
+	set_drawer(s.get("drawer_open", false))

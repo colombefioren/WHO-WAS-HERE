@@ -66,7 +66,17 @@ func _initialize() -> void:
 	assert(Guide.lead(file) == "card")
 	file.use_up("card")
 	file.stages["gallery"] = true
-	assert(Guide.lead(file) == "reel")
+	assert(Guide.lead(file) == "lund")
+	file.carry("keys")
+	assert(Guide.lead(file) == "drawers")
+	file.use_up("keys")
+	file.carry("tape_reel")
+	assert(Guide.lead(file) == "recorder")
+	file.use_up("tape_reel")
+	file.stages["reel_on"] = true
+	assert(Guide.lead(file) == "recorder")
+	file.stages["finished"] = true
+	assert(Guide.lead(file) == "glass_door")
 	file.stages["elbows"] = [2, 1, 2, 0, 3, 3]
 	assert("elbow F clockwise 1 click" in Guide.direct_step("rinse", file, ""))
 	file.stages["suspects"] = [4, 5]

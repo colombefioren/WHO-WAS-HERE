@@ -93,6 +93,12 @@ entries = {
     "DR  S. OKAFOR\nLISTENING STUDIES  ·  NORTH WING\nECHO INSTITUTE  ·  ISLAND WARD\n\nACCESS     ARCHIVE  /  LISTENING ROOM",
     "Dr Okafor. He came for Mara at half past six. The shutter caught him on his way back out."
   ],
+  "lund": [
+    "STAFF BADGE",
+    "Badge on the woman in the archive",
+    "H. LUND\nARCHIVIST  ·  ACCESSION BOOK\nECHO INSTITUTE  ·  ISLAND WARD\n\nA ring of small brass keys hangs from her belt, each stamped with a drawer number.",
+    "She sat down against the wall to wait for someone. Nobody came."
+  ],
   "note": [
     "UNSENT LETTER",
     "A folded paper boat",
@@ -101,9 +107,9 @@ entries = {
   ],
   "reel": [
     "MAGNETIC TAPE",
-    "Spliced teaching reel",
+    "Edit sheet for the teaching reels",
     "THREAD FROM LEFT\nReference     Microphone at intake. No voice.\nAcquisition   Mara repeats the intake.\nRecall           Second voice. Duct shut.",
-    "The three loose ends still have grease-pencil marks."
+    "Reference, acquisition, recall. The sound itself, the child who learns it, and whoever it is copied into next."
   ],
   "echo": [
     "SCIENTIFIC FINDING",
@@ -245,17 +251,23 @@ leads = {
     "Face the archive door and press E, then choose Okafor's card.",
     "Stand at the archive door, press E, then choose Okafor's card."
   ],
-  "reel": [
-    "Pick up the loose tape in the archive.",
-    "Beyond the third ring is the archive. Find the worktable on the left.",
-    "Three loose strips lie together on that table. The other desk holds the machine.",
-    "Examine the strips with E, then take them to the accession recorder on the opposite side."
+  "lund": [
+    "Find the key to the accession drawers.",
+    "The archive files every lesson on tape, in locked drawers numbered by bed. The archivist would keep the keys.",
+    "Helen Lund, the archivist, is sitting against the left-hand wall of the archive. Look at her belt.",
+    "Walk to the woman sitting against the left-hand wall of the archive and press E."
   ],
-  "splicer": [
-    "Thread the three strips on the archive recorder.",
-    "Use the recorder across from the loose strips. Read the leader on each piece.",
-    "Listen for the sea alone, then the child with the sea, then the voice in the dry room.",
-    "Remove strips if necessary. Select Sea against the duct, Mara humming with the sea, then Dry voice in a closed room. Choose Run the reel."
+  "drawers": [
+    "Open drawer 04 with Lund's keys.",
+    "The accession drawers are the steel cabinet against the far wall, on the right. There is one drawer for each bed, and mine is 04.",
+    "Face the drawer cabinet and press E, then choose Lund's keys.",
+    "Stand at the steel drawer cabinet against the far wall on the right, press E, then choose Lund's keys."
+  ],
+  "recorder": [
+    "Play the reel from drawer 04.",
+    "The accession recorder is on the table on the right-hand side of the archive.",
+    "Face the recorder and press E, then choose the reel.",
+    "Stand at the recorder, press E, then choose Reel 06 → 04. Choose Keep listening until the tape ends, then Stop the tape."
   ],
   "glass_door": [
     "Continue through the archive shutter.",

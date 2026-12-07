@@ -37,6 +37,8 @@ static func questions(file) -> Array:
 		happened.append("I got the generator running. Bell reached the mainland: a boat is coming at first light.")
 	if "okafor" in e:
 		happened.append("Dr Okafor is dead in the walking gallery. The safety shutter came down on him.")
+	if "lund" in e:
+		happened.append("Helen Lund, the archivist, sat down against the archive wall and never got up.")
 	if s.get("own_record"):
 		who.append("On the corridor recorder I said: “%s”" % s.own_record)
 	var asked := [["Who am I?", who], ["Where am I?", where], ["What happened here?", happened]]
@@ -53,14 +55,14 @@ static func questions(file) -> Array:
 				"At half past six Dr Okafor took her to the listening room in the north wing, past the walking gallery. Bell wrote Q-12 on the slip to hide it.",
 				"Mara never came back."
 			]
+		if s.get("finished"):
+			mara.append("Her lesson is on the reel in drawer 04: the sea, then Mara copying it, then my voice copying her.")
 		asked.append(["Where is Mara?", mara])
 	if "chart" in e:
-		asked.append(
-			[
-				"What did they do to me at two in the morning?",
-				["My chart says I had a 'session with the Director' at 02:00. Nothing was written after that."]
-			]
-		)
+		var done := ["My chart says I had a 'session with the Director' at 02:00. Nothing was written after that."]
+		if s.get("finished"):
+			done.push_front("At 21:30, my 'listening lesson', they copied what Mara had learned into me. I can hum her tune.")
+		asked.append(["What did they do to me last night?", done])
 	return asked
 
 
@@ -407,6 +409,9 @@ const ADVICE := {
 	"okafor":
 	"The archive door takes a staff card, and Okafor never went anywhere without his. If he's in that gallery, look on him. And mind the red lamp, pet: when it goes red, you freeze.",
 	"card": "Hold Okafor's card to the reader by the archive door. It's at the far end of the gallery.",
+	"lund": "Helen Lund keeps the archive. Every child's tapes are locked in drawers by bed number, and she wears the keys on her belt.",
+	"drawers": "The drawers go by bed number, pet. Yours is 04. Lund's keys are stamped.",
+	"recorder": "Put the reel on the recorder and listen. Whatever's on it... I want to know too.",
 }
 
 
@@ -460,6 +465,18 @@ const ITEMS := {
 		"Dr Okafor's staff card, on a lanyard. ACCESS: ARCHIVE / LISTENING ROOM.",
 		"I unclip the card from his lanyard. ARCHIVE / LISTENING ROOM."
 	],
+	"keys":
+	[
+		"Lund's keys",
+		"A ring of small brass keys from the archivist's belt. Each is stamped with a drawer number, 01 to 12.",
+		"I unhook the ring of keys from her belt. Small brass keys, stamped 01 to 12."
+	],
+	"tape_reel":
+	[
+		"Reel 06 → 04",
+		"A small tape reel in a card box from drawer 04. On the lid, in grease pencil: MARA V. 06 → PALOMA 04. LISTENING. 21:30.",
+		"The reel from drawer 04: MARA V. 06 → PALOMA 04."
+	],
 	"fuse":
 	[
 		"Fuse",
@@ -467,6 +484,15 @@ const ITEMS := {
 		"I take the fuse out of his hand. He was bringing it back to the board."
 	],
 }
+
+## What the reel from drawer 04 holds, part by part: the sound it plays, the part named on
+## the edit sheet, and what Paloma hears.
+const PLAYBACK := [
+	["duct", "REFERENCE", "The sea, close by, knocking in a pipe. Four uneven knocks, then the same four again."],
+	["room_tone", "ACQUISITION", "A girl hums the four knocks back, a little off, then right. It's Mara."],
+	["recall", "RECALL", "No sea now. A small, dry room. A young woman hums the same four knocks, perfectly, the first time."],
+]
+const PLAYBACK_END := "That's my voice. I know that tune the way you know a stair in the dark. But it was never mine. It was Mara's."
 
 ## Two carried objects that go together: what they make, and what Paloma says as she does it.
 ## Keys list the two ids in alphabetical order, joined by "+".
@@ -508,6 +534,20 @@ const FITTINGS := {
 		"name": "archive door",
 		"need": "A card reader beside the door, its lamp red. It wants a staff card with archive access.",
 		"wrong": "The reader wants a staff card."
+	},
+	"drawers":
+	{
+		"item": "keys",
+		"name": "accession drawers",
+		"need": "Twelve steel drawers, one for each bed, each with its own lock. Drawer 04 is mine.",
+		"wrong": "That won't turn a drawer lock."
+	},
+	"recorder":
+	{
+		"item": "tape_reel",
+		"name": "accession recorder",
+		"need": "A reel recorder with both spindles empty. It needs a reel.",
+		"wrong": "That isn't a tape reel."
 	},
 	"fuse_board":
 	{

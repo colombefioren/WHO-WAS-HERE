@@ -30,7 +30,7 @@ func setup(host) -> void:
 
 
 func clear(next: String) -> void:
-	if mode == "splicer" and next != mode:
+	if mode == "playback" and next != mode:
 		game.stop_audition()
 	if is_instance_valid(screen):
 		surface.remove_child(screen)
@@ -183,7 +183,7 @@ func frame(id: String, kicker: String, title: String, back: Callable) -> void:
 	var top := row(page)
 	var k := label(top, title, SERIF, 46, BONE, true)
 	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if id in ["testimony", "present", "evidence", "balance", "rinse", "contact", "splicer", "use"]:
+	if id in ["testimony", "present", "evidence", "balance", "rinse", "contact", "use"]:
 		button(top, "Hint  [H]", func(): game.ui.hint())
 	button(top, "Return  [Esc]", back)
 	rule(page, RUST)

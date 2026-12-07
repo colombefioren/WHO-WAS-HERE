@@ -2,7 +2,6 @@ extends RefCounted
 const Rack = preload("res://scripts/puzzles/glasshouse.gd")
 
 const STATIONS := {
-	"splicer": "splicer",
 	"contact": "lightframe",
 	"rinse": "rinse",
 	"balance": "balance"
@@ -35,7 +34,9 @@ static func lead(file, mode := "play") -> String:
 	if not s.get("gallery"):
 		return "card" if file.carries("card") else "okafor"
 	if not s.get("finished"):
-		return "reel" if "reel" not in e else "splicer"
+		if file.carries("tape_reel") or s.get("reel_on"):
+			return "recorder"
+		return "drawers" if file.carries("keys") else "lund"
 	if not s.get("glass_started"):
 		return "glass_door"
 	if s.get("glass_done"):

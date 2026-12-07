@@ -393,8 +393,6 @@ func leave_hint() -> void:
 			contact_frame()
 		"use":
 			use_on(fitting)
-		"splicer":
-			splicer()
 		"notebook":
 			notebook()
 		_:

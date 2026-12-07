@@ -4,7 +4,7 @@ const Story = preload("res://scripts/investigation/ward_script.gd")
 ## What can be found or worked in the coastal relay, which is black until the generator runs.
 const RELAY := ["price", "price_note", "fuse_board", "dryer_switch", "generator"]
 ## Records that hand Paloma an object the first time she files them: what the dead were holding.
-const FOUND_ON := {"price": "fuse", "okafor": "card"}
+const FOUND_ON := {"price": "fuse", "okafor": "card", "lund": "keys"}
 var game
 
 
@@ -120,12 +120,18 @@ func interact(id: String) -> void:
 				game.ui.say("The frame needs the specimen and the seed envelope. There’s a workbench on either side.")
 		"station":
 			game.ui.recorder_station()
-		"splicer":
-			if not "reel" in game.file.evidence:
-				game.ui.say("The take-up spindle is empty. Three loose strips lie on the archive worktable.")
+		"drawers":
+			if game.file.stages.get("drawer_open"):
+				game.ui.say("Drawer 04 stands open and empty. The other eleven are still locked.")
 			else:
-				game.ui.machine_note = ""
-				game.ui.splicer()
+				offer("drawers")
+		"recorder":
+			if game.file.stages.get("finished"):
+				game.ui.say("The reel has run out. I don't want to hear it again.")
+			elif game.file.stages.get("reel_on"):
+				game.ui.playback(0)
+			else:
+				offer("recorder")
 
 
 ## The first time Paloma stirs, Bell hears her and calls the observation intercom.
@@ -353,6 +359,15 @@ func apply(item: String, fitting: String) -> void:
 			game.ward.fuse_carrier.visible = true
 			game.sound.located("latch", at, "Effects", -10)
 			game.ui.say("The fuse clicks into its holder. The board stays dark: the generator still has to run.", 6)
+		"drawers":
+			game.file.stages["drawer_open"] = true
+			game.ward.set_drawer(true)
+			game.file.carry("tape_reel")
+			game.sound.located("latch", at, "Effects", -8)
+			game.ui.say("Twelve keys, twelve drawers. The key stamped 04 turns. Inside is a single reel: MARA V. 06 → PALOMA 04.   [I] Carried", 7)
+		"recorder":
+			game.file.stages["reel_on"] = true
+			game.ui.playback(0)
 		"archive_door":
 			game.file.stages["gallery"] = true
 			game.ward.set_reader(true)
@@ -370,11 +385,8 @@ func open_door(id: String, motor := true) -> void:
 	game.checkpoint()
 
 
-func test_tape(selected: Array) -> void:
-	if selected != ["Sea against the duct", "Mara humming with the sea", "Dry voice in a closed room"]:
-		game.ui.machine_note = "The splice skips a generation. The sound itself comes first, then its learner, then its listener."
-		game.ui.splicer()
-		return
+## The reel has played to its end: its accession card goes in the notebook and the side closes.
+func finish_reel() -> void:
 	game.stop_audition()
 	game.file.stages["finished"] = true
 	game.file.add_evidence("echo")

@@ -5,8 +5,6 @@ var section := "questions"
 var open_item := ""
 var open_question := 0
 var inspected := ""
-var tape: Array = []
-var machine_note := ""
 
 
 func read_entry(id: String) -> void:
@@ -125,42 +123,20 @@ func book_column(parent: Control, start: float, end: float) -> VBoxContainer:
 	return column
 
 
-func splicer() -> void:
-	frame("splicer", "ACCESSION    /    THREE-HEAD RECORDER", "Reconstruct the teaching reel", play)
-	label(content, "Head order    Reference → Acquisition → Isolated recall", MONO, 17, GOLD, true)
-	label(
-		content,
-		"Thread the loose strips in playback order. The contents are audible and transcribed on each leader.",
-		ITALIC,
-		23,
-		PALE,
-		true
-	)
-	for strip in ["Dry voice in a closed room", "Sea against the duct", "Mara humming with the sea"]:
-		var idx := tape.find(strip)
-		button(content, ("%02d   " % (idx + 1) if idx >= 0 else "+    ") + strip, func(): choose_strip(strip), idx >= 0)
-	if not machine_note.is_empty():
-		label(content, machine_note, MONO, 15, GOLD, true)
-	var actions := row(content)
-	button(
-		actions,
-		"Remove strips",
-		func():
-			tape.clear()
-			machine_note = ""
-			splicer()
-	)
-	button(actions, "Run the reel", func(): game.actions.test_tape(tape), true).disabled = tape.size() != 3
-
-
-func choose_strip(strip: String) -> void:
-	if strip in tape:
-		tape.erase(strip)
+## The reel from drawer 04, one part at a time, each part playing as it appears.
+func playback(part: int) -> void:
+	var parts: Array = game.Story.PLAYBACK
+	frame("playback", "ACCESSION RECORDER    /    REEL 06 → 04", "Reel 06 → 04", play)
+	label(content, "MARA V.  06    →    PALOMA  04        LISTENING        21:30", MONO, 16, GOLD, true)
+	for i in part + 1:
+		label(content, parts[i][1], MONO, 14, GOLD)
+		label(content, parts[i][2], ITALIC, 26, BONE, true)
+	game.audition(parts[part][0])
+	if part + 1 < parts.size():
+		button(content, "Keep listening", func(): playback(part + 1), true)
 	else:
-		tape.append(strip)
-	game.preview_strip(strip)
-	machine_note = ""
-	splicer()
+		label(content, game.Story.PLAYBACK_END, ITALIC, 26, GOLD, true)
+		button(content, "Stop the tape", game.actions.finish_reel, true)
 
 
 func play() -> void:
