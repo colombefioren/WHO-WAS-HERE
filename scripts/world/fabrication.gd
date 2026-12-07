@@ -96,6 +96,10 @@ func palette() -> void:
 		["brick", "64453a", 0]
 	]:
 		material(d[0], d[1], d[2])
+	material("steel", "b9bdb7", .85)
+	# Safety red paint on the releases and their handles.
+	metal("signal", "a2301f", 1.2, .3, .62)
+	material("broth", "6b5a3c")
 	material("lamp", "f1c99b", 0, 1.9)
 	material("tube", "c3d8ce", 0, 2.0)
 	material("red", "ac4a34", 0, 1.15)

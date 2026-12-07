@@ -25,7 +25,12 @@ func _initialize() -> void:
 	assert(not Reasoning.routing([true, false, true]).is_empty())
 	assert(Reasoning.routing([true, true, false]).is_empty())
 	file.stages["awake"] = true
-	assert(Guide.lead(file, false) == "ward_door")
+	assert(Guide.lead(file, false) == "spoon")
+	file.carry("spoon")
+	assert(Guide.lead(file, false) == "panel")
+	file.use_up("spoon")
+	file.stages["panel_open"] = true
+	assert(Guide.lead(file, false) == "release")
 	file.stages["ward_door"] = true
 	assert(Guide.lead(file, false) == "surf")
 	file.add_evidence("shutter")

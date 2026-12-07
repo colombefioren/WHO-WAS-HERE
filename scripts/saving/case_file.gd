@@ -1,6 +1,7 @@
 extends RefCounted
 
-const VERSION := 1
+# Version 2 carries objects by id; version 1 files belong to the earlier ward and are not offered.
+const VERSION := 2
 var path := "user://ward.save"
 var evidence: Array = []
 var stages: Dictionary = {}
@@ -37,6 +38,20 @@ func fresh() -> void:
 	circuits = [false, false, true]
 	position = Vector3(.65, .08, 10.4)
 	yaw = .30
+
+
+func carry(id: String) -> void:
+	if id not in inventory:
+		inventory.append(id)
+	stages["took_" + id] = true
+
+
+func use_up(id: String) -> void:
+	inventory.erase(id)
+
+
+func carries(id: String) -> bool:
+	return id in inventory
 
 
 func add_evidence(id: String) -> bool:

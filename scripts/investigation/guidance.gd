@@ -17,10 +17,12 @@ static func lead(file, observer: bool, mode := "play") -> String:
 	var e: Array = file.evidence
 	if STATIONS.has(mode):
 		return STATIONS[mode]
-	if not s.get("awake"):
-		return "band"
 	if not s.get("ward_door"):
-		return "ward_door"
+		if not s.get("awake"):
+			return "band"
+		if not s.get("panel_open"):
+			return "panel" if file.carries("spoon") else "spoon"
+		return "release"
 	if not s.get("route"):
 		if "transfer" not in e:
 			return "transfer"

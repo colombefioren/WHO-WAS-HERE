@@ -1,10 +1,17 @@
 extends RefCounted
 ## Interpret discoveries and operate the ward on behalf of the current session.
+const Story = preload("res://scripts/investigation/ward_script.gd")
 var game
 
 
 func interact(id: String) -> void:
 	if id.is_empty():
+		return
+	if id in game.ward.pickups:
+		take(id)
+		return
+	if id == "release_panel":
+		release()
 		return
 	if id == "specimen" and not game.file.stages.get("rinsed"):
 		game.ui.say("The salt has glued the linen shut. The rainwater rinse is on the west table by the door.")
@@ -28,9 +35,15 @@ func interact(id: String) -> void:
 		game.checkpoint()
 		game.ui.read_entry(id)
 		return
+	if id == "ward_door":
+		if game.file.stages.get("panel_open"):
+			game.ui.say("The red handle behind the panel will let the lock go.")
+		else:
+			game.ui.say("Locked. The lamp over the door is red. There's a release panel on the wall beside it.")
+		return
 	if id in game.ward.doors:
 		var gate: String = {
-			"ward_door": "awake", "relay_door": "route", "gallery_door": "power", "archive_door": "gallery", "glass_door": "glass_started"
+			"relay_door": "route", "gallery_door": "power", "archive_door": "gallery", "glass_door": "glass_started"
 		}[id]
 		if game.file.stages.get(gate):
 			open_door(id)
@@ -38,7 +51,6 @@ func interact(id: String) -> void:
 			game.ui.say(
 				{
 					"glass_door": "A return lead runs from this shutter to the accession recorder.",
-					"ward_door": "A name on the cot. I want to see it before I leave.",
 					"relay_door": "Three routes branch behind this shutter. The records may tell me which to release.  [Tab]",
 					"gallery_door": "The camera release is on the dead line.",
 					"archive_door": "Three floor contacts. The observer must witness them in sequence."
@@ -93,6 +105,54 @@ func interact(id: String) -> void:
 			else:
 				game.ui.machine_note = ""
 				game.ui.splicer()
+
+
+## Picks up an object and hides it from the room.
+func take(id: String) -> void:
+	game.file.carry(id)
+	game.ward.pickups[id].visible = false
+	game.sound.play("pickup", "Effects", -7)
+	game.checkpoint()
+	game.ui.say(Story.ITEMS[id][2] + "   [Tab] Notebook  ·  Carried", 5)
+
+
+## The observation release: the cover needs a tool, then the handle lets the door go.
+func release() -> void:
+	var s: Dictionary = game.file.stages
+	if s.get("ward_door"):
+		game.ui.say("The handle is down. The door is open.")
+	elif s.get("panel_open"):
+		game.ward.set_release(true, true)
+		game.sound.located("latch", game.ward.targets["release_panel"].pos, "Effects", -3)
+		open_door("ward_door")
+		game.ui.say("The handle drops with a clunk and the lock lets go. The door slides open.")
+	else:
+		offer("release_panel")
+
+
+## Shows what Paloma carries for a fitting, or says what it needs when she has nothing.
+func offer(fitting: String) -> void:
+	if game.file.inventory.is_empty():
+		game.ui.say(Story.FITTINGS[fitting].need, 6)
+	else:
+		game.ui.use_on(fitting)
+
+
+## Tries a carried object on a fitting.
+func apply(item: String, fitting: String) -> void:
+	var rule: Dictionary = Story.FITTINGS[fitting]
+	if item != rule.item:
+		game.ui.use_on(fitting, rule.wrong)
+		return
+	game.ui.play()
+	match fitting:
+		"release_panel":
+			game.file.use_up("spoon")
+			game.file.stages["panel_open"] = true
+			game.ward.set_release(true, false)
+			game.sound.located("unscrew", game.ward.targets["release_panel"].pos, "Effects", -4)
+			game.ui.say("Four screws, one at a time. The cover drops away. Behind it is a red handle.", 6)
+	game.checkpoint()
 
 
 func open_door(id: String) -> void:

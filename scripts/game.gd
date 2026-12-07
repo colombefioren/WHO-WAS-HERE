@@ -118,6 +118,9 @@ func begin(resume: bool) -> void:
 	scanner.reset()
 	for id in ward.doors:
 		ward.set_door(id, file.stages.get(id, false))
+	for id in ward.pickups:
+		ward.pickups[id].visible = not file.stages.get("took_" + id, false)
+	ward.set_release(file.stages.get("panel_open", false), file.stages.get("ward_door", false))
 	ward.exposure_lamp.visible = false
 	apply_settings()
 	ui.play()
@@ -163,7 +166,12 @@ func objective() -> String:
 	return chapter.leads[lead()][0]
 
 
+## Leads whose marker belongs on a fitting with a different id.
+const LEAD_TARGETS := {"panel": "release_panel", "release": "release_panel"}
+
+
 func guide_point(key: String) -> Vector3:
+	key = LEAD_TARGETS.get(key, key)
 	if key.begins_with("plate"):
 		return ward.contacts[int(key.right(1)) - 1] + Vector3.UP * .30
 	if ward.targets.has(key):
@@ -259,6 +267,12 @@ func _input(event: InputEvent) -> void:
 			ui.notebook()
 		else:
 			ui.play()
+	elif event.is_action_pressed("items") and ui.mode in ["play", "notebook"]:
+		if running or ui.section != "items":
+			ui.section = "items"
+			ui.notebook()
+		else:
+			ui.play()
 	elif (
 		event.is_action_pressed("hint")
 		and (
@@ -274,6 +288,7 @@ func _input(event: InputEvent) -> void:
 				"circuit",
 				"compare",
 				"destinations",
+				"use",
 				"hint",
 				"evidence",
 				"pause"
@@ -338,6 +353,8 @@ func refresh_targets() -> void:
 	var look := -player.pivot.global_basis.z
 	for id in ward.targets:
 		if id in ward.doors and file.stages.get(id):
+			continue
+		if id in ward.pickups and file.stages.get("took_" + id):
 			continue
 		# The terminal is already linked while its feed is on screen.
 		if id == "observer" and player.observer:

@@ -256,7 +256,7 @@ func settings() -> void:
 			toggle("Invert vertical look", "invert")
 			label(
 				content,
-				"WASD or arrows    Move     ·     Mouse    Look\nE    Interact     ·     V    Perspective     ·     F    Flashlight\nHold C    Crouch     ·     Shift    Sprint\nTab    Notebook     ·     H    Progressive hint     ·     Esc    Pause / back",
+				"WASD or arrows    Move     ·     Mouse    Look\nE    Interact     ·     V    Perspective     ·     F    Flashlight\nHold C    Crouch     ·     Shift    Sprint\nTab    Notebook     ·     I    Carried objects     ·     H    Progressive hint\nEsc    Pause / back",
 				MONO,
 				16,
 				PALE,
@@ -323,7 +323,8 @@ func update_direction() -> void:
 	if not is_instance_valid(lens):
 		return
 	var metres := roundi(game.player.position.distance_to(point))
-	var waypoint := not key.begins_with("plate") and point.distance_to(game.ward.targets[key].pos) > .1
+	var spot: String = game.LEAD_TARGETS.get(key, key)
+	var waypoint := not key.begins_with("plate") and point.distance_to(game.ward.targets[spot].pos) > .1
 	var behind := lens.is_position_behind(point)
 	var pixel := lens.unproject_position(point) if not behind else screen.size * Vector2(.5, .23)
 	trail_marker.text = ("Turn around" if behind else ("Doorway" if waypoint else "◇")) + "   %d m" % metres
@@ -385,6 +386,8 @@ func leave_hint() -> void:
 			compare()
 		"destinations":
 			destinations()
+		"use":
+			use_on(fitting)
 		"splicer":
 			splicer()
 		"circuit":

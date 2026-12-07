@@ -82,6 +82,16 @@ func use(id: String) -> void:
 		key(KEY_E)
 
 
+## Picks a carried object from the open "Use what?" list.
+func choose(item_name: String) -> void:
+	require(game.ui.mode == "use", "Use list open for " + item_name)
+	for node in game.ui.screen.find_children("*", "Button", true, false):
+		if node.accessibility_name == "Use " + item_name:
+			node.pressed.emit()
+			return
+	require(false, "Missing carried " + item_name)
+
+
 func collect(id: String) -> void:
 	use(id)
 	require(game.ui.mode == "evidence" and id in game.file.evidence, "Failed to file " + id)
@@ -150,6 +160,26 @@ func run() -> void:
 	require(game.player.model.visible, "Third person restores Paloma")
 	await walk(0, 6.55)
 	use("ward_door")
+	require(not game.file.stages.get("ward_door", false), "Lockdown holds the observation door")
+	await walk(-1.1, 6.2)
+	use("release_panel")
+	require(game.ui.mode == "play" and not game.file.stages.get("panel_open", false), "Empty hands cannot open the panel")
+	require(game.lead() == "spoon", "Hint points to the spoon")
+	await walk(-.8, 9.2)
+	use("spoon")
+	require(game.file.carries("spoon") and not game.ward.pickups.spoon.visible, "Spoon carried")
+	key(KEY_I)
+	require(game.ui.mode == "notebook" and game.ui.section == "items", "Carried objects page")
+	key(KEY_I)
+	require(game.ui.mode == "play", "Carried page closes with I")
+	game.ui.section = "records"
+	await walk(-1.1, 6.2)
+	use("release_panel")
+	choose("Spoon")
+	require(game.file.stages.get("panel_open", false) and not game.file.carries("spoon"), "Spoon turns the screws")
+	use("release_panel")
+	require(game.file.stages.get("ward_door", false), "Release handle opens the door")
+	await walk(0, 6.55)
 	await walk(0, 3.25)
 	await walk(1.68, 3.4)
 	use("station")

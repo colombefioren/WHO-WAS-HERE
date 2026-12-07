@@ -98,16 +98,28 @@ entries = {
 leads = {
   "calls": ["Find the two handsets used at 18:16.", "Look for sockets that could light lamp 4. Both handsets must fit the same reading.", "Only Bed 06 lights lamp 4. Which other socket supplies both lamps it leaves dark among 1 through 4?", "Connect Bed 06 and Night desk. Disconnect any other plugs, then choose File the call."],
   "band": [
-    "Read the wristband on the cot.",
-    "Look beside the pillow on the bed.",
-    "Walk up to the cot and face the strip next to the pillow.",
-    "Press E to lean in, then E again to read the wristband. Esc closes the record."
+    "Read the band by your pillow.",
+    "There is a paper band on the bed, beside the pillow. It may have my name on it.",
+    "Walk to the head of the bed and look down at the pillow. The band lies just next to it.",
+    "Stand beside the pillow, aim at the band and press E to lean in. Press E again to read it."
   ],
-  "ward_door": [
-    "Open the observation-room door.",
-    "Go to the door marked Observation release.",
-    "Face the handle at the end of the bed.",
-    "Move close enough for the E prompt, then press E. The main corridor is on the other side."
+  "spoon": [
+    "Find something flat to turn the release panel's screws.",
+    "The red release panel beside the door is held by four slotted screws. Anything thin, flat and made of metal will turn them.",
+    "My untouched supper is on the little table beside the head of the bed. There is a spoon on the tray.",
+    "Walk to the bedside table, aim at the spoon on the tray and press E to take it."
+  ],
+  "panel": [
+    "Unscrew the release panel with the spoon.",
+    "The release panel is the red box on the wall to the left of the door, at chest height.",
+    "Face the panel and press E. A list of what I carry opens. Choose the spoon.",
+    "Stand at the red panel left of the door, press E, then choose Spoon."
+  ],
+  "release": [
+    "Pull the red handle behind the panel.",
+    "The cover is off the release panel to the left of the door. A red handle is behind it.",
+    "Face the open panel and press E to pull the handle down.",
+    "Press E at the open panel. The lock lets go and the door slides open."
   ],
   "transfer": [
     "Find Mara’s transfer slip in Residence.",

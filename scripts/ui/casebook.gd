@@ -1,6 +1,8 @@
 extends "res://scripts/ui/call_board.gd"
 
 var open_entry := ""
+var section := "records"
+var open_item := ""
 var inspected := ""
 var picks: Array = []
 var comparison_note := ""
@@ -34,7 +36,21 @@ func notebook() -> void:
 	var right := book_column(leaf, .55, .92)
 	label(left, "Paloma’s notebook", SERIF, 35, INK, true)
 	label(left, game.objective(), ITALIC, 23, INK, true)
+	var sections := row(left, 4)
+	for pair in [["records", "Records"], ["items", "Carried  [I]"]]:
+		var tab := button(
+			sections,
+			pair[1],
+			func():
+				section = pair[0]
+				notebook()
+		)
+		if section == pair[0]:
+			tab.add_theme_font_override("font", ITALIC)
 	rule(left, Color("76664f88"))
+	if section == "items":
+		carried_pages(left, right)
+		return
 	if open_entry not in game.file.evidence and not game.file.evidence.is_empty():
 		open_entry = game.file.evidence.back()
 	for id in game.file.evidence:
@@ -71,10 +87,12 @@ func notebook() -> void:
 	rule(right, Color("76664f88"))
 	button(right, "Compare records", compare)
 	button(right, "Timeline and questions", timeline)
-	if not game.file.inventory.is_empty():
-		label(right, "In my pocket · " + ", ".join(game.file.inventory), ITALIC, 18, INK, true)
 	button(right, "Hint  [H]", func(): game.ui.hint())
 	button(right, "Close notebook", play)
+
+
+func carried_pages(_left: VBoxContainer, _right: VBoxContainer) -> void:
+	pass
 
 
 func book_column(parent: Control, start: float, end: float) -> VBoxContainer:

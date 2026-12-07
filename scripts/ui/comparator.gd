@@ -1,4 +1,4 @@
-extends "res://scripts/ui/casebook.gd"
+extends "res://scripts/ui/satchel.gd"
 ## Traces share a feed rate. Origin offsets differ between machines.
 const TIME_MARKS := [[.3, 1.1, 1.9, 2.7], [.8, 1.25, 2.3, 3.95], [.4, 1.8, 2.2, 3.6]]
 const REFERENCE := [.20, .65, 1.70, 3.35]

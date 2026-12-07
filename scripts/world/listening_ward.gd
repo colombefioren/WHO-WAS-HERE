@@ -2,6 +2,12 @@ extends "res://scripts/world/aftermath.gd"
 
 var targets := {}
 var doors := {}
+## Objects Paloma can pick up, by item id. Each is hidden once she carries it.
+var pickups := {}
+## The red lamp over each door, lit while the door is held by the lockdown.
+var door_lamps := {}
+var release_cover: Node3D
+var release_handle: Node3D
 var contacts: Array[Vector3] = [Vector3(-3.8, 0, -18.7), Vector3(3.35, 0, -21.4), Vector3(-1.0, 0, -25)]
 var marks: Array[Label3D] = []
 var camera_feed: Camera3D
@@ -264,6 +270,15 @@ func door(id: String, title: String, z: float) -> void:
 		b.add_child(slit)
 		slit.position = Vector3(.27, .51, j * .09)
 	doors[id] = b
+	var lamp := MeshInstance3D.new()
+	lamp.mesh = box_mesh
+	lamp.scale = Vector3(.2, .085, .05)
+	var glow := StandardMaterial3D.new()
+	glow.emission_enabled = true
+	lamp.material_override = glow
+	add_child(lamp)
+	lamp.position = Vector3(-.78, 3.2, z + .12)
+	door_lamps[id] = lamp
 	target(id, title, Vector3(0, 1.45, z + .18))
 	plate("door_" + id, Vector3(0, 3.42, z + .1), Vector3.BACK, .3, .012 * sin(z * 3.1))
 
@@ -272,6 +287,10 @@ func set_door(id: String, opened: bool, animate := false) -> void:
 	var b: StaticBody3D = doors[id]
 	b.collision_layer = 0 if opened else 1
 	var x := 2.25 if opened else 0.0
+	var glow: StandardMaterial3D = door_lamps[id].material_override
+	glow.albedo_color = Color("2d4a32") if opened else Color("8c2a1e")
+	glow.emission = Color("3f7a4a") if opened else Color("ff3b24")
+	glow.emission_energy_multiplier = .6 if opened else 2.4
 	if animate:
 		create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).tween_property(b, "position:x", x, .72)
 	else:
@@ -297,6 +316,9 @@ func observation() -> void:
 	box(Vector3(-2.13, .763, 8.735), Vector3(.095, .005, .04), "paper", false, Vector3(0, .16, 0))
 	target("band", "Read the wrist strip", Vector3(-2.07, .8, 8.72), true)
 	chair(2.7, 7.2, -.32)
+	supper(-1.25, 8.45)
+	# Left of the door, clear of the leaf as it slides right into its pocket.
+	release_panel(Vector3(-1.66, 1.3, 5.115))
 	fixture(-1., 8.3, 3.72, true)
 	stencil("stencil_observation", Vector3(-2.28, 2.3, 5.1), Vector3.BACK, 1.5)
 	door("ward_door", "Observation release", 5)
@@ -309,6 +331,88 @@ func observation() -> void:
 	table(2.85, 3.7)
 	recorder(2.85, 3.7)
 	target("station", "Record a personal checkpoint", Vector3(2.85, 1.13, 3.7))
+
+
+## A bedside table with the supper nobody ate. The spoon is the first thing Paloma can carry.
+func supper(x: float, z: float) -> void:
+	box(Vector3(x, .3, z), Vector3(.48, .6, .42), "wood", true)
+	box(Vector3(x, .612, z), Vector3(.42, .018, .3), "enamel")
+	var bowl := CylinderMesh.new()
+	bowl.top_radius = .075
+	bowl.bottom_radius = .048
+	bowl.height = .05
+	piece(self, bowl, mats["enamel"], Vector3(x - .07, .646, z + .02))
+	var broth := CylinderMesh.new()
+	broth.top_radius = .066
+	broth.bottom_radius = .066
+	broth.height = .004
+	piece(self, broth, mats["broth"], Vector3(x - .07, .662, z + .02))
+	var cup := CylinderMesh.new()
+	cup.top_radius = .036
+	cup.bottom_radius = .031
+	cup.height = .085
+	piece(self, cup, mats["enamel"], Vector3(x + .12, .664, z - .07))
+	keepsake("spoon", Vector3(x + .07, .624, z + .07), .5)
+	target("spoon", "Take the spoon", Vector3(x + .07, .64, z + .07))
+
+
+## A mesh part of a fitting or keepsake, placed in its parent's space.
+func piece(parent: Node3D, mesh: Mesh, mat: Material, p: Vector3, s := Vector3.ONE, rot := Vector3.ZERO) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	n.mesh = mesh
+	n.material_override = mat
+	parent.add_child(n)
+	n.position = p
+	n.scale = s
+	n.rotation = rot
+	return n
+
+
+## An object that can be picked up, built from simple parts so it can be hidden once taken.
+func keepsake(id: String, p: Vector3, yaw := 0.) -> Node3D:
+	var n := Node3D.new()
+	add_child(n)
+	n.position = p
+	n.rotation.y = yaw
+	match id:
+		"spoon":
+			piece(n, box_mesh, mats["steel"], Vector3(-.03, 0, 0), Vector3(.13, .005, .013))
+			piece(n, SphereMesh.new(), mats["steel"], Vector3(.075, .004, 0), Vector3(.05, .012, .034))
+	pickups[id] = n
+	return n
+
+
+## The manual release beside the observation door: a screwed cover over a red pull handle.
+func release_panel(p: Vector3) -> void:
+	box(p, Vector3(.36, .46, .05), "iron")
+	release_cover = Node3D.new()
+	add_child(release_cover)
+	release_cover.position = p + Vector3(0, 0, .033)
+	piece(release_cover, box_mesh, mats["signal"], Vector3.ZERO, Vector3(.32, .42, .016))
+	var screw := CylinderMesh.new()
+	screw.top_radius = .011
+	screw.bottom_radius = .011
+	screw.height = .008
+	for corner in [Vector2(-1, -1), Vector2(-1, 1), Vector2(1, -1), Vector2(1, 1)]:
+		piece(release_cover, screw, mats["steel"], Vector3(corner.x * .13, corner.y * .17, .01), Vector3.ONE, Vector3(PI / 2, 0, 0))
+	var words := sign3("EMERGENCY\nRELEASE", Vector3(0, .08, .009), 0., .0011, Color("f4e7cf"))
+	words.reparent(release_cover, false)
+	words.position = Vector3(0, .07, .009)
+	release_handle = Node3D.new()
+	add_child(release_handle)
+	release_handle.position = p + Vector3(0, -.12, .03)
+	piece(release_handle, box_mesh, mats["signal"], Vector3(0, .09, 0), Vector3(.045, .18, .04))
+	piece(release_handle, box_mesh, mats["signal"], Vector3(0, .18, .0), Vector3(.15, .035, .045))
+	release_handle.visible = false
+	target("release_panel", "Open the release panel", p + Vector3(0, 0, .06))
+
+
+## Shows the release as found, unscrewed, or pulled.
+func set_release(opened: bool, pulled: bool) -> void:
+	release_cover.visible = not opened
+	release_handle.visible = opened
+	release_handle.rotation.x = .9 if pulled else 0.
+	targets["release_panel"].name = "Pull the red handle" if opened else "Open the release panel"
 
 
 func records_and_residence() -> void:
@@ -418,7 +522,6 @@ func set_dressing() -> void:
 	trolley(3.82, -7.35)
 	vent(Vector3(-2.8, 3.23, 5.14))
 	vent(Vector3(3.05, 3.35, -4.87))
-	clip_board(Vector3(-1.56, 1.63, 5.14))
 	clip_board(Vector3(1.63, 1.65, -4.86))
 	clip_board(Vector3(-6.55, 1.64, -4.87))
 	for j in 5:
