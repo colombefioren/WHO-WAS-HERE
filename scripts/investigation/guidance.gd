@@ -9,7 +9,7 @@ const STATIONS := {
 }
 
 
-static func lead(file, observer: bool, mode := "play") -> String:
+static func lead(file, mode := "play") -> String:
 	var s: Dictionary = file.stages
 	var e: Array = file.evidence
 	if STATIONS.has(mode):
@@ -33,11 +33,7 @@ static func lead(file, observer: bool, mode := "play") -> String:
 			return "testimony_tape"
 		return "testimony" if "shutter" in e else "shutter"
 	if not s.get("gallery"):
-		if "index" not in e:
-			return "index"
-		if not observer:
-			return "observer"
-		return "plate%d" % clampi(int(s.get("contacts", 0)) + 1, 1, 3)
+		return "card" if file.carries("card") else "okafor"
 	if not s.get("finished"):
 		return "reel" if "reel" not in e else "splicer"
 	if not s.get("glass_started"):

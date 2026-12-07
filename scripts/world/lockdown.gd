@@ -16,6 +16,7 @@ var dryer_lever: Node3D
 var engine: Node3D
 var engine_shake: Tween
 var dryer_socket := Vector3(4.68, .3, -8.75)
+var reader_lamp: MeshInstance3D
 
 
 func target(id: String, title: String, p: Vector3, detail := false) -> void:
@@ -267,8 +268,21 @@ func spark_burst() -> void:
 
 
 ## Shows the fire point, fuse board, dryer and generator as the save file left them.
+## The card reader beside the archive door: red until a staff card opens the door.
+func card_reader(p: Vector3) -> void:
+	piece(self, box_mesh, mats["iron"], p, Vector3(.13, .21, .045))
+	piece(self, box_mesh, mats["black"], p + Vector3(0, -.035, .024), Vector3(.09, .012, .004))
+	reader_lamp = piece(self, box_mesh, mats["stop"], p + Vector3(0, .055, .024), Vector3(.03, .03, .006))
+	sign3("STAFF CARD", p + Vector3(0, .16, .002), 0., .0009, Color("e6dcc4")).shaded = true
+
+
+func set_reader(open: bool) -> void:
+	reader_lamp.material_override = mats["go" if open else "stop"]
+
+
 func set_lockdown(s: Dictionary) -> void:
 	set_fire_point(s.get("case_broken", false), s.get("took_crowbar", false))
 	fuse_carrier.visible = s.get("fuse_in", false)
 	set_dryer(not s.get("dryer_off", false))
 	set_power(s.get("power", false))
+	set_reader(s.get("gallery", false))

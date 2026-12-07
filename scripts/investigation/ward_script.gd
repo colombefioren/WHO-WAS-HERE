@@ -35,6 +35,8 @@ static func questions(file) -> Array:
 		happened.append("Evan Price, the maintenance man, died in the relay with a spare fuse in his hand.")
 	if s.get("power"):
 		happened.append("I got the generator running. Bell reached the mainland: a boat is coming at first light.")
+	if "okafor" in e:
+		happened.append("Dr Okafor is dead in the walking gallery. The safety shutter came down on him.")
 	if s.get("own_record"):
 		who.append("On the corridor recorder I said: “%s”" % s.own_record)
 	var asked := [["Who am I?", who], ["Where am I?", where], ["What happened here?", happened]]
@@ -402,6 +404,9 @@ const ADVICE := {
 	"board": "The fuse goes in the white board on the middle rack at the back of the relay. The one that says MAIN FUSE.",
 	"dryer": "If that drying cabinet is switched on, it'll short the whole line. Its switch is on the wall beside it. Knock it down to OFF.",
 	"generator": "Now pull the starter cord on the generator, the big green engine in the corner. Pull hard.",
+	"okafor":
+	"The archive door takes a staff card, and Okafor never went anywhere without his. If he's in that gallery, look on him. And mind the red lamp, pet: when it goes red, you freeze.",
+	"card": "Hold Okafor's card to the reader by the archive door. It's at the far end of the gallery.",
 }
 
 
@@ -449,6 +454,12 @@ const ITEMS := {
 		"Bell's torch, running on the batteries from Mara's tape player. Press F to switch it on or off.",
 		"The torch works."
 	],
+	"card":
+	[
+		"Okafor's card",
+		"Dr Okafor's staff card, on a lanyard. ACCESS: ARCHIVE / LISTENING ROOM.",
+		"I unclip the card from his lanyard. ARCHIVE / LISTENING ROOM."
+	],
 	"fuse":
 	[
 		"Fuse",
@@ -490,6 +501,13 @@ const FITTINGS := {
 		"name": "relay door",
 		"need": "The door's motor is dead, but there's a finger's gap at its edge. A strong lever could force it along its track.",
 		"wrong": "That won't shift a steel door. I need a strong lever."
+	},
+	"archive_door":
+	{
+		"item": "card",
+		"name": "archive door",
+		"need": "A card reader beside the door, its lamp red. It wants a staff card with archive access.",
+		"wrong": "The reader wants a staff card."
 	},
 	"fuse_board":
 	{

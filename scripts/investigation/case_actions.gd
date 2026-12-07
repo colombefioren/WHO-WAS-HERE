@@ -3,6 +3,8 @@ extends RefCounted
 const Story = preload("res://scripts/investigation/ward_script.gd")
 ## What can be found or worked in the coastal relay, which is black until the generator runs.
 const RELAY := ["price", "price_note", "fuse_board", "dryer_switch", "generator"]
+## Records that hand Paloma an object the first time she files them: what the dead were holding.
+const FOUND_ON := {"price": "fuse", "okafor": "card"}
 var game
 
 
@@ -53,12 +55,12 @@ func interact(id: String) -> void:
 		return
 	if game.chapter.entries.has(id):
 		if game.ward.targets[id].detail and not game.player.first:
-			if game.player.observer:
-				game.set_feed(false)
 			game.player.perspective(true)
 			game.ui.say("A closer look.   [ E ]  Examine", 3)
 			return
-		game.file.add_evidence(id)
+		var found: bool = game.file.add_evidence(id) and FOUND_ON.has(id)
+		if found:
+			game.file.carry(FOUND_ON[id])
 		if "specimen" in game.file.evidence and "envelope" in game.file.evidence:
 			game.file.stages["glass_ready"] = true
 		if id == "band":
@@ -67,12 +69,10 @@ func interact(id: String) -> void:
 		if id == "surf":
 			game.sound.play("room_tone", "Dialogue", -3)
 			label_tape()
-		if id == "price":
-			game.file.carry("fuse")
 		game.checkpoint()
 		game.ui.read_entry(id)
-		if id == "price":
-			game.ui.later(Story.ITEMS.fuse[2] + "   [I] Carried", 6)
+		if found:
+			game.ui.later(Story.ITEMS[FOUND_ON[id]][2] + "   [I] Carried", 6)
 		return
 	if id == "ward_door":
 		call_bell()
@@ -81,8 +81,8 @@ func interact(id: String) -> void:
 		else:
 			game.ui.say("Locked. The lamp over the door is red. There's a release panel on the wall beside it.")
 		return
-	if id == "relay_door":
-		offer("relay_door")
+	if id == "relay_door" or (id == "archive_door" and not game.file.stages.get("gallery")):
+		offer(id)
 		return
 	if id in game.ward.doors:
 		var gate: String = {"gallery_door": "confessed", "archive_door": "gallery", "glass_door": "glass_started"}[id]
@@ -94,8 +94,7 @@ func interact(id: String) -> void:
 			game.ui.say(
 				{
 					"glass_door": "A return lead runs from this shutter to the accession recorder.",
-					"gallery_door": "Locked down, and no power to the motor. Bell can work the doors from her desk once the generator runs.",
-					"archive_door": "Three floor contacts. The observer must witness them in sequence."
+					"gallery_door": "Locked down, and no power to the motor. Bell can work the doors from her desk once the generator runs."
 				}[id]
 			)
 		return
@@ -121,14 +120,6 @@ func interact(id: String) -> void:
 				game.ui.say("The frame needs the specimen and the seed envelope. There’s a workbench on either side.")
 		"station":
 			game.ui.recorder_station()
-		"observer":
-			if not "index" in game.file.evidence:
-				game.ui.say("A walking test on the opposite table explains this camera.")
-			else:
-				game.file.stages["linked"] = true
-				game.checkpoint()
-				game.set_feed(true)
-				game.ui.say("I can see myself. W moves away from the lens.  [V] returns to my eyes.", 6)
 		"splicer":
 			if not "reel" in game.file.evidence:
 				game.ui.say("The take-up spindle is empty. Three loose strips lie on the archive worktable.")
@@ -362,6 +353,12 @@ func apply(item: String, fitting: String) -> void:
 			game.ward.fuse_carrier.visible = true
 			game.sound.located("latch", at, "Effects", -10)
 			game.ui.say("The fuse clicks into its holder. The board stays dark: the generator still has to run.", 6)
+		"archive_door":
+			game.file.stages["gallery"] = true
+			game.ward.set_reader(true)
+			game.sound.located("latch", at, "Effects", -8)
+			open_door("archive_door")
+			game.ui.say("I hold Okafor's card to the reader. Its lamp turns green, and the archive shutter rises.", 6)
 	game.checkpoint()
 
 

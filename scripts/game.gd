@@ -140,8 +140,6 @@ func begin(resume: bool) -> void:
 		ui.glass_ending()
 	elif file.stages.get("finished") and not file.stages.get("glass_started"):
 		ui.finale()
-	elif feed_available():
-		set_feed(true)
 
 
 func set_playing(value: bool) -> void:
@@ -162,7 +160,7 @@ const Story = preload("res://scripts/investigation/ward_script.gd")
 
 
 func lead(view := "play") -> String:
-	return Guide.lead(file, is_instance_valid(player) and player.observer, view)
+	return Guide.lead(file, view)
 
 
 func objective() -> String:
@@ -199,13 +197,12 @@ const LEAD_TARGETS := {
 	"fuse": "price",
 	"board": "fuse_board",
 	"dryer": "dryer_switch",
+	"card": "archive_door",
 }
 
 
 func guide_point(key: String) -> Vector3:
 	key = LEAD_TARGETS.get(key, key)
-	if key.begins_with("plate"):
-		return ward.contacts[int(key.right(1)) - 1] + Vector3.UP * .30
 	if ward.targets.has(key):
 		return Guide.local_waypoint(player.global_position, ward.targets[key].pos)
 	return Vector3.INF
@@ -330,12 +327,7 @@ func _input(event: InputEvent) -> void:
 			refresh_targets()
 			actions.interact(target_id)
 		elif event.is_action_pressed("view"):
-			if player.observer:
-				set_feed(false)
-			elif feed_available() and player.first:
-				set_feed(true)
-			else:
-				player.perspective(not player.first)
+			player.perspective(not player.first)
 		elif event.is_action_pressed("radio"):
 			if not file.carries("radio"):
 				ui.say("I have nothing to call anyone with.", 3)
@@ -382,8 +374,6 @@ func _physics_process(dt: float) -> void:
 	if in_gallery() and file.stages.get("power") and not file.stages.get("gallery"):
 		status = tick_gallery(dt)
 	else:
-		if player.observer:
-			set_feed(false)
 		scanner.reset()
 		ward.exposure_lamp.visible = false
 		ward.scan_light.visible = false
@@ -405,9 +395,6 @@ func refresh_targets() -> void:
 			continue
 		if id in ward.pickups and file.stages.get("took_" + id):
 			continue
-		# The terminal is already linked while its feed is on screen.
-		if id == "observer" and player.observer:
-			continue
 		var item: Dictionary = ward.targets[id]
 		var delta: Vector3 = item.pos - eye
 		var distance := delta.length()
@@ -415,7 +402,7 @@ func refresh_targets() -> void:
 		if distance > limit:
 			continue
 		var dot := look.dot(delta.normalized())
-		if not player.observer and dot < (-.12 if distance < 1.35 else .18):
+		if dot < (-.12 if distance < 1.35 else .18):
 			continue
 		var ray := PhysicsRayQueryParameters3D.create(eye, item.pos, 1)
 		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
@@ -431,25 +418,10 @@ func in_gallery() -> bool:
 	return player.position.z < -15.12 and player.position.z > -27.05
 
 
-# The observer camera only runs while the walking test is live.
-func feed_available() -> bool:
-	var s := file.stages
-	return s.get("linked", false) and s.get("power", false) and not s.get("gallery", false) and in_gallery()
-
-
-func set_feed(on: bool) -> void:
-	player.perspective(false, on)
-	ward.camera_feed.current = on
-	if not on:
-		player.camera.make_current()
-	for mark in ward.marks:
-		mark.visible = on
-
-
+## Under the red exposure lamp the gallery's safety shutter drops on anything moving upright.
 func tick_gallery(dt: float) -> String:
 	var p := player.position
 	var exposed: bool = p.z < -17.7 and p.z > -26.25
-	ward.camera_feed.keep_aspect = (Camera3D.KEEP_WIDTH if get_viewport().get_visible_rect().size.aspect() < 1.22 else Camera3D.KEEP_HEIGHT)
 	var caught := scanner.advance(dt, exposed and Vector2(player.velocity.x, player.velocity.z).length() > .45, player.crouched)
 	ward.sampler_frame(scanner.time, scanner.phase)
 	ward.exposure_lamp.visible = scanner.phase != "idle"
@@ -461,28 +433,8 @@ func tick_gallery(dt: float) -> String:
 		sound.located("shutter", Vector3(1, 3, -21), "Effects", -3)
 		if file.settings.motion and file.settings.shake:
 			shake_clock = .3
-		ui.say("The shutter drove me back. When the lamp turns red, crouch or hold still. The contacts keep their place.", 7)
-	if player.observer:
-		var next: int = file.stages.get("contacts", 0)
-		for i in ward.contacts.size():
-			if Vector2(p.x - ward.contacts[i].x, p.z - ward.contacts[i].z).length() > .91:
-				continue
-			if i == next:
-				file.stages["contacts"] = i + 1
-				sound.play("relay", "Effects", -6)
-				if i == 2:
-					file.stages["gallery"] = true
-					actions.open_door("archive_door")
-					set_feed(false)
-					ui.say("Three contacts. The archive shutter is rising.")
-				else:
-					checkpoint()
-			elif i > next and scanner.last_plate != i:
-				ui.say("The relay waits for the earlier contact.")
-			scanner.last_plate = i
-			break
-		return "●  OBS–02     |     CONTACT %d / 3     |     %s" % [file.stages.get("contacts", 0), scanner.display()]
-	return "OBS–02     /     " + scanner.display() if exposed else ""
+		ui.say("The safety shutter slammed down in front of me and drove me back. When the lamp turns red, I have to freeze, or crouch with C.", 7)
+	return "EXPOSURE LAMP     /     " + scanner.display() if exposed else ""
 
 
 func preview_strip(strip: String) -> void:

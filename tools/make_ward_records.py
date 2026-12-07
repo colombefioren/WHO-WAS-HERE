@@ -16,7 +16,7 @@ rng = np.random.default_rng(604)
 forms = {
     "transfer": ((221, 201, 144), "Residential service", "T / 6", "#494c78"),
     "shutter": ((206, 212, 195), "Engineering   /   night watch", "W / 12", "#373c3a"),
-    "index": ((196, 206, 196), "Observation gallery", "OBS / 02", "#374a53"),
+    "index": ((196, 206, 196), "Walking gallery   /   safety", "G / 02", "#374a53"),
     "surf": ((225, 214, 193), "Sound library   /   reel card", "06 • B", "#454c65"),
     "echo": ((206, 211, 200), "Clinical accession book", "06 / 04", "#454554"),
     "second_donor": ((206, 211, 200), "Clinical accession book", "09 / 04", "#454554"),

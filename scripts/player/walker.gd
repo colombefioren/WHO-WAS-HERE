@@ -11,7 +11,6 @@ var arm := SpringArm3D.new()
 var camera := Camera3D.new()
 var torch := SpotLight3D.new()
 var enabled := false
-var observer := false
 var first := false
 var crouched := false
 var walk_multiplier := 1.0
@@ -63,7 +62,7 @@ func _ready() -> void:
 
 
 func aim(relative: Vector2) -> void:
-	if not enabled or observer:
+	if not enabled:
 		return
 	yaw -= relative.x * .0023 * sensitivity
 	pitch = clampf(pitch - relative.y * .0023 * sensitivity * (-1 if invert else 1), -1.27, .95)
@@ -74,13 +73,11 @@ func update_aim() -> void:
 	pivot.rotation = Vector3(pitch, yaw, 0)
 
 
-func perspective(inside: bool, feed: bool = false) -> void:
+func perspective(inside: bool) -> void:
 	var leaving_inspection := first and not inside
-	first = inside and not feed
-	observer = feed
-	model.visible = observer or (not first and (not leaving_inspection or camera.position.z >= .38))
-	if not feed:
-		camera.make_current()
+	first = inside
+	model.visible = not first and (not leaving_inspection or camera.position.z >= .38)
+	camera.make_current()
 	camera.fov = 60 if first else 66
 
 
@@ -89,9 +86,7 @@ func _physics_process(dt: float) -> void:
 		return
 	crouched = Input.is_action_pressed("crouch")
 	var input := Input.get_vector("left", "right", "forward", "back")
-	var direction := Vector3(input.x, 0, input.y)
-	if not observer:
-		direction = direction.rotated(Vector3.UP, yaw)
+	var direction := Vector3(input.x, 0, input.y).rotated(Vector3.UP, yaw)
 	var rate := CROUCH_SPEED if crouched else (SPRINT_SPEED if Input.is_action_pressed("sprint") else WALK_SPEED * walk_multiplier)
 	var target := Vector2(direction.x, direction.z) * rate
 	var current := Vector2(velocity.x, velocity.z)
@@ -123,4 +118,4 @@ func _physics_process(dt: float) -> void:
 	arm.spring_length = lerpf(arm.spring_length, .015 if first else 2.42, 1 - exp(-dt * 18))
 	# The spring arm may be shortened by a wall when leaving inspection view.
 	var clearance := .26 if model.visible else .38
-	model.visible = observer or (not first and camera.position.z >= clearance)
+	model.visible = not first and camera.position.z >= clearance

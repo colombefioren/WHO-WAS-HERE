@@ -20,48 +20,53 @@ func _initialize() -> void:
 	assert(file.add_evidence("transfer"))
 	assert(not file.add_evidence("transfer"))
 	file.stages["awake"] = true
-	assert(Guide.lead(file, false) == "spoon")
+	assert(Guide.lead(file) == "spoon")
 	file.carry("spoon")
-	assert(Guide.lead(file, false) == "panel")
+	assert(Guide.lead(file) == "panel")
 	file.use_up("spoon")
 	file.stages["panel_open"] = true
-	assert(Guide.lead(file, false) == "release")
+	assert(Guide.lead(file) == "release")
 	file.stages["ward_door"] = true
-	assert(Guide.lead(file, false) == "bell")
+	assert(Guide.lead(file) == "bell")
 	file.stages["met_bell"] = true
-	assert(Guide.lead(file, false) == "extinguisher")
+	assert(Guide.lead(file) == "extinguisher")
 	file.carry("extinguisher")
-	assert(Guide.lead(file, false) == "case")
+	assert(Guide.lead(file) == "case")
 	file.use_up("extinguisher")
 	file.stages["case_broken"] = true
-	assert(Guide.lead(file, false) == "crowbar")
+	assert(Guide.lead(file) == "crowbar")
 	file.carry("crowbar")
-	assert(Guide.lead(file, false) == "lever")
+	assert(Guide.lead(file) == "lever")
 	file.use_up("crowbar")
 	file.stages["relay_door"] = true
-	assert(Guide.lead(file, false) == "batteries")
+	assert(Guide.lead(file) == "batteries")
 	file.carry("batteries")
-	assert(Guide.lead(file, false) == "combine")
+	assert(Guide.lead(file) == "combine")
 	file.use_up("batteries")
 	file.carry("torch")
-	assert(Guide.lead(file, false) == "fuse")
+	assert(Guide.lead(file) == "fuse")
 	file.carry("fuse")
-	assert(Guide.lead(file, false) == "board")
+	assert(Guide.lead(file) == "board")
 	file.use_up("fuse")
 	file.stages["fuse_in"] = true
-	assert(Guide.lead(file, false) == "dryer")
+	assert(Guide.lead(file) == "dryer")
 	file.stages["dryer_off"] = true
-	assert(Guide.lead(file, false) == "generator")
+	assert(Guide.lead(file) == "generator")
 	file.stages["power"] = true
-	assert(Guide.lead(file, false) == "radio_call")
+	assert(Guide.lead(file) == "radio_call")
 	file.stages["power_call"] = true
-	assert(Guide.lead(file, false) == "shutter")
+	assert(Guide.lead(file) == "shutter")
 	file.add_evidence("shutter")
-	assert(Guide.lead(file, false) == "testimony")
+	assert(Guide.lead(file) == "testimony")
 	file.stages["testimony"] = 1
-	assert(Guide.lead(file, false) == "testimony_tape")
+	assert(Guide.lead(file) == "testimony_tape")
 	file.stages["confessed"] = true
-	assert(Guide.lead(file, false) == "index")
+	assert(Guide.lead(file) == "okafor")
+	file.carry("card")
+	assert(Guide.lead(file) == "card")
+	file.use_up("card")
+	file.stages["gallery"] = true
+	assert(Guide.lead(file) == "reel")
 	file.stages["elbows"] = [2, 1, 2, 0, 3, 3]
 	assert("elbow F clockwise 1 click" in Guide.direct_step("rinse", file, ""))
 	file.stages["suspects"] = [4, 5]

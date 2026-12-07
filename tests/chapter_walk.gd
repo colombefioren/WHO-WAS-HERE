@@ -47,15 +47,9 @@ func walk(x: float, z: float) -> void:
 		if d.length() < .12:
 			break
 		var u := d.normalized()
-		if game.player.observer:
-			for a in ["left", "right", "forward", "back"]:
-				Input.action_release(a)
-			Input.action_press("right" if u.x >= 0 else "left", absf(u.x))
-			Input.action_press("back" if u.y >= 0 else "forward", absf(u.y))
-		else:
-			game.player.yaw = atan2(-u.x, -u.y)
-			game.player.update_aim()
-			Input.action_press("forward")
+		game.player.yaw = atan2(-u.x, -u.y)
+		game.player.update_aim()
+		Input.action_press("forward")
 		await physics_frame
 	for a in ["left", "right", "forward", "back"]:
 		Input.action_release(a)
@@ -357,37 +351,38 @@ func run() -> void:
 	await walk(-2.53, -16.65)
 	collect("index")
 	await walk(0, -16.8)
-	await walk(2.4, -16.4)
-	use("observer")
-	require(game.player.observer and game.ward.camera_feed.current, "Observer view")
-	game.refresh_targets()
-	require(game.target_id != "observer", "Linked terminal still offered while watching its feed")
-	await walk(-2.53, -16.65)
-	collect("index")
-	require(not game.ward.camera_feed.current and game.ward.marks.all(func(m): return not m.visible), "Feed overlays left on after a closer look")
-	key(KEY_V)
-	require(game.player.observer and game.ward.camera_feed.current, "Return to the observer feed")
-	await snap("03-observer")
-	Input.action_press("crouch")
-	var first: Vector3 = game.ward.contacts[0]
-	await walk(first.x, first.z)
-	require(game.file.stages.get("contacts", 0) == 1, "First contact")
-	Input.action_release("crouch")
+	game.scanner.time = 0.
+	await walk(0, -26.0)
+	use("archive_door")
+	require(game.ui.mode == "use" and not game.file.stages.get("gallery", false), "Archive door asks for a card")
+	key(KEY_ESCAPE)
+	require(game.lead() == "okafor", "Lead points to Okafor")
+	await walk(0, -21.0)
 	game.scanner.time = 8.98
 	Input.action_press("right")
 	for i in 73:
 		await physics_frame
 	Input.action_release("right")
-	require(game.player.position.z > -17.0 and game.file.stages.contacts == 1, "Exposure recovery retained previous contact")
+	require(game.player.position.z > -17.0, "The red lamp drives Paloma back")
+	await snap("03-gallery")
 	Input.action_press("crouch")
-	for i in [1, 2]:
-		var p: Vector3 = game.ward.contacts[i]
-		await walk(p.x, p.z)
+	await walk(0, -22.0)
+	await walk(3.0, -24.0)
 	Input.action_release("crouch")
-	require(game.file.stages.get("gallery", false), "Contact sequence")
-	key(KEY_V)
-	key(KEY_V)
-	require(not game.player.observer and not game.player.first, "Spent observer feed reopened")
+	use("okafor")
+	require("okafor" in game.file.evidence and game.file.carries("card"), "Okafor's card")
+	key(KEY_ESCAPE)
+	Input.action_press("crouch")
+	await walk(0.6, -26.1)
+	Input.action_release("crouch")
+	use("archive_door")
+	choose("Okafor's card")
+	require(game.file.stages.get("gallery", false) and game.file.stages.get("archive_door", false), "Card opens the archive")
+	await walk(3.0, -24.0)
+	use("okafor")
+	key(KEY_ESCAPE)
+	require(not game.file.carries("card"), "Reading Okafor again gives no second card")
+	await walk(0.3, -26.0)
 	await walk(0, -28.7)
 	await walk(-1.72, -30.2)
 	collect("reel")

@@ -24,11 +24,13 @@ def poster(code,title,subtitle,kind):
             d.line((x,358-83*v,x,358+83*v),fill=rust,width=2)
         lines=["01   Establish a room tone.","02   Listen for a response.","03   Isolate the receiver."]
     elif kind=="walk":
-        d.rectangle((40,255,480,461),outline=dark,width=4)
-        for j,(x,y) in enumerate([(120,300),(355,344),(199,416)]):
-            d.ellipse((x-15,y-15,x+15,y+15),outline=rust,width=4)
-            d.text((x+24,y-18),str(j+1),font=font(28),fill=dark)
-        lines=["01   Window","02   Instrument desk","03   Sea drain"]
+        # The exposure lamp's three states, each with what to do under it.
+        for j,(fill,name,rule) in enumerate([("#2b302f","DARK","Walk"),("#d08a2e","AMBER","Get ready"),("#c0392b","RED","Freeze or crouch")]):
+            y=258+j*70
+            d.ellipse((48,y,104,y+56),fill=fill,outline=dark,width=4)
+            d.text((126,y+4),name,font=font(40),fill=dark)
+            d.text((262,y+16),rule,font=font(24,True),fill=rust if j==2 else dark)
+        lines=["The safety shutter drops on anything","that moves upright under a red lamp.","Stay still, or low, until it is dark."]
     else:
         # The generator feeds the line through the main fuse; the dryer branch is crossed out.
         d.rectangle((44,300,144,400),outline=dark,width=4)
@@ -57,7 +59,7 @@ def poster(code,title,subtitle,kind):
     im.save(ART/(kind+"-plate.png"))
 
 poster("O-04","ROOM TONE","OBSERVATION PROCEDURE","listen")
-poster("G-02","WALKING TEST","PHOTOMETRIC CONTACTS","walk")
+poster("G-02","EXPOSURE LAMP","WALKING GALLERY SAFETY","walk")
 poster("D-03","EMERGENCY LINE","BACKUP GENERATOR START","line")
 
 rng=random.Random(6)

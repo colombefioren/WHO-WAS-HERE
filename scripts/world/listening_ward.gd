@@ -8,9 +8,6 @@ var release_handle: Node3D
 var intercom_lamp: StandardMaterial3D
 var bell_figure: Node3D
 var intercom_blink: Tween
-var contacts: Array[Vector3] = [Vector3(-3.8, 0, -18.7), Vector3(3.35, 0, -21.4), Vector3(-1.0, 0, -25)]
-var marks: Array[Label3D] = []
-var camera_feed: Camera3D
 var exposure_head := Node3D.new()
 var arrest_grille := Node3D.new()
 var scan_light := SpotLight3D.new()
@@ -542,35 +539,17 @@ func relay_and_gallery() -> void:
 	relay_fixture(Vector3(-.7, 4.46, -10))
 	door("gallery_door", "Walking gallery", -15)
 	terminal(3.55, -16.48)
-	target("observer", "Link to observer 02", Vector3(3.55, 1.4, -16.13))
 	table(-3.65, -16.65)
 	sheet(-3.68, -16.65, 0., preload("res://assets/art/records/index.jpg"))
-	target("index", "Read the walking test", Vector3(-3.65, 1, -16.62), true)
+	target("index", "Read the notice", Vector3(-3.65, 1, -16.62), true)
 	table(4.65, -21.4, 1.6)
 	for x in [-.4, 0, .4]:
 		box(Vector3(-1 + x, .013, -25), Vector3(.075, .025, .85), "iron")
-	for i in contacts.size():
-		var label := sign3(["01  WINDOW", "02  DESK", "03  DRAIN"][i], contacts[i] + Vector3.UP * .05, 0, .012, Color("f2e2ad"))
-		label.rotation.x = -PI / 2
-		label.visible = false
-		marks.append(label)
-		var ring := TorusMesh.new()
-		ring.inner_radius = .79
-		ring.outer_radius = .84
-		var marker := MeshInstance3D.new()
-		marker.mesh = ring
-		marker.material_override = mats["paper"]
-		add_child(marker)
-		marker.position = contacts[i] + Vector3.UP * .016
-		marker.scale.y = .12
+	target("okafor", "Kneel beside the man by the wall", Vector3(4.35, .35, -24.7))
+	card_reader(Vector3(1.6, 1.3, -26.885))
 	fixture(0, -21, 7.0)
 	exposure_lamp = light(Vector3(0, 3.65, -20), Color("ff6943"), 2.4, 12)
 	prop(preload("res://assets/models/security_camera_01.glb"), Vector3(.32, 7.97, -17.52), .12).rotation.x = -.58
-	camera_feed = Camera3D.new()
-	add_child(camera_feed)
-	camera_feed.position = Vector3(0, 8.17, -17.65)
-	camera_feed.look_at(Vector3(0, 0, -21.32))
-	camera_feed.fov = 86
 	box(Vector3(0, 8.58, -17.4), Vector3(.62, .43, .66), "black")
 	door("archive_door", "Accession archive", -27)
 

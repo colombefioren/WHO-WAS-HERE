@@ -139,7 +139,6 @@ func hud(dt: float, id: String, status: String) -> void:
 	feed.text = status
 	next_goal.text = game.objective()
 	update_direction()
-	grade.set_shader_parameter("observer", 1. if game.player.observer else 0.)
 	prompt.text = ""
 	if not id.is_empty():
 		var act: String = game.ward.targets[id].name

@@ -82,10 +82,16 @@ entries = {
     "He crawled this far with it. He was bringing it back."
   ],
   "index": [
-    "CALIBRATION CARD",
-    "Walking test · observer 02",
-    "OBS–02    Floor test\n1  Window     2  Desk     3  Drain\nStand in each ring, in order. Use the monitor to see the paint.\nRed exposure lamp: keep still or stay low.",
-    "There’s a heel mark by the first ring."
+    "SAFETY NOTICE",
+    "Notice at the gallery door",
+    "WALKING GALLERY   ·   EXPOSURE TESTS IN PROGRESS\nAMBER LAMP     Exposure about to begin.\nRED LAMP       Stand still, or stay low.\nThe safety shutter drops on anything that moves upright under a red lamp.",
+    "Someone has scratched beside RED LAMP: IT DOESN'T CARE WHO YOU ARE."
+  ],
+  "okafor": [
+    "STAFF CARD",
+    "Lanyard on the man in the gallery",
+    "DR  S. OKAFOR\nLISTENING STUDIES  ·  NORTH WING\nECHO INSTITUTE  ·  ISLAND WARD\n\nACCESS     ARCHIVE  /  LISTENING ROOM",
+    "Dr Okafor. He came for Mara at half past six. The shutter caught him on his way back out."
   ],
   "note": [
     "UNSENT LETTER",
@@ -227,35 +233,17 @@ leads = {
     "Press R to talk to Bell. Go to her statement about Mara being asleep, then present the record that proves it false.",
     "Press R, then Go on. Choose Next statement until she says Mara was fast asleep by six. Choose Present a record, then Mara’s tape · 18:15."
   ],
-  "index": [
-    "Read the walking-test card in the gallery.",
-    "Enter the gallery beyond the distribution rack. There’s a card on the left-hand table.",
-    "The card lists three floor contacts. Read it before using the monitor opposite it.",
-    "At the left table press E twice. Then cross to the monitor on the right."
+  "okafor": [
+    "Find a staff card for the archive door.",
+    "The archive door at the far end of the gallery has a card reader. Dr Okafor took Mara this way, and he worked in the north wing.",
+    "Okafor is lying by the right-hand wall of the gallery, near the far end. Cross when the red lamp is dark; when it turns amber, stop or hold C.",
+    "Walk to the man on the floor by the right-hand wall and press E. If the lamp turns red, stand still or hold C until it goes dark."
   ],
-  "observer": [
-    "Use the OBS–02 monitor.",
-    "Use the monitor opposite the walking-test card to see the room from above.",
-    "The floor rings show up through the camera. You still control Paloma with WASD.",
-    "Press E at the right-hand monitor. Walk to the first ring beside the window. Hold C while the red lamp is on."
-  ],
-  "plate1": [
-    "Stand on ring 1 by the window.",
-    "Stay in the overhead camera. Find the window on the left just beyond the entrance.",
-    "Walk into the chalk ring labelled 01. Hold C to stay below the red exposure lamp.",
-    "Keep C held and use WASD until both feet enter ring 1. The contact counter advances when you reach it."
-  ],
-  "plate2": [
-    "Stand on ring 2 by the desk.",
-    "Stay in the overhead camera. Find the desk by the table on the right.",
-    "Walk into the chalk ring labelled 02. Hold C to stay below the red exposure lamp.",
-    "Keep C held and use WASD until both feet enter ring 2. The contact counter advances when you reach it."
-  ],
-  "plate3": [
-    "Stand on ring 3 by the drain.",
-    "Stay in the overhead camera. Find the drain near the far shutter.",
-    "Walk into the chalk ring labelled 03. Hold C to stay below the red exposure lamp.",
-    "Keep C held and use WASD until both feet enter ring 3. The contact counter advances when you reach it."
+  "card": [
+    "Open the archive door with Okafor's card.",
+    "The card reader is beside the archive door, at the far end of the gallery.",
+    "Face the archive door and press E, then choose Okafor's card.",
+    "Stand at the archive door, press E, then choose Okafor's card."
   ],
   "reel": [
     "Pick up the loose tape in the archive.",
