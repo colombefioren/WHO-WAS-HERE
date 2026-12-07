@@ -1,0 +1,211 @@
+extends "res://scripts/world/salt_house.gd"
+## The night of the catastrophe, left where it fell: staff who did not get out,
+## dried blood, standing water, a failed ceiling and the institution's clutter.
+
+const DECALS := "res://assets/art/decals/"
+const PROPS := "res://assets/props/"
+const Flicker = preload("res://scripts/world/flicker.gd")
+var rng := RandomNumberGenerator.new()
+
+
+func aftermath(relay_shutter: Node3D) -> void:
+	rng.seed = 1806
+	material("page", "8e897a")
+	material("rebar", "3d3330", .6)
+	casualties(relay_shutter)
+	hall_damage()
+	observation_details()
+	dormitory()
+	records_disorder()
+	relay_collapse()
+	gallery_traces()
+	archive_traces()
+
+
+## A projected decal. The projection runs against the surface normal.
+func decal(id: String, p: Vector3, size: Vector2, normal := Vector3.UP, spin := 0., tint := Color.WHITE, depth := .5) -> Decal:
+	var d := Decal.new()
+	d.texture_albedo = load(DECALS + id + ".png")
+	d.texture_orm = load(DECALS + id + "_orm.png")
+	d.size = Vector3(size.x, depth, size.y)
+	d.modulate = tint
+	d.cull_mask = 1
+	d.upper_fade = .15
+	d.lower_fade = .15
+	d.distance_fade_enabled = true
+	d.distance_fade_begin = 22.
+	d.distance_fade_length = 6.
+	add_child(d)
+	d.position = p
+	if not normal.is_equal_approx(Vector3.UP):
+		d.basis = Basis(Quaternion(Vector3.UP, normal.normalized()))
+	d.rotate_object_local(Vector3.UP, spin)
+	return d
+
+
+## Instances a scanned prop and gives it a box collider fitted to its meshes.
+func scan(id: String, p: Vector3, yaw := 0., s := 1., solid := true, tilt := Vector3.ZERO) -> Node3D:
+	var n := prop(load(PROPS + id + "/" + id + ".gltf"), p, yaw, Vector3.ONE * s)
+	if tilt != Vector3.ZERO:
+		n.rotation = Vector3(tilt.x, yaw, tilt.z)
+	if solid:
+		fit_collider(n)
+	return n
+
+
+func fit_collider(n: Node3D, max_height := 99.) -> void:
+	var bounds := AABB()
+	var first := true
+	for mesh: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var local := n.global_transform.affine_inverse() * mesh.global_transform
+		var piece := local * mesh.get_aabb()
+		bounds = piece if first else bounds.merge(piece)
+		first = false
+	if first:
+		return
+	bounds.size.y = minf(bounds.size.y, max_height)
+	var b := body_box(Vector3.ZERO, bounds.size, n)
+	b.position = bounds.get_center()
+
+
+func casualty(id: String, p: Vector3, yaw: float) -> Node3D:
+	var n := prop(load("res://assets/models/casualties/" + id + ".glb"), p, yaw)
+	fit_collider(n, .45)
+	return n
+
+
+func casualties(relay_shutter: Node3D) -> void:
+	# Hall: someone covered one of them before the power failed.
+	casualty("casualty_shrouded", Vector3(-3.0, 0, -3.4), -PI / 2)
+	decal("blood_pool", Vector3(-2.35, 0, -3.75), Vector2(1.3, 1.0), Vector3.UP, .6, Color(1, 1, 1, .8))
+	decal("blood_pool", Vector3(-3.0, .3, -3.35), Vector2(.55, .45), Vector3.UP, 1.9, Color(1, 1, 1, .55), .7)
+	# Relay: he crawled out of the gallery and got as far as the light.
+	casualty("casualty_prone", Vector3(2.55, 0, -10.1), 0.)
+	decal("blood_pool", Vector3(2.45, 0, -9.35), Vector2(1.5, 1.2), Vector3.UP, .3)
+	decal("blood_drag", Vector3(2.6, 0, -12.1), Vector2(.75, 2.2), Vector3.UP, PI, Color(1, 1, 1, .9))
+	scan("clipboard", Vector3(1.6, .01, -8.9), 2.2, 1., false)
+	# Gallery: the shutter came down at the wrong moment.
+	casualty("casualty_supine", Vector3(4.55, 0, -24.7), -PI / 2)
+	decal("blood_pool", Vector3(5.2, 0, -24.75), Vector2(1.7, 1.5), Vector3.UP, 1.1)
+	decal("blood_spatter", Vector3(4.1, 0, -25.4), Vector2(1.8, 1.8), Vector3.UP, 2.2, Color(1, 1, 1, .8))
+	# Archive: she sat down against the wall to wait and did not get up.
+	casualty("casualty_seated", Vector3(-4.3, 0, -32.55), PI / 2)
+	decal("blood_spatter", Vector3(-4.79, 1.35, -32.5), Vector2(1.3, 1.5), Vector3.RIGHT, 0., Color(1, 1, 1, .75))
+	decal("blood_drag", Vector3(-4.79, 1.0, -32.55), Vector2(.5, 1.6), Vector3.RIGHT, 0., Color(1, 1, 1, .7))
+	decal("blood_pool", Vector3(-3.95, 0, -32.5), Vector2(1.1, .9), Vector3.UP, 2.4, Color(1, 1, 1, .85))
+	# Hands pressed against the relay shutter while it was still closed; they ride up with it.
+	for print_spec in [[Vector3(-.42, -.26, .1), .12, 1.], [Vector3(-.2, -.43, .1), -.25, .7]]:
+		var hand := decal("blood_hand", Vector3.ZERO, Vector2(.24, .27), Vector3.BACK, print_spec[1], Color(1, 1, 1, print_spec[2]), .12)
+		hand.reparent(relay_shutter, false)
+		hand.position = print_spec[0]
+
+
+func hall_damage() -> void:
+	# Four round columns carry the hall's roof slab.
+	for x in [-2.2, 2.2]:
+		for z in [-2.2, 2.2]:
+			rod(Vector3(x, 0, z), Vector3(x, 5.1, z), .27, "hall_wall")
+			box(Vector3(x, 4.9, z), Vector3(.72, .4, .72), "hall_wall")
+			box(Vector3(x, .14, z), Vector3(.66, .28, .66), "iron")
+			body_box(Vector3(x, 2.55, z), Vector3(.56, 5.1, .56))
+	# Rain gets in through the failed roof membrane.
+	decal("puddle", Vector3(.9, 0, -1.2), Vector2(3.2, 2.6), Vector3.UP, .4)
+	decal("puddle", Vector3(-2.6, 0, 1.9), Vector2(1.8, 1.4), Vector3.UP, 2.)
+	decal("water_stain", Vector3(-4.77, 3.4, -1.6), Vector2(2.4, 3.6), Vector3.RIGHT, 0.)
+	decal("water_stain", Vector3(4.77, 3.2, 2.2), Vector2(2.0, 3.6), Vector3.LEFT, 0.)
+	decal("crack", Vector3(-3.4, 2.6, 4.88), Vector2(2.2, 2.2), Vector3.FORWARD, .8)
+	decal("crack", Vector3(1.2, 5.0, -1.2), Vector2(3.4, 3.4), Vector3.DOWN, 0.)
+	scan("WetFloorSign_01", Vector3(1.9, 0, -.4), .5, 1., false)
+	scan("korean_fire_extinguisher_01", Vector3(-1.75, 0, 4.72), 0., 1., false)
+	scan("fire_alarm", Vector3(-1.4, 1.55, 4.9), PI, 1., false)
+	scan("wall_clock", Vector3(1.9, 3.35, 4.9), PI, 1., false)
+	scan("trashbag", Vector3(3.75, 0, 1.0), 1.4, 1., false)
+	scan("cardboard_box_01", Vector3(-4.15, 0, -1.7), .2)
+	scan("cardboard_box_01", Vector3(-4.05, .42, -1.65), -.3, .9, false)
+	papers(Vector3(-1.3, 0, -2.0), 1.6, 14)
+
+
+func observation_details() -> void:
+	scan("medical_box", Vector3(-3.3, .95, 6.25), .4, 1., false)
+	scan("vintage_crutches_01", Vector3(3.6, 0, 9.4), -1.2, 1., false, Vector3(.0, 0, .17))
+	decal("water_stain", Vector3(1.5, 3.0, 12.88), Vector2(1.8, 2.8), Vector3.FORWARD)
+	decal("crack", Vector3(-3.92, 2.9, 11.5), Vector2(1.6, 1.6), Vector3.RIGHT, 1.2)
+
+
+func dormitory() -> void:
+	# The children's beds were stripped in a hurry; nothing here explains where they went.
+	scan("SchoolChair_01", Vector3(-6.3, 0, -1.2), .4)
+	scan("SchoolChair_01", Vector3(-13.6, .2, .6), 1.2, 1., false, Vector3(1.57, 0, 0))
+	scan("SchoolChair_01", Vector3(-8.6, 0, 4.25), 3.1)
+	scan("rubber_duck_toy", Vector3(-7.35, .72, 2.45), 2.3, .3, false)
+	scan("plastic_crate_01", Vector3(-14.2, 0, -3.9), .2)
+	decal("puddle", Vector3(-14.2, 0, 1.4), Vector2(1.8, 2.4), Vector3.UP, 1.)
+	decal("water_stain", Vector3(-10.0, 3.1, -4.88), Vector2(3.0, 2.6), Vector3.BACK)
+	papers(Vector3(-11.6, 0, .3), 1.2, 8)
+
+
+func records_disorder() -> void:
+	scan("cardboard_box_01", Vector3(6.1, 0, 4.2), .1)
+	scan("cardboard_box_01", Vector3(6.6, 0, 3.6), .9, 1., false, Vector3(0, 0, 1.57))
+	scan("clipboard", Vector3(8.6, .01, -1.6), 2.6, 1., false)
+	papers(Vector3(9.2, 0, -2.2), 2.2, 26)
+	decal("crack", Vector3(15.1, 3.2, -3.2), Vector2(2.2, 2.2), Vector3.LEFT, .3)
+	decal("water_stain", Vector3(10.0, 3.6, 4.88), Vector2(4.0, 2.4), Vector3.FORWARD)
+
+
+func relay_collapse() -> void:
+	# A section of the service ceiling came down over the west windows.
+	var centre := Vector3(-3.3, 0, -10.6)
+	for i in 3:
+		var slab := Vector3(rng.randf_range(1.1, 1.6), .16, rng.randf_range(.8, 1.3))
+		box(centre + Vector3(rng.randf_range(-.6, .6), .22 + i * .12, rng.randf_range(-.8, .8)), slab, "service_wall", true, Vector3(rng.randf_range(-.35, .35), rng.randf(), rng.randf_range(-.3, .3)))
+	rubble(centre, 1.5, 70)
+	for i in 6:
+		var a := centre + Vector3(rng.randf_range(-.8, .8), 4.6, rng.randf_range(-.8, .8))
+		rod(a, a + Vector3(rng.randf_range(-.5, .5), -rng.randf_range(.6, 1.6), rng.randf_range(-.4, .4)), .016, "rebar")
+	cable(centre + Vector3(-.4, 4.7, -.6), centre + Vector3(.7, 2.1, .3), .4)
+	decal("crack", centre + Vector3(0, 4.8, 0), Vector2(3.6, 3.6), Vector3.DOWN, 0., Color(.2, .2, .2, 1))
+	decal("puddle", Vector3(-.6, 0, -8.2), Vector2(2.4, 1.9), Vector3.UP, 2.8)
+	scan("cardboard_box_01", Vector3(4.0, 0, -12.4), .1)
+	scan("cardboard_box_01", Vector3(4.3, 0, -11.8), 1.2, .9)
+	scan("plastic_crate_01", Vector3(-3.95, 0, -13.9), .5)
+	var lamp := light(Vector3(.6, 3.9, -12.6), Color("ff4a32"), 1.4, 6.5)
+	var beacon := Flicker.new()
+	beacon.lamp = lamp
+	beacon.pulse = true
+	add_child(beacon)
+
+
+func gallery_traces() -> void:
+	decal("puddle", Vector3(-3.6, 0, -22.4), Vector2(2.6, 3.4), Vector3.UP, .2)
+	decal("puddle", Vector3(2.2, 0, -17.6), Vector2(1.6, 1.3), Vector3.UP, 1.7)
+	decal("water_stain", Vector3(-5.95, 6.0, -20.8), Vector2(4.0, 5.0), Vector3.RIGHT)
+	decal("crack", Vector3(5.95, 4.6, -18.4), Vector2(3.0, 3.0), Vector3.LEFT, 2.)
+	papers(Vector3(3.8, 0, -23.0), 1.4, 9)
+
+
+func archive_traces() -> void:
+	scan("cardboard_box_01", Vector3(4.25, 0, -32.6), 1.)
+	scan("vintage_microscope", Vector3(-3.25, .96, -30.0), 2.0, 1., false)
+	scan("chemistry_set", Vector3(1.75, .96, -33.05), -.4, .7, false)
+	decal("water_stain", Vector3(1.8, 3.6, -34.88), Vector2(3.0, 2.2), Vector3.BACK)
+	papers(Vector3(-1.8, 0, -33.0), 1.5, 12)
+
+
+## Loose pages spread across the floor from an overturned box or a dropped file.
+func papers(centre: Vector3, radius: float, count: int) -> void:
+	for i in count:
+		var a := rng.randf() * TAU
+		var r := sqrt(rng.randf()) * radius
+		var p := centre + Vector3(cos(a) * r, .004 + i * .0004, sin(a) * r)
+		var leaf := rng.randf_range(.8, 1.)
+		box(p, Vector3(.21 * leaf, .002, .297 * leaf), "page", false, Vector3(rng.randf_range(-.03, .03), rng.randf() * TAU, rng.randf_range(-.03, .03)))
+
+
+func rubble(centre: Vector3, radius: float, count: int) -> void:
+	for i in count:
+		var a := rng.randf() * TAU
+		var r := pow(rng.randf(), .7) * radius
+		var s := lerpf(.35, .05, r / radius) * rng.randf_range(.5, 1.1)
+		var p := centre + Vector3(cos(a) * r, s * .35, sin(a) * r)
+		box(p, Vector3(s, s * rng.randf_range(.4, .8), s * rng.randf_range(.6, 1.2)), "debris", false, Vector3(rng.randf(), rng.randf() * TAU, rng.randf()))

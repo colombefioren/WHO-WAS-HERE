@@ -1,4 +1,4 @@
-extends "res://scripts/world/salt_house.gd"
+extends "res://scripts/world/aftermath.gd"
 
 var targets := {}
 var doors := {}
@@ -53,6 +53,7 @@ func _ready() -> void:
 	prop(preload("res://assets/models/industrial_caged_sconce.glb"), Vector3(.98, 2.35, 5.16))
 	prop(preload("res://assets/models/industrial_caged_sconce.glb"), Vector3(1.38, 2.3, -4.84))
 	set_dressing()
+	aftermath(doors["relay_door"])
 	build_exposure_head()
 	scan_light.visible = false
 	bake_geometry(cubes, box_mesh)

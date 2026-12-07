@@ -16,7 +16,8 @@ func _ready() -> void:
 	figure.rotation.y = PI
 	figure.scale = Vector3.ONE * .97
 	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
-		mesh.set_layer_mask_value(2, true)
+		# Layer 2 only: her bounce light reaches her, the floor decals do not.
+		mesh.layers = 2
 		dress(mesh)
 	var bounce := OmniLight3D.new()
 	bounce.light_cull_mask = 2
