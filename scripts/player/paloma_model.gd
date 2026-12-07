@@ -4,6 +4,13 @@ const FIGURE = preload("res://assets/models/paloma.glb")
 # Ward-issue tunic and trousers painted over the source avatar's casual clothes.
 const WARD_ISSUE = preload("res://assets/models/paloma_ward_issue.jpg")
 const WARD_ISSUE_NORMAL = preload("res://assets/models/paloma_ward_issue_normal.jpg")
+# Worn black lace-ups fitted in model space by tools/fit_shoes.py.
+const SHOES = preload("res://assets/models/ward_shoes.glb")
+# Atlas islands of the source avatar's flat slippers: two U bands sharing one V band.
+const SLIPPER_U := [Vector2(.165, .335), Vector2(.665, .835)]
+const SLIPPER_V := Vector2(.11, .285)
+# Below this height the old slipper is cut away; above it the collar stays as a sock.
+const SOCK_LINE := .075
 # Metres per second measured from the source clips before removing root travel.
 # Playback scales with ground speed so the feet stay planted at the faster default walk.
 const CADENCE := {"Walk": 1.295, "Run": 3.157, "Sneak": .887}
@@ -18,7 +25,9 @@ func _ready() -> void:
 	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
 		# Layer 2 only: her bounce light reaches her, the floor decals do not.
 		mesh.layers = 2
+		unshoe(mesh)
 		dress(mesh)
+	shoe(figure)
 	var bounce := OmniLight3D.new()
 	bounce.light_cull_mask = 2
 	bounce.light_color = Color("e5e1d2")
@@ -32,6 +41,76 @@ func _ready() -> void:
 	for id in motion.get_animation_list():
 		motion.get_animation(id).loop_mode = Animation.LOOP_LINEAR
 	pose(0., 0., false, true)
+
+
+## Cuts the source avatar's flat slippers out of the body; their rubber soles go entirely.
+func unshoe(mesh: MeshInstance3D) -> void:
+	var source := mesh.mesh as ArrayMesh
+	if source == null or source.get_blend_shape_count() > 0:
+		return
+	var rebuilt := ArrayMesh.new()
+	for s in source.get_surface_count():
+		var material := source.surface_get_material(s)
+		var id := material.resource_name if material else ""
+		if id == "Vulcanized rubber":
+			continue
+		var arrays := source.surface_get_arrays(s)
+		if id == "f008_body":
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			var kept := PackedInt32Array()
+			for t in range(0, index.size(), 3):
+				var a := index[t]
+				var b := index[t + 1]
+				var c := index[t + 2]
+				if not (slipper(points[a], uvs[a]) and slipper(points[b], uvs[b]) and slipper(points[c], uvs[c])):
+					kept.append(a)
+					kept.append(b)
+					kept.append(c)
+			arrays[Mesh.ARRAY_INDEX] = kept
+		var flags := source.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+		rebuilt.add_surface_from_arrays(source.surface_get_primitive_type(s), arrays, [], {}, flags)
+		rebuilt.surface_set_material(rebuilt.get_surface_count() - 1, material)
+	mesh.mesh = rebuilt
+
+
+func slipper(point: Vector3, uv: Vector2) -> bool:
+	if point.y >= SOCK_LINE or uv.y < SLIPPER_V.x or uv.y > SLIPPER_V.y:
+		return false
+	for band: Vector2 in SLIPPER_U:
+		if uv.x >= band.x and uv.x <= band.y:
+			return true
+	return false
+
+
+## Hangs each shoe from its foot bone. They were fitted in model space, so each is
+## carried into its bone's rest frame once and then simply follows the bone.
+func shoe(figure: Node3D) -> void:
+	var skeleton := figure.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var to_skeleton := chain(skeleton, figure).affine_inverse()
+	var pair := SHOES.instantiate() as Node3D
+	for side in ["L", "R"]:
+		var piece := pair.find_child("shoe_" + side, true, false) as MeshInstance3D
+		var placed := chain(piece, pair)
+		var bone := "Bip01 %s Foot" % side
+		var hold := BoneAttachment3D.new()
+		hold.bone_name = bone
+		skeleton.add_child(hold)
+		piece.get_parent().remove_child(piece)
+		hold.add_child(piece)
+		piece.transform = skeleton.get_bone_global_rest(skeleton.find_bone(bone)).affine_inverse() * to_skeleton * placed
+		piece.layers = 2
+	pair.free()
+
+
+## The transform of node relative to its ancestor top.
+func chain(node: Node3D, top: Node3D) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	while node != top:
+		t = node.transform * t
+		node = node.get_parent() as Node3D
+	return t
 
 
 func dress(mesh: MeshInstance3D) -> void:

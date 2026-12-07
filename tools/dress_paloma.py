@@ -75,12 +75,13 @@ def main() -> None:
         tape = np.array([0.83, 0.81, 0.74]) * (0.8 + 0.25 * grime)[..., None]
         rgb[box] = tape[box]
 
-    # Canvas slip-ons replace the leather uppers.
+    # What is left of the old slippers above the shoe line reads as charcoal knit socks.
+    knit = noise(n, 700) * 0.12
     for box in [region(n, 0.165, 0.335, 0.11, 0.285), region(n, 0.665, 0.835, 0.11, 0.285)]:
-        shoe = box & ~skin
-        folds = luma / max(luma[shoe].mean(), 1e-3)
-        canvas = np.array([0.5, 0.51, 0.49]) * np.clip(0.5 + 0.5 * folds, 0.2, 1.3)[..., None]
-        rgb[shoe] = canvas[shoe]
+        sock = box & ~skin
+        folds = luma / max(luma[sock].mean(), 1e-3)
+        wool = np.array([0.13, 0.13, 0.14]) * np.clip(0.75 + 0.25 * folds + knit, 0.4, 1.3)[..., None]
+        rgb[sock] = wool[sock]
 
     out = Image.fromarray(np.uint8(np.clip(rgb, 0, 1) * 255))
     pen = ImageDraw.Draw(out, "RGBA")
