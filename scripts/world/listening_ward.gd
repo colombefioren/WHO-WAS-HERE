@@ -56,7 +56,7 @@ func _ready() -> void:
 	aftermath(doors["relay_door"])
 	build_exposure_head()
 	scan_light.visible = false
-	bake_geometry(cubes, box_mesh)
+	bake_boxes(cubes)
 	bake_geometry(rods, round_mesh)
 
 
@@ -81,7 +81,8 @@ func sky_and_sea() -> void:
 	environment.ssr_max_steps = 48
 	environment.ssr_fade_in = .2
 	environment.ssr_depth_tolerance = .3
-	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	# Indoors nothing should mirror the open sky: wet floors reflect only what SSR finds.
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("6f7f80")
 	environment.fog_density = .008
@@ -264,7 +265,7 @@ func door(id: String, title: String, z: float) -> void:
 		slit.position = Vector3(.27, .51, j * .09)
 	doors[id] = b
 	target(id, title, Vector3(0, 1.45, z + .18))
-	sign3(title.to_upper(), Vector3(0, 3.49, z + .13), 0, .0052)
+	plate("door_" + id, Vector3(0, 3.42, z + .1), Vector3.BACK, .3, .012 * sin(z * 3.1))
 
 
 func set_door(id: String, opened: bool, animate := false) -> void:
@@ -297,11 +298,10 @@ func observation() -> void:
 	target("band", "Read the wrist strip", Vector3(-2.07, .8, 8.72), true)
 	chair(2.7, 7.2, -.32)
 	fixture(-1., 8.3, 3.72, true)
-	sign3("04", Vector3(-2.28, 2.55, 5.13), 0, .019)
-	sign3("OBSERVATION", Vector3(-2.28, 1.9, 5.13), 0, .0046)
+	stencil("stencil_observation", Vector3(-2.28, 2.3, 5.1), Vector3.BACK, 1.5)
 	door("ward_door", "Observation release", 5)
-	sign3("RESIDENCE   ←", Vector3(-2.68, 2.55, -4.87), 0, .0067)
-	sign3("→   RECORDS", Vector3(2.7, 2.55, -4.87), 0, .0067)
+	plate("way_residence", Vector3(-2.68, 2.55, -4.9), Vector3.BACK, .26, .01)
+	plate("way_records", Vector3(2.7, 2.55, -4.9), Vector3.BACK, .26, -.006)
 	fixture(1.5, .8, 4.7, false, true)
 	cabinet(3.9, -3.85, 2)
 	chair(-3.4, 3.8, .24)
@@ -324,7 +324,7 @@ func records_and_residence() -> void:
 	target("transfer", "Examine the transfer slip", Vector3(-10.45, 1.0, 3.8), true)
 	sheet(-9.34, 3.8, .11, preload("res://assets/art/house-drawing.png"))
 	target("drawing", "Unfold the drawing", Vector3(-9.32, 1, 3.8), true)
-	sign3("06   /   RESIDENCE", Vector3(-10, 2.64, -4.87), 0, .008)
+	stencil("stencil_residence", Vector3(-10, 2.45, -4.9), Vector3.BACK, 1.8)
 	for i in 5:
 		cabinet(6.8 + i * 1.43, -4.35, 4 if i % 2 == 0 else 3)
 	table(10, 1.05, 2.6)
@@ -337,7 +337,7 @@ func records_and_residence() -> void:
 	terminal(12.55, -2.55)
 	target("survey", "Compare acoustic survey strips", Vector3(12.55, 1.34, -2.22))
 	fixture(10, .5, 4.18)
-	sign3("RECORDS  /  02", Vector3(10, 3.13, -4.87), 0, .01)
+	stencil("stencil_records", Vector3(10, 2.95, -4.9), Vector3.BACK, 1.9)
 	door("relay_door", "Coastal relay", -5)
 
 
@@ -348,7 +348,8 @@ func relay_and_gallery() -> void:
 	sheet(-2.6, -7.0, 0., preload("res://assets/art/records/diagram.jpg"))
 	target("diagram", "Read the supply schedule", Vector3(-2.6, 1, -7.0), true)
 	target("circuit", "Operate the distribution rack", Vector3(-1.15, 1.35, -13.52))
-	sign3("DISTRIBUTION", Vector3(-2.45, 2.93, -14.85), 0, .007)
+	plate("distribution", Vector3(-2.45, 2.93, -14.9), Vector3.BACK, .3, -.008)
+	plate("hazard_voltage", Vector3(-3.75, 2.25, -14.9), Vector3.BACK, .26, .02)
 	fixture(-.7, -10, 4.46, false, true)
 	door("gallery_door", "Walking gallery", -15)
 	terminal(3.55, -16.48)
@@ -406,7 +407,7 @@ func archive() -> void:
 	folded.rotation.z = PI
 	target("note", "Unfold the paper boat", Vector3(3.3, 1, -28.32), true)
 	chair(.65, -32.5, -.5)
-	sign3("ACCESSION  /  ECHO", Vector3(-4.67, 2.76, -31), PI / 2, .008)
+	stencil("stencil_archive", Vector3(-4.7, 2.6, -31), Vector3.RIGHT, 2.3)
 
 
 func set_dressing() -> void:

@@ -69,22 +69,22 @@ func title_view() -> void:
 	world_root.add_child(ward)
 	var lens := Camera3D.new()
 	world_root.add_child(lens)
-	# The title looks into the hall where one of them was covered and left.
-	lens.position = Vector3(1.3, 1.45, -4.3)
-	lens.look_at(Vector3(-3.1, .35, -3.2))
-	lens.fov = 48
+	# The title kneels close to the one they covered and left in the hall.
+	lens.position = Vector3(-.4, .62, -4.5)
+	lens.look_at(Vector3(-2.95, .22, -3.3))
+	lens.fov = 44
 	var drift := lens.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-	drift.tween_property(lens, "position", lens.position + Vector3(-.28, .05, -.2), 14.)
+	drift.tween_property(lens, "position", lens.position + Vector3(.2, .05, .12), 14.)
 	drift.tween_property(lens, "position", lens.position, 14.)
 	if RenderingServer.get_current_rendering_method() == "forward_plus" and file.settings.quality:
 		var optics := CameraAttributesPractical.new()
 		optics.dof_blur_far_enabled = true
-		optics.dof_blur_far_distance = 8.
-		optics.dof_blur_far_transition = 6.
+		optics.dof_blur_far_distance = 4.2
+		optics.dof_blur_far_transition = 3.
 		optics.dof_blur_amount = .13
 		lens.attributes = optics
 	lens.make_current()
-	sound.populate()
+	sound.populate(ward.casualty_spots)
 	apply_settings()
 
 
@@ -102,7 +102,7 @@ func begin(resume: bool) -> void:
 	world_root.add_child(ward)
 	player = preload("res://scenes/player/paloma.tscn").instantiate()
 	world_root.add_child(player)
-	sound.populate()
+	sound.populate(ward.casualty_spots)
 	player.position = file.position
 	player.yaw = file.yaw
 	player.model.rotation.y = file.yaw

@@ -148,6 +148,33 @@ def hinge() -> None:
     write("hinge", out, 0.05)
 
 
+def flies() -> None:
+    """A few flies working over something on the floor, coming and going; loops every 9 s."""
+    length = 9.0
+    rng = random.Random(13)
+    voices = [
+        {"f": rng.uniform(160, 240), "vib": rng.uniform(4, 9), "cycles": c, "shift": s}
+        for c, s in [(1, 0.0), (1, math.pi), (2, 0.0), (3, math.pi)]
+    ]
+    phases = [0.0] * len(voices)
+    noise = Noise(61)
+    out = []
+    for i in range(int(RATE * length)):
+        t = i / RATE
+        v = 0.0
+        for k, voice in enumerate(voices):
+            # Each fly is only present for part of the loop, silent at the seam.
+            env = max(0.0, math.sin(TAU * voice["cycles"] * t / length + voice["shift"])) ** 1.4
+            drift = 0.05 * math.sin(TAU * voice["cycles"] * 2 * t / length + k)
+            freq = voice["f"] * (1 + 0.025 * math.sin(TAU * voice["vib"] * t) + drift)
+            phases[k] += TAU * freq / RATE
+            ph = phases[k]
+            wing = math.sin(ph) + 0.62 * math.sin(2 * ph + 0.3) + 0.44 * math.sin(3 * ph) + 0.3 * math.sin(4 * ph + 1) + 0.18 * math.sin(5 * ph)
+            v += wing * env * (0.8 + 0.2 * math.sin(TAU * 3.1 * t + k))
+        out.append(v * 0.3 + noise.step(0.3, 0.01)[1] * 0.05)
+    write("flies", out, 0.02)
+
+
 def main() -> None:
     DEST.mkdir(parents=True, exist_ok=True)
     undertone()
@@ -155,6 +182,7 @@ def main() -> None:
     groan()
     knocks()
     hinge()
+    flies()
 
 
 if __name__ == "__main__":

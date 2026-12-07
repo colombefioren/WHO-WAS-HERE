@@ -39,6 +39,16 @@ Checked the same outfit on the standing, walking, sneaking, running and deep cro
 
 The Controls tab saves normal walking pace from 70% to 140%. At 100%, Paloma crosses 2.35 metres per second. Shift runs at 3.75 m/s and crouch moves at 0.90 m/s. Turns follow her actual ground movement, including when she slides along a wall. On leaving inspection, the shoulder offset eases out and her model reappears once the lens clears her head.
 
+## Ward surfaces, casualties and title
+
+The screen no longer carries film grain or lens fringing. Door and wayfinding signs are enamel plates fixed to the walls, and room names are stencilled paint, so the ward reads as a working facility. Paloma wears worn black lace-ups over charcoal socks.
+
+Every fabricated wall, beam, sill and cabinet has chamfered edges. One world-space shader ages the scanned surfaces with rising damp, water streaks, soot and standing water, and blends in a second sampling scale so the tiles do not visibly repeat. Indoor floors no longer reflect the sky's sun, and the ceiling lights no longer leave hard glints on glass and wet floors.
+
+The fallen staff have slack jaws, half-closed eyes, grey skin and soiled clothes. Blood has soaked through their clothes and through the sheet over the covered body, which now has a soiled linen texture. Flies circle each body and can be heard close by. A lamp sways on its cable above the covered body, and the title frames that body from a low position beside it. The children are still never shown.
+
+The case-file checks and the complete input walkthrough passed from the source tree after each change. Inspected rendered frames of every wing, the title, Paloma's shoes and close views of each body. The release ZIPs were not rebuilt.
+
 ## Known limitations
 
 - This release contains the first chapter. The medical rescue, mother’s consent, full-body transfer and three campaign endings are specified in the story bible for later milestones.

@@ -14,6 +14,7 @@ import pathlib
 import sys
 
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 
 ARGS = sys.argv[sys.argv.index("--") + 1 :]
@@ -99,6 +100,16 @@ POSES = {
     },
 }
 
+# The face after death: the jaw slack, the lids not quite closed (armature space, cm).
+DEAD_FACE = [
+    ("turn", "Bip01 MJaw", (0, 1, 0), 7),
+    ("shift", "Bip01 LEyeBlinkTop", (0, 0, -0.78)),
+    ("shift", "Bip01 REyeBlinkTop", (0, 0, -0.66)),
+    ("shift", "Bip01 LEyeBlinkBottom", (0, 0, 0.2)),
+    ("shift", "Bip01 REyeBlinkBottom", (0, 0, 0.2)),
+]
+RNG = np.random.default_rng(311)
+
 BODIES = [
     ("Medical_Male_03", "m153", "prone", "casualty_prone", False),
     ("Medical_Female_02", "f153", "seated", "casualty_seated", False),
@@ -132,8 +143,59 @@ def textures(folder: pathlib.Path) -> None:
                 pixels[i] = 1.0 - pixels[i]
             image.pixels = pixels
             image.colorspace_settings.name = "Non-Color"
+        elif "color" in name:
+            deathly(image, "opacity" in name, "head" in name)
         image.file_format = "JPEG"
         image.pack()
+
+
+def smooth_noise(h: int, w: int, cells: int) -> np.ndarray:
+    grid = RNG.random((cells + 1, cells + 1))
+    ys, xs = np.linspace(0, cells, h), np.linspace(0, cells, w)
+    y0, x0 = np.floor(ys).astype(int).clip(0, cells - 1), np.floor(xs).astype(int).clip(0, cells - 1)
+    fy, fx = (ys - y0)[:, None], (xs - x0)[None, :]
+    fy, fx = fy * fy * (3 - 2 * fy), fx * fx * (3 - 2 * fx)
+    a, b, c, d = grid[y0][:, x0], grid[y0][:, x0 + 1], grid[y0 + 1][:, x0], grid[y0 + 1][:, x0 + 1]
+    return a * (1 - fx) * (1 - fy) + b * fx * (1 - fy) + c * (1 - fx) * fy + d * fx * fy
+
+
+def deathly(image, hair: bool, head: bool) -> None:
+    """Drain the skin to a grey pallor with mottled lividity and blue lips; dirty the clothes."""
+    w, h = image.size
+    px = np.empty(w * h * 4, np.float32)
+    image.pixels.foreach_get(px)
+    rgba = px.reshape(h, w, 4)
+    rgb = rgba[..., :3]
+    if hair:
+        # Dark hair goes flat black in the ward's dim light: dust and grease keep it reading as hair.
+        rgb[:] = np.clip(rgb * 2.3 + 0.035, 0, 1)
+        image.pixels.foreach_set(rgba.ravel())
+        return
+    hi, lo = rgb.max(-1), rgb.min(-1)
+    sat = (hi - lo) / np.maximum(hi, 1e-4)
+    red_lead = (rgb[..., 0] >= rgb[..., 1]) & (rgb[..., 1] >= rgb[..., 2] * 0.85)
+    skin = red_lead & (sat > 0.12) & (sat < 0.75) & (hi > 0.18)
+    lips = skin & (sat > 0.42) & (rgb[..., 0] > rgb[..., 1] * 1.45)
+    mottle = 0.6 * smooth_noise(h, w, 9) + 0.4 * smooth_noise(h, w, 37)
+    grey = rgb.mean(-1, keepdims=True)
+    pallor = grey * np.array([0.9, 0.95, 0.97]) * 1.04
+    pallor = pallor * (1 - 0.22 * np.clip((mottle[..., None] - 0.55) * 3, 0, 1) * np.array([0.2, 0.55, 0.3]))
+    rgb[skin] = (rgb * 0.28 + pallor * 0.72)[skin]
+    rgb[lips] = (grey * np.array([0.62, 0.56, 0.66]))[lips]
+    if head:
+        # The hair painted on the scalp under the hair shell, lifted to match it.
+        scalp = ~skin & (hi < 0.3)
+        rgb[scalp] = np.clip(rgb * 2.0 + 0.03, 0, 1)[scalp]
+    # Clothes: dust, damp and handling marks from the days since.
+    cloth = ~skin
+    grime = smooth_noise(h, w, 14) * 0.6 + smooth_noise(h, w, 61) * 0.4
+    rgb[cloth] = (rgb * (0.74 + 0.26 * grime[..., None]) * np.array([0.97, 0.95, 0.9]))[cloth]
+    image.pixels.foreach_set(rgba.ravel())
+
+
+def shift(arm, pose_bone, delta) -> None:
+    bpy.context.view_layer.update()
+    pose_bone.matrix = Matrix.Translation(Vector(delta)) @ pose_bone.matrix
 
 
 def aim(arm, pose_bone, direction) -> None:
@@ -159,12 +221,21 @@ def build(avatar: str, code: str, pose: str, shroud: bool):
     textures(folder / "Textures")
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     mesh = next(o for o in bpy.data.objects if o.type == "MESH")
+    for material in mesh.data.materials:
+        if "opacity" in material.name:
+            # A little sheen so the hair catches what light there is.
+            material.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.5
     spec = POSES[pose]
     for name in ORDER:
         if name in spec["aim"]:
             aim(arm, arm.pose.bones[name], spec["aim"][name])
     for name, axis, degrees in spec["turn"]:
         turn(arm, arm.pose.bones[name], axis, degrees)
+    for kind, name, vector, *amount in DEAD_FACE:
+        if kind == "turn":
+            turn(arm, arm.pose.bones[name], vector, amount[0])
+        else:
+            shift(arm, arm.pose.bones[name], vector)
     # Relax the fingers into a loose curl.
     for pb in arm.pose.bones:
         if "Finger" in pb.name and not pb.name.endswith(("0", "01", "02")):
@@ -238,8 +309,18 @@ def drape(body) -> None:
         poly.use_smooth = True
     linen = bpy.data.materials.new("shroud_linen")
     linen.use_nodes = True
-    bsdf = linen.node_tree.nodes["Principled BSDF"]
-    bsdf.inputs["Base Color"].default_value = (0.42, 0.41, 0.37, 1)
+    tree = linen.node_tree
+    bsdf = tree.nodes["Principled BSDF"]
+    colour, creases = soiled_linen()
+    tex = tree.nodes.new("ShaderNodeTexImage")
+    tex.image = colour
+    tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    ntex = tree.nodes.new("ShaderNodeTexImage")
+    ntex.image = creases
+    nmap = tree.nodes.new("ShaderNodeNormalMap")
+    nmap.inputs["Strength"].default_value = 0.8
+    tree.links.new(ntex.outputs["Color"], nmap.inputs["Color"])
+    tree.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
     bsdf.inputs["Roughness"].default_value = 0.93
     sheet.data.materials.append(linen)
     bpy.data.objects.remove(floor)
@@ -253,6 +334,56 @@ def drape(body) -> None:
     bmesh.ops.delete(bm, geom=gone, context="VERTS")
     bm.to_mesh(body.data)
     bm.free()
+
+
+def packed(name: str, data: np.ndarray, colour: bool):
+    h, w = data.shape[:2]
+    image = bpy.data.images.new(name, w, h, alpha=False)
+    if not colour:
+        image.colorspace_settings.name = "Non-Color"
+    rgba = np.concatenate([data, np.ones((h, w, 1))], axis=-1)
+    image.pixels.foreach_set(np.ascontiguousarray(rgba, np.float32).ravel())
+    image.file_format = "JPEG"
+    image.pack()
+    return image
+
+
+def soiled_linen():
+    """A ward sheet left on a wet floor for days: greyed linen, floor water wicked up from
+    the hem, old tide-marked stains, a stitched hem and fine creases. Returns (albedo, normal)."""
+    n = 1024
+    v, u = np.mgrid[0:n, 0:n] / (n - 1)
+    noise = lambda cells: smooth_noise(n, n, cells)
+    rgb = np.ones((n, n, 3)) * np.array([0.33, 0.33, 0.315])
+    rgb *= (0.82 + 0.18 * noise(5))[..., None] * (0.93 + 0.07 * noise(40))[..., None]
+    # Old stains with darker tide lines at their edges.
+    blot = noise(6) * 0.55 + noise(19) * 0.3 + noise(55) * 0.15
+    inside = np.clip((blot - 0.6) / 0.03, 0, 1)
+    tide = np.exp(-(((blot - 0.6) / 0.008) ** 2))
+    rgb *= 1 - inside[..., None] * 0.16 * np.array([0.8, 0.92, 1.1])
+    rgb *= 1 - tide[..., None] * 0.22
+    # Water from the floor creeps up the hem, leaving a grey tide mark.
+    edge = np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v))
+    reach = 0.05 + 0.09 * noise(9)
+    wet = np.clip((reach - edge) / 0.025, 0, 1)
+    line = np.exp(-(((edge - reach) / 0.004) ** 2))
+    rgb *= 1 - wet[..., None] * 0.38 * np.array([1.0, 0.95, 0.88])
+    rgb *= 1 - line[..., None] * 0.3
+    # Grit and floor dirt pressed into it.
+    specks = (RNG.random((n, n)) > 0.9965) * RNG.random((n, n))
+    rgb *= 1 - specks[..., None] * 0.6
+    # A stitched hem a few centimetres in from each edge.
+    hem = np.exp(-(((edge - 0.012) / 0.0025) ** 2))
+    stitch = hem * (np.sin((u + v) * n * 1.4) > 0.2)
+    rgb *= 1 - hem[..., None] * 0.1 - stitch[..., None] * 0.12
+    # Creases: ridged noise at a few sizes, plus the hem's raised fold.
+    height = sum(w * (1 - np.abs(2 * noise(c) - 1)) ** 3 for c, w in ((12, 0.6), (28, 0.3), (70, 0.1)))
+    height += hem * 0.6
+    gy, gx = np.gradient(height)
+    normal = np.stack([-gx * 9, -gy * 9, np.ones_like(height)], axis=-1)
+    normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
+    # Blender image rows run bottom-up, matching the v axis here; OpenGL green points along +v.
+    return packed("shroud_linen", np.clip(rgb, 0, 1), True), packed("shroud_creases", normal * 0.5 + 0.5, False)
 
 
 def preview(name: str) -> None:
