@@ -81,7 +81,8 @@ func sky_and_sea() -> void:
 	environment.ssr_max_steps = 48
 	environment.ssr_fade_in = .2
 	environment.ssr_depth_tolerance = .3
-	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	# Indoors nothing should mirror the open sky: wet floors reflect only what SSR finds.
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("6f7f80")
 	environment.fog_density = .008
