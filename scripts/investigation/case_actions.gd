@@ -11,6 +11,8 @@ func interact(id: String) -> void:
 		return
 	if game.chapter.entries.has(id):
 		if game.ward.targets[id].detail and not game.player.first:
+			if game.player.observer:
+				game.set_feed(false)
 			game.player.perspective(true)
 			game.ui.say("A closer look.   [ E ]  Examine", 3)
 			return
