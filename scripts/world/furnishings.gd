@@ -68,10 +68,23 @@ func sheet(x: float, z: float, angle := 0., texture: Texture2D = preload("res://
 	print_mesh.rotation.y = angle
 
 
-func fixture(x: float, z: float, h: float, warm := false) -> void:
+## A ceiling tube. An unstable one is wired to a failing starter and stutters.
+func fixture(x: float, z: float, h: float, warm := false, unstable := false) -> void:
 	box(Vector3(x, h, z), Vector3(1.48, .18, .34), "iron")
-	box(Vector3(x, h - .105, z), Vector3(1.28, .04, .19), "lamp" if warm else "tube")
-	light(Vector3(x, h - .32, z), Color("ffcb95") if warm else Color("c4dcd6"), 1.45, 8.8, true)
+	var lamp := light(Vector3(x, h - .32, z), Color("ffcb95") if warm else Color("c4dcd6"), 1.45, 8.8, true)
+	if not unstable:
+		box(Vector3(x, h - .105, z), Vector3(1.28, .04, .19), "lamp" if warm else "tube")
+		return
+	var glass := MeshInstance3D.new()
+	glass.mesh = box_mesh
+	glass.material_override = mats["lamp" if warm else "tube"]
+	glass.scale = Vector3(1.28, .04, .19)
+	add_child(glass)
+	glass.position = Vector3(x, h - .105, z)
+	var starter := preload("res://scripts/world/flicker.gd").new()
+	starter.lamp = lamp
+	starter.glass = glass
+	add_child(starter)
 
 
 func poster(texture: Texture2D, p: Vector3, s: Vector2, angle := 0.) -> void:

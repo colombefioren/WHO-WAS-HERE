@@ -2,6 +2,8 @@ extends Node
 ## Drives an unstable light: a failing tube stutters, an emergency beacon pulses.
 
 var lamp: Light3D
+## Optional emissive tube, hidden whenever the lamp drops out.
+var glass: Node3D
 var pulse := false
 var base := -1.
 var clock := 0.
@@ -32,3 +34,5 @@ func _process(dt: float) -> void:
 	else:
 		lamp.light_energy = base * rng.randf_range(.75, 1.) if rng.randf() < .3 else base
 		hold = rng.randf_range(.03, .9)
+	if is_instance_valid(glass):
+		glass.visible = lamp.light_energy > base * .3

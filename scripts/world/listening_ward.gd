@@ -68,12 +68,12 @@ func sky_and_sea() -> void:
 	sky.sky_material = sky_mat
 	environment.sky = sky
 	environment.background_mode = Environment.BG_SKY
-	environment.background_energy_multiplier = .34
+	environment.background_energy_multiplier = .22
 	environment.sky_rotation.y = -1.5
 	environment.background_color = Color("849493")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("a1b0b3")
-	environment.ambient_light_energy = .2
+	environment.ambient_light_energy = .15
 	environment.glow_enabled = true
 	environment.glow_intensity = .55
 	environment.glow_bloom = .04
@@ -83,10 +83,10 @@ func sky_and_sea() -> void:
 	environment.ssr_depth_tolerance = .3
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	environment.fog_enabled = true
-	environment.fog_light_color = Color("9daead")
-	environment.fog_density = .005
+	environment.fog_light_color = Color("6f7f80")
+	environment.fog_density = .008
 	environment.fog_sky_affect = .36
-	environment.volumetric_fog_density = .012
+	environment.volumetric_fog_density = .02
 	environment.volumetric_fog_sky_affect = .24
 	environment.volumetric_fog_albedo = Color("bccbd0")
 	environment.volumetric_fog_anisotropy = .3
@@ -95,14 +95,18 @@ func sky_and_sea() -> void:
 	environment.ssao_radius = .7
 	environment.ssao_intensity = 2.0
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# Storm light drained of colour: the ward should feel cold before anything is found.
+	environment.adjustment_enabled = true
+	environment.adjustment_saturation = .74
+	environment.adjustment_contrast = 1.07
 	var w := WorldEnvironment.new()
 	w.environment = environment
 	add_child(w)
 	sunlight = DirectionalLight3D.new()
 	add_child(sunlight)
 	sunlight.rotation_degrees = Vector3(-28, -48, 0)
-	sunlight.light_color = Color("e3e5d8")
-	sunlight.light_energy = 1.88
+	sunlight.light_color = Color("cfd8d6")
+	sunlight.light_energy = 1.25
 	sunlight.light_volumetric_fog_energy = .58
 	sunlight.shadow_enabled = true
 	sunlight.directional_shadow_max_distance = 85
@@ -298,7 +302,7 @@ func observation() -> void:
 	door("ward_door", "Observation release", 5)
 	sign3("RESIDENCE   ←", Vector3(-2.68, 2.55, -4.87), 0, .0067)
 	sign3("→   RECORDS", Vector3(2.7, 2.55, -4.87), 0, .0067)
-	fixture(1.5, .8, 4.7)
+	fixture(1.5, .8, 4.7, false, true)
 	cabinet(3.9, -3.85, 2)
 	chair(-3.4, 3.8, .24)
 	chair(-2.5, 3.9, .04)
@@ -345,7 +349,7 @@ func relay_and_gallery() -> void:
 	target("diagram", "Read the supply schedule", Vector3(-2.6, 1, -7.0), true)
 	target("circuit", "Operate the distribution rack", Vector3(-1.15, 1.35, -13.52))
 	sign3("DISTRIBUTION", Vector3(-2.45, 2.93, -14.85), 0, .007)
-	fixture(-.7, -10, 4.46)
+	fixture(-.7, -10, 4.46, false, true)
 	door("gallery_door", "Walking gallery", -15)
 	terminal(3.55, -16.48)
 	target("observer", "Link to observer 02", Vector3(3.55, 1.4, -16.13))
@@ -382,7 +386,7 @@ func relay_and_gallery() -> void:
 
 
 func archive() -> void:
-	fixture(-1.2, -32, 4.35, true)
+	fixture(-1.2, -32, 4.35, true, true)
 	for x in [-3.9, -2.7, 3.8]:
 		cabinet(x, -34.2)
 	table(-2.8, -30.2)

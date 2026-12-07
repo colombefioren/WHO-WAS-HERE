@@ -80,6 +80,7 @@ func title_view() -> void:
 		optics.dof_blur_amount = .13
 		lens.attributes = optics
 	lens.make_current()
+	sound.populate()
 	apply_settings()
 
 
