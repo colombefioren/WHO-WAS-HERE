@@ -207,7 +207,7 @@ func credits() -> void:
 	label(content, "A game by Colombe Fioren\nBuilt with Godot Engine 4.5.1", MONO, 19, BONE, true)
 	label(
 		content,
-		"Institution and soundscape by Colombe Fioren. Scanned objects, surfaces and sky from Poly Haven. Paloma and her movement adapted from Microsoft Rocketbox.",
+		"Institution and soundscape by Colombe Fioren. Scanned objects, surfaces and sky from Poly Haven and its contributors (CC0). Paloma, her movement and the ward's fallen staff adapted from Microsoft Rocketbox (MIT).",
 		MONO,
 		16,
 		PALE,
