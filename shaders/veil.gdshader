@@ -1,6 +1,6 @@
 shader_type canvas_item;
-// Behind every menu: the world blurred and pushed into the dark, grain crawling over it,
-// and a weak light that occasionally falters.
+// Behind every menu: the world blurred and pushed into the dark, under a weak light
+// that occasionally falters.
 uniform sampler2D view : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 uniform float depth = .72;
 uniform float blur = 2.6;
@@ -19,6 +19,5 @@ void fragment() {
 	float sag = step(.93, hash(vec2(tick, 3.1))) * .35;
 	float vignette = smoothstep(.95, .18, length(p * vec2(1.1, 1.35)));
 	col *= (1. - depth) * vignette * (1. - sag) + .015;
-	col += (hash(floor(FRAGCOORD.xy * .5) + floor(TIME * 16.)) - .5) * .05;
 	COLOR = vec4(max(col, 0.), 1.);
 }

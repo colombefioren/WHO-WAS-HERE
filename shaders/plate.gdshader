@@ -1,13 +1,9 @@
 shader_type canvas_item;
 // The in-game lens: a heavy vignette that slowly breathes, colour fringing toward
-// the edges, crushed cold shadows and coarse film grain.
+// the edges and crushed cold shadows. No grain: nothing crawls over the scene.
 uniform sampler2D view : hint_screen_texture, repeat_disable, filter_linear;
 uniform float observer = 0.0;
 uniform float dread = 1.0;
-
-float grain(vec2 p, float t) {
-	return fract(sin(dot(p + t, vec2(12.9898, 78.233))) * 43758.5453) - .5;
-}
 
 void fragment() {
 	vec2 p = UV - .5;
@@ -27,9 +23,7 @@ void fragment() {
 	col = (col - .26) * contrast + .26;
 	float breath = .5 + .5 * sin(TIME * .55);
 	float vignette = 1. - (.46 + .05 * breath * dread) * smoothstep(.12, .62, length(p * vec2(1.05, 1.25)));
-	float t = floor(TIME * 18.);
-	float n = grain(floor(FRAGCOORD.xy * .5), t);
-	col = col * vignette + n * (.032 + .02 * dread) * (1. + observer * 1.2);
+	col *= vignette;
 	col *= 1. - observer * .065 * (.5 + .5 * cos(FRAGCOORD.y * 3.14159));
 	COLOR = vec4(max(col, 0.), 1.);
 }
