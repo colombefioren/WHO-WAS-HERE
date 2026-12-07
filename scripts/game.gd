@@ -69,9 +69,7 @@ func title_view() -> void:
 		optics.dof_blur_amount = .13
 		lens.attributes = optics
 	lens.make_current()
-	var advanced := RenderingServer.get_current_rendering_method() == "forward_plus"
-	ward.environment.volumetric_fog_enabled = advanced and file.settings.quality
-	ward.environment.tonemap_exposure = file.settings.brightness
+	apply_settings()
 
 
 func begin(resume: bool) -> void:
@@ -207,16 +205,19 @@ func option(key: String, value: Variant) -> void:
 func apply_settings() -> void:
 	sound.mix(file.settings)
 	get_viewport().scaling_3d_scale = 1.0 if file.settings.quality else .72
+	if not is_instance_valid(ward):
+		return
+	# The title backdrop previews brightness and fog as soon as they change.
+	var advanced := RenderingServer.get_current_rendering_method() == "forward_plus"
+	ward.environment.tonemap_exposure = file.settings.brightness
+	ward.environment.volumetric_fog_enabled = file.settings.quality and advanced
 	if not is_instance_valid(player):
 		return
 	player.sensitivity = file.settings.sensitivity
 	player.invert = file.settings.invert
 	player.reduced = not file.settings.motion
-	ward.environment.tonemap_exposure = file.settings.brightness
 	ward.sunlight.directional_shadow_max_distance = 85 if file.settings.quality else 32
 	player.torch.shadow_enabled = file.settings.quality
-	var advanced := RenderingServer.get_current_rendering_method() == "forward_plus"
-	ward.environment.volumetric_fog_enabled = file.settings.quality and advanced
 	ward.environment.ssao_enabled = file.settings.quality and advanced
 	ward.weather.visible = file.settings.quality
 

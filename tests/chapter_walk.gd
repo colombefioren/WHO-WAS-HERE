@@ -100,6 +100,12 @@ func run() -> void:
 	await process_frame
 	require(game.ui.mode == "title", "Title")
 	await snap("01-title")
+	var saved_brightness: float = game.file.settings.brightness
+	game.file.settings.brightness = 1.4
+	game.apply_settings()
+	require(is_equal_approx(game.ward.environment.tonemap_exposure, 1.4), "Title previews brightness")
+	game.file.settings.brightness = saved_brightness
+	game.apply_settings()
 	click("Settings")
 	click("Sound")
 	click("Controls")
