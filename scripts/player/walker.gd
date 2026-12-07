@@ -21,7 +21,6 @@ var reduced := false
 var pitch := -.13
 var yaw := 0.0
 var shoulder_offset := .29
-var step_time := 0.
 signal footfall(speed: float)
 
 
@@ -37,6 +36,8 @@ func _ready() -> void:
 	hull.position.y = .845
 	add_child(hull)
 	add_child(model)
+	# Steps sound as her heels land in the animation, whatever her pace.
+	model.footfall.connect(func() -> void: footfall.emit(Vector2(velocity.x, velocity.z).length()))
 	add_child(pivot)
 	pivot.position.y = 1.49
 	pivot.add_child(arm)
@@ -113,8 +114,3 @@ func _physics_process(dt: float) -> void:
 	# The spring arm may be shortened by a wall when leaving inspection view.
 	var clearance := .26 if model.visible else .38
 	model.visible = observer or (not first and camera.position.z >= clearance)
-	step_time += dt * speed
-	var step_length := .64 if crouched else (1.27 if speed >= 2.55 else .77)
-	if step_time >= step_length:
-		step_time -= step_length
-		footfall.emit(speed)
