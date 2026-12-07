@@ -3,8 +3,6 @@ const Rack = preload("res://scripts/puzzles/glasshouse.gd")
 
 const STATIONS := {
 	"calls": "calls",
-	"circuit": "circuit",
-	"comparator": "survey",
 	"splicer": "splicer",
 	"contact": "lightframe",
 	"rinse": "rinse",
@@ -27,20 +25,10 @@ static func lead(file, observer: bool, mode := "play") -> String:
 		return "release"
 	if not s.get("met_bell"):
 		return "bell"
-	if not s.get("route"):
-		if "transfer" not in e:
-			return "transfer"
-		if mode == "compare" and "shutter" in e and not s.get("contradiction"):
-			return "pair"
-		if "surf" not in e:
-			return "surf"
-		if "shutter" not in e:
-			return "shutter"
-		if "ductprint" not in e:
-			return "survey"
-		return "destination" if s.get("contradiction") else "pair"
 	if not s.get("power"):
-		return "diagram" if "diagram" not in e else "circuit"
+		return power_lead(file)
+	if not s.get("power_call"):
+		return "radio_call"
 	if not s.get("gallery"):
 		if "index" not in e:
 			return "index"
@@ -62,6 +50,24 @@ static func lead(file, observer: bool, mode := "play") -> String:
 	if not s.get("weighed"):
 		return "balance"
 	return "lightframe"
+
+
+## The way to the generator: force the relay door, make a light, then fuse, dryer and starter.
+static func power_lead(file) -> String:
+	var s: Dictionary = file.stages
+	if not s.get("relay_door"):
+		if file.carries("crowbar"):
+			return "lever"
+		if s.get("case_broken"):
+			return "crowbar"
+		return "case" if file.carries("extinguisher") else "extinguisher"
+	if not file.carries("torch"):
+		return "combine" if file.carries("batteries") else "batteries"
+	if not s.get("fuse_in"):
+		return "board" if file.carries("fuse") else "fuse"
+	if not s.get("dryer_off"):
+		return "dryer"
+	return "generator"
 
 
 static func direct_step(key: String, file, default_text: String) -> String:
@@ -90,16 +96,6 @@ static func direct_step(key: String, file, default_text: String) -> String:
 			"Clear the pans. Click %s once for the left pan and %s twice for the right. Release the beam. The glass is on the heavier side, or off both pans if level."
 			% [" and ".join(left), " and ".join(right)]
 		)
-	if key == "circuit":
-		var changes := PackedStringArray()
-		for i in 3:
-			if bool(file.circuits[i]) != (i < 2):
-				changes.append(("turn on " if i < 2 else "turn off ") + ["Imaging head", "Latch coil", "Drying cabinet"][i])
-		if changes.is_empty():
-			return "Choose Energize the line."
-		var steps := ", then ".join(changes)
-		return steps.left(1).to_upper() + steps.substr(1) + ". Choose Energize the line."
-
 	if key == "lightframe":
 		var selected := int(file.stages.get("glass_sheet", 0))
 		if selected != 1:

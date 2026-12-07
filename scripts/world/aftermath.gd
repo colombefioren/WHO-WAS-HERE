@@ -9,6 +9,8 @@ const Sway = preload("res://scripts/world/sway.gd")
 var rng := RandomNumberGenerator.new()
 ## Where the dead lie, for the soundscape's flies.
 var casualty_spots: Array[Vector3] = []
+## The relay's red alarm beacon, which only turns once the generator is running.
+var alarm_beacon: OmniLight3D
 
 
 func aftermath(relay_shutter: Node3D) -> void:
@@ -257,7 +259,7 @@ func records_disorder() -> void:
 
 
 func relay_collapse() -> void:
-	# A section of the service ceiling came down over the west windows.
+	# A section of the service ceiling came down against the west wall.
 	var centre := Vector3(-3.3, 0, -10.6)
 	for i in 3:
 		var slab := Vector3(rng.randf_range(1.1, 1.6), .16, rng.randf_range(.8, 1.3))
@@ -272,9 +274,9 @@ func relay_collapse() -> void:
 	scan("cardboard_box_01", Vector3(4.0, 0, -12.4), .1)
 	scan("cardboard_box_01", Vector3(4.3, 0, -11.8), 1.2, .9)
 	scan("plastic_crate_01", Vector3(-3.95, 0, -13.9), .5)
-	var lamp := light(Vector3(.6, 3.9, -12.6), Color("ff4a32"), 1.4, 6.5)
+	alarm_beacon = light(Vector3(.6, 3.9, -12.6), Color("ff4a32"), 1.4, 6.5)
 	var beacon := Flicker.new()
-	beacon.lamp = lamp
+	beacon.lamp = alarm_beacon
 	beacon.pulse = true
 	add_child(beacon)
 

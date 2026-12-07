@@ -2,6 +2,8 @@ extends "res://scripts/ui/casebook.gd"
 ## The objects Paloma carries: choosing one to use on a fitting, and reading about each.
 const Story = preload("res://scripts/investigation/ward_script.gd")
 var fitting := ""
+## What happened the last time two carried objects were tried together.
+var carried_note := ""
 
 
 ## Lists everything Paloma carries so the player can choose what to try on a fitting.
@@ -31,6 +33,7 @@ func carried_pages(left: VBoxContainer, right: VBoxContainer) -> void:
 			Story.ITEMS[item][0],
 			func():
 				open_item = item
+				carried_note = ""
 				notebook()
 		)
 		if item == open_item:
@@ -41,6 +44,14 @@ func carried_pages(left: VBoxContainer, right: VBoxContainer) -> void:
 		label(right, "Carried", ITALIC, 20, Color("70513c"))
 		label(right, Story.ITEMS[open_item][0], SERIF, 33, INK, true)
 		label(right, Story.ITEMS[open_item][1], SERIF, 23, INK, true)
+		var others: Array = carried.filter(func(other): return other != open_item)
+		if not others.is_empty():
+			label(right, "Try it with…", ITALIC, 20, Color("70513c"))
+		for other in others:
+			var first: String = open_item
+			button(right, "Use it with: " + Story.ITEMS[other][0], func(): game.actions.combine(first, other))
+		if not carried_note.is_empty():
+			label(right, carried_note, ITALIC, 22, Color("60452e"), true)
 	else:
 		label(right, "Anything I pick up goes here. When something needs a tool, I try what I carry on it.", ITALIC, 23, INK, true)
 	rule(right, Color("76664f88"))

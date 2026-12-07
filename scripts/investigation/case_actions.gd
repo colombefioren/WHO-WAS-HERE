@@ -1,15 +1,40 @@
 extends RefCounted
 ## Interpret discoveries and operate the ward on behalf of the current session.
 const Story = preload("res://scripts/investigation/ward_script.gd")
+## What can be found or worked in the coastal relay, which is black until the generator runs.
+const RELAY := ["price", "price_note", "fuse_board", "dryer_switch", "generator"]
 var game
 
 
 func interact(id: String) -> void:
 	if id.is_empty():
 		return
+	if id in RELAY and not lit():
+		game.ui.say("It's too dark in here to see what I'm doing. I need a light.", 4)
+		return
 	if id in game.ward.pickups:
 		take(id)
 		return
+	match id:
+		"fire_case":
+			fire_case()
+			return
+		"fuse_board":
+			if game.file.stages.get("fuse_in"):
+				game.ui.say("The fuse is in. The board needs the generator running.")
+			else:
+				offer("fuse_board")
+			return
+		"dryer_switch":
+			dryer_switch()
+			return
+		"generator":
+			start_generator()
+			return
+		"surf":
+			if "surf" in game.file.evidence:
+				tape_player()
+				return
 	if id == "release_panel":
 		call_bell()
 		release()
@@ -41,10 +66,13 @@ func interact(id: String) -> void:
 			call_bell()
 		if id == "surf":
 			game.sound.play("room_tone", "Dialogue", -3)
-		if id == "reel" and not "Three tape strips" in game.file.inventory:
-			game.file.inventory.append("Three tape strips")
+			label_tape()
+		if id == "price":
+			game.file.carry("fuse")
 		game.checkpoint()
 		game.ui.read_entry(id)
+		if id == "price":
+			game.ui.later(Story.ITEMS.fuse[2] + "   [I] Carried", 6)
 		return
 	if id == "ward_door":
 		call_bell()
@@ -53,18 +81,18 @@ func interact(id: String) -> void:
 		else:
 			game.ui.say("Locked. The lamp over the door is red. There's a release panel on the wall beside it.")
 		return
+	if id == "relay_door":
+		offer("relay_door")
+		return
 	if id in game.ward.doors:
-		var gate: String = {
-			"relay_door": "route", "gallery_door": "power", "archive_door": "gallery", "glass_door": "glass_started"
-		}[id]
+		var gate: String = {"gallery_door": "power_call", "archive_door": "gallery", "glass_door": "glass_started"}[id]
 		if game.file.stages.get(gate):
 			open_door(id)
 		else:
 			game.ui.say(
 				{
 					"glass_door": "A return lead runs from this shutter to the accession recorder.",
-					"relay_door": "Three routes branch behind this shutter. The records may tell me which to release.  [Tab]",
-					"gallery_door": "The camera release is on the dead line.",
+					"gallery_door": "Locked down, and no power to the motor. Bell can work the doors from her desk once the generator runs.",
 					"archive_door": "Three floor contacts. The observer must witness them in sequence."
 				}[id]
 			)
@@ -91,18 +119,6 @@ func interact(id: String) -> void:
 				game.ui.say("The frame needs the specimen and the seed envelope. There’s a workbench on either side.")
 		"station":
 			game.ui.recorder_station()
-		"survey":
-			if not "surf" in game.file.evidence:
-				game.ui.say("This machine compares a field recording against the building survey. I need a field recording.")
-			else:
-				game.ui.monitor_note = ""
-				game.ui.comparator()
-		"circuit":
-			if game.file.stages.get("power"):
-				game.ui.say("The observation line is holding at three amps.")
-			else:
-				game.ui.machine_note = ""
-				game.ui.circuitry()
 		"observer":
 			if not "index" in game.file.evidence:
 				game.ui.say("A walking test on the opposite table explains this camera.")
@@ -129,6 +145,119 @@ func call_bell() -> void:
 	game.ui.later("The intercom by the door is buzzing. Someone is calling.")
 
 
+## Whether Paloma can see in the relay: the generator lights it, or her torch is on.
+func lit() -> bool:
+	return game.file.stages.get("power", false) or game.player.torch.visible
+
+
+## The fire point: break the glass with something heavy, then take the crowbar.
+func fire_case() -> void:
+	var s: Dictionary = game.file.stages
+	if s.get("took_crowbar"):
+		game.ui.say("The fire point is empty. I took the crowbar.")
+	elif s.get("case_broken"):
+		take("crowbar")
+		game.ward.set_fire_point(true, true)
+	else:
+		offer("fire_case")
+
+
+## Mara's tape player: once her tape has been heard, its batteries can come out.
+func tape_player() -> void:
+	if game.file.stages.get("took_batteries"):
+		game.ui.say("The tape player is empty. I took its batteries.")
+		return
+	take("batteries")
+	label_tape()
+
+
+## Names the tape player for what Paloma can still do with it.
+func label_tape() -> void:
+	var s: Dictionary = game.file.stages
+	var heard: bool = "surf" in game.file.evidence
+	game.ward.targets["surf"].name = (
+		"Mara's tape player, empty" if s.get("took_batteries") else ("Take the batteries out of the tape player" if heard else "Play Mara's tape")
+	)
+
+
+## The dryer's isolator: off keeps its flooded socket out of the line.
+func dryer_switch() -> void:
+	var s: Dictionary = game.file.stages
+	if s.get("power"):
+		game.ui.say("Price was right about the socket. It stays off.")
+		return
+	s["dryer_off"] = not s.get("dryer_off", false)
+	game.ward.set_dryer(not s.dryer_off)
+	game.sound.located("latch", game.ward.targets["dryer_switch"].pos, "Effects", -12)
+	game.checkpoint()
+	if s.dryer_off:
+		game.ui.say("The lever drops to OFF. The drying cabinet is cut off from the line.", 5)
+	else:
+		game.ui.say("The lever snaps up to ON.", 4)
+
+
+## The starter: nothing without the main fuse, a short while the flooded dryer is on, power otherwise.
+func start_generator() -> void:
+	var s: Dictionary = game.file.stages
+	var at: Vector3 = game.ward.targets["generator"].pos
+	if s.get("power"):
+		game.ui.say("The generator is running. I can feel it through the floor.")
+		return
+	if not s.get("fuse_in"):
+		game.sound.located("latch", at, "Effects", -8)
+		game.ui.say(
+			"I pull the cord. The engine turns over and coughs, but nothing on the line comes alive. The MAIN FUSE holder on the middle rack is empty.", 7
+		)
+		return
+	if not s.get("dryer_off"):
+		var cranking: AudioStreamPlayer3D = game.sound.located("generator", at, "Effects", -6)
+		game.get_tree().create_timer(1.2).timeout.connect(
+			func():
+				if is_instance_valid(cranking):
+					cranking.stop()
+					cranking.queue_free()
+				if is_instance_valid(game.ward):
+					game.ward.spark_burst()
+					game.sound.located("spark", game.ward.dryer_socket, "Effects", -3)
+		)
+		s["shorted"] = true
+		game.checkpoint()
+		game.ui.say(
+			"The engine catches. Then a bang from the drying cabinet: sparks spray out of its flooded socket and the engine dies. The breaker threw it out.", 8
+		)
+		return
+	s["power"] = true
+	game.ward.set_power(true)
+	game.sound.located("generator", at, "Effects", -4)
+	game.run_engine()
+	game.get_tree().create_timer(2.4).timeout.connect(func(): game.sound.play("alarm", "Effects", -17))
+	game.checkpoint()
+	game.call_clock = 6.
+	game.ui.say("The engine catches and holds. The light above me buzzes, flickers and stays on. Somewhere far off, an alarm starts.", 7)
+
+
+## Tries two carried objects together.
+func combine(first: String, second: String) -> void:
+	var pair := [first, second]
+	pair.sort()
+	var key := "+".join(pair)
+	if not Story.COMBOS.has(key):
+		game.ui.carried_note = "Those don't go together."
+		game.ui.notebook()
+		return
+	var made: Array = Story.COMBOS[key]
+	game.file.use_up(first)
+	game.file.use_up(second)
+	game.file.carry(made[0])
+	game.ui.open_item = made[0]
+	game.ui.carried_note = made[1]
+	game.sound.play("pickup", "Effects", -8)
+	if made[0] == "torch":
+		game.player.torch.visible = true
+	game.checkpoint()
+	game.ui.notebook()
+
+
 ## A condition from a conversation: seen:<record>, has:<object> or stage:<flag>.
 func holds(condition: String) -> bool:
 	var kind := condition.get_slice(":", 0)
@@ -151,18 +280,23 @@ func effect(id: String) -> void:
 			game.ring_intercom(false)
 		"give_radio":
 			game.file.carry("radio")
+			game.file.carry("dead_torch")
 			game.file.stages["met_bell"] = true
 			game.sound.play("pickup", "Effects", -8)
+		"open_gallery":
+			game.file.stages["power_call"] = true
+			open_door("gallery_door")
 	game.checkpoint()
 
 
 ## Picks up an object and hides it from the room.
 func take(id: String) -> void:
 	game.file.carry(id)
-	game.ward.pickups[id].visible = false
+	if game.ward.pickups.has(id):
+		game.ward.pickups[id].visible = false
 	game.sound.play("pickup", "Effects", -7)
 	game.checkpoint()
-	game.ui.say(Story.ITEMS[id][2] + "   [Tab] Notebook  ·  Carried", 5)
+	game.ui.say(Story.ITEMS[id][2] + "   [I] Carried", 5)
 
 
 ## The observation release: the cover needs a tool, then the handle lets the door go.
@@ -194,68 +328,40 @@ func apply(item: String, fitting: String) -> void:
 		game.ui.use_on(fitting, rule.wrong)
 		return
 	game.ui.play()
+	var at: Vector3 = game.ward.targets[fitting].pos
+	game.file.use_up(item)
 	match fitting:
 		"release_panel":
-			game.file.use_up("spoon")
 			game.file.stages["panel_open"] = true
 			game.ward.set_release(true, false)
-			game.sound.located("unscrew", game.ward.targets["release_panel"].pos, "Effects", -4)
+			game.sound.located("unscrew", at, "Effects", -4)
 			game.ui.say("Four screws, one at a time. The cover drops away. Behind it is a red handle.", 6)
+		"fire_case":
+			game.file.stages["case_broken"] = true
+			game.ward.set_fire_point(true, false)
+			game.sound.located("smash", at, "Effects", -4)
+			game.ui.say("I swing the extinguisher into the glass. It bursts across the floor. I leave the extinguisher there; it has done its job.", 6)
+		"relay_door":
+			game.sound.located("pry", at, "Effects", -3)
+			open_door("relay_door", false)
+			game.ui.say(
+				"I jam the crowbar into the gap and lean on it with all my weight. The door grinds along its track. I leave the bar wedged in so it can't roll shut.",
+				7
+			)
+		"fuse_board":
+			game.file.stages["fuse_in"] = true
+			game.ward.fuse_carrier.visible = true
+			game.sound.located("latch", at, "Effects", -10)
+			game.ui.say("The fuse clicks into its holder. The board stays dark: the generator still has to run.", 6)
 	game.checkpoint()
 
 
-func open_door(id: String) -> void:
+func open_door(id: String, motor := true) -> void:
 	game.file.stages[id] = true
 	game.ward.set_door(id, true, true)
-	game.sound.located("shutter", game.ward.targets[id].pos, "Effects", -6)
+	if motor:
+		game.sound.located("shutter", game.ward.targets[id].pos, "Effects", -6)
 	game.checkpoint()
-
-
-func validate_pair(ids: Array) -> void:
-	if game.reason.contradiction(ids):
-		game.file.links = ids.duplicate()
-		game.file.stages["contradiction"] = true
-		game.checkpoint()
-		game.ui.comparison_note = "A sealed room cannot receive a child. Where did the recorder go instead?"
-		game.ui.destinations()
-	else:
-		game.ui.comparison_note = "Both observations could be true at once. One record must physically rule out the other."
-		game.ui.compare()
-
-
-func route_answer(dest: String) -> void:
-	if not "surf" in game.file.evidence:
-		game.ui.comparison_note = "I need to hear Mara's bedside reel before I can place her."
-	elif not "ductprint" in game.file.evidence:
-		game.ui.comparison_note = "It sounds like water. I can identify the actual duct by comparing the bedside tape with the acoustic survey desk in Records."
-	elif dest != "The coastal listening ward":
-		game.ui.comparison_note = "That room has no open seawater duct. The tide is present on the 18:15 reel."
-	else:
-		game.file.stages["route"] = true
-		game.ui.play()
-		open_door("relay_door")
-		game.ui.say("Sea in the duct. They took her west of the quiet rooms. The coastal relay is open.")
-		return
-	game.ui.destinations()
-
-
-func flip_circuit(i: int) -> void:
-	game.file.circuits[i] = not game.file.circuits[i]
-	game.ui.machine_note = ""
-	game.sound.play("relay", "Effects", -11)
-	game.checkpoint()
-	game.ui.circuitry()
-
-
-func energize() -> void:
-	game.ui.machine_note = game.reason.routing(game.file.circuits)
-	if not game.ui.machine_note.is_empty():
-		game.ui.circuitry()
-		return
-	game.file.stages["power"] = true
-	game.ui.play()
-	open_door("gallery_door")
-	game.ui.say("One circuit to see her. One to let her out.")
 
 
 func test_tape(selected: Array) -> void:
@@ -269,16 +375,6 @@ func test_tape(selected: Array) -> void:
 	game.checkpoint()
 	game.sound.play("coda", "Music", -4)
 	game.ui.finale()
-
-
-func match_duct(index: int) -> void:
-	if index != 1:
-		game.ui.monitor_note = "The first marks can be aligned, but the later impacts drift apart. Compare the spacing."
-		game.ui.comparator()
-		return
-	game.file.add_evidence("ductprint")
-	game.checkpoint()
-	game.ui.read_entry("ductprint")
 
 
 func record_own(words: String) -> void:
@@ -300,9 +396,13 @@ func room_memory() -> void:
 	elif p.x > 6. and absf(p.z) < 5.:
 		id = "records"
 		words = "Paper swells in the damp. The shutter roll is metal."
-	elif p.z < -7.4 and p.z > -12.:
+	elif p.z < -6.2 and p.z > -12.:
 		id = "relay"
-		words = "My hand goes to the dead switch before I see the waterline."
+		words = (
+			"My hand goes to the dead switch before I see the waterline."
+			if lit()
+			else "Pitch dark. Salt water, and something burnt. I can't see my own hands. I need a light."
+		)
 	elif p.z < -35.3:
 		id = "glass"
 		words = "A drip lands on the beam. For a moment the empty pans disagree."

@@ -24,8 +24,6 @@ var settings := {
 var position := Vector3(.65, .08, 10.4)
 var yaw := .30
 var hints: Dictionary = {}
-var circuits := [false, false, true]
-var links: Array = []
 var inventory: Array = []
 
 
@@ -33,9 +31,7 @@ func fresh() -> void:
 	evidence.clear()
 	stages.clear()
 	hints.clear()
-	links.clear()
 	inventory.clear()
-	circuits = [false, false, true]
 	position = Vector3(.65, .08, 10.4)
 	yaw = .30
 
@@ -69,8 +65,6 @@ func record() -> Dictionary:
 		"position": [position.x, position.y, position.z],
 		"yaw": yaw,
 		"hints": hints,
-		"circuits": circuits,
-		"links": links,
 		"inventory": inventory
 	}
 
@@ -97,13 +91,13 @@ func read_save() -> Dictionary:
 	var raw = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if typeof(raw) != TYPE_DICTIONARY or raw.get("version") != VERSION:
 		return {}
-	for k in ["position", "evidence", "circuits", "inventory", "links"]:
+	for k in ["position", "evidence", "inventory"]:
 		if typeof(raw.get(k)) != TYPE_ARRAY:
 			return {}
 	for k in ["stages", "hints"]:
 		if typeof(raw.get(k)) != TYPE_DICTIONARY:
 			return {}
-	if raw.position.size() != 3 or raw.circuits.size() != 3:
+	if raw.position.size() != 3:
 		return {}
 	for n in raw.position:
 		if typeof(n) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(n) or absf(n) > 80:
@@ -119,9 +113,7 @@ func restore() -> bool:
 	stages = d.stages
 	position = Vector3(d.position[0], d.position[1], d.position[2])
 	yaw = float(d.get("yaw", 0))
-	circuits = d.circuits
 	hints = d.hints
-	links = d.links
 	inventory = d.inventory
 	return true
 

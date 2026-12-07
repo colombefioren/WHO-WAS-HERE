@@ -1,8 +1,5 @@
 extends Node
 const TRACKS = {
-	"survey_a": preload("res://assets/audio/survey_a.ogg"),
-	"survey_b": preload("res://assets/audio/survey_b.ogg"),
-	"survey_c": preload("res://assets/audio/survey_c.ogg"),
 	"duct": preload("res://assets/audio/duct.ogg"),
 	"recall": preload("res://assets/audio/recall.ogg"),
 	"sea": preload("res://assets/audio/sea.ogg"),
@@ -28,6 +25,7 @@ const TRACKS = {
 	"buzz": preload("res://assets/audio/buzz.ogg"),
 	"squelch": preload("res://assets/audio/squelch.ogg"),
 	"generator": preload("res://assets/audio/generator.ogg"),
+	"engine": preload("res://assets/audio/engine.ogg"),
 	"spark": preload("res://assets/audio/spark.ogg"),
 	"beep": preload("res://assets/audio/beep.ogg"),
 	"drawer": preload("res://assets/audio/drawer.ogg"),

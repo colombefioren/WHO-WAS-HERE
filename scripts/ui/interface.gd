@@ -392,18 +392,10 @@ func leave_hint() -> void:
 			balance()
 		"contact":
 			contact_frame()
-		"comparator":
-			comparator()
-		"compare":
-			compare()
-		"destinations":
-			destinations()
 		"use":
 			use_on(fitting)
 		"splicer":
 			splicer()
-		"circuit":
-			circuitry()
 		"notebook":
 			notebook()
 		_:
@@ -476,9 +468,7 @@ func escape() -> void:
 			leave_hint()
 		"awakening":
 			game.stand_up()
-		"compare", "timeline":
+		"timeline":
 			notebook()
-		"destinations":
-			compare()
 		_:
 			play()

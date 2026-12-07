@@ -22,12 +22,6 @@ entries = {
     "VISUAL TRIAL    09 → 04\nInez to Paloma. First exposure. Both breaks identified.\nRepeat auditory test from 06: retained.\n\nReturn Inez’s prints to her drawer.",
     "She signed the back of every sheet."
   ],
-  "ductprint": [
-    "ACOUSTIC SURVEY",
-    "Source duct · west intake",
-    "ACOUSTIC SURVEY    Strip II\nWest seawater intake / coastal listening ward\nFour impacts. Bed 06 reel matches at all four.",
-    "Pencil mark on the reel box: WEST."
-  ],
   "band": [
     "WRIST BAND",
     "Paper band from my pillow",
@@ -76,11 +70,17 @@ entries = {
     "On the back, in blue biro:\n“Breakfast, Sunday. Mara wouldn’t give my cup back.”",
     "Six faces. Seven cups."
   ],
-  "diagram": [
-    "ENGINEERING CARD",
-    "Island supply schedule",
-    "BACKUP LINE     Fuse 3 A\nImaging head      2 A\nLatch coil              1 A\nDrying cabinet     3 A\n\nLeave dryer isolated until socket is dry. — E.P.",
-    "There’s silt in the bottom socket."
+  "price_note": [
+    "HANDWRITTEN NOTE",
+    "Price's note on the relay table",
+    "02:10   Main fuse blew when the north wing went.\nGoing to the gallery store for a spare.\n\nDRYING CABINET: leave it OFF. Its socket is\nunder seawater and it will short the whole line.\n\n— E. Price",
+    "He underlined OFF three times."
+  ],
+  "price": [
+    "STAFF BADGE",
+    "Badge on the man in the relay",
+    "E. PRICE\nMAINTENANCE  ·  POWER AND PLANT\nECHO INSTITUTE  ·  ISLAND WARD\n\nHis right hand is closed around a white fuse.",
+    "He crawled this far with it. He was bringing it back."
   ],
   "index": [
     "CALIBRATION CARD",
@@ -145,53 +145,71 @@ leads = {
     "Face the open panel and press E to pull the handle down.",
     "Press E at the open panel. The lock lets go and the door slides open."
   ],
-  "transfer": [
-    "Find Mara’s transfer slip in Residence.",
-    "Enter the room marked Residence, across the hall from Records.",
-    "There are two papers together on the table between the beds. Look at the carbon slip.",
-    "Stand beside the slip, look at it and press E twice. Read the time and destination."
+  "extinguisher": [
+    "Find something heavy to break the fire point's glass.",
+    "The crowbar is in the fire point, the red case beside the steel door at the north end of the hall. Its little glass hammer is missing.",
+    "A fire extinguisher is heavy enough to break glass. There is one in Records.",
+    "In Records, the extinguisher hangs low on the wall to your right as you come in. Walk to it and press E."
   ],
-  "surf": [
-    "Play the bedside tape in Residence.",
-    "Stay in Residence. The tape player is across the room from the transfer slip.",
-    "Walk between the beds to the table with the tape player.",
-    "Face the player and press E. File the 18:15 recording in your notebook."
+  "case": [
+    "Break the fire point's glass with the extinguisher.",
+    "The fire point is the red case on the wall left of the steel door at the north end of the hall.",
+    "Face the case and press E. A list of what I carry opens. Choose the fire extinguisher.",
+    "Stand at the red case, press E, then choose Fire extinguisher."
   ],
-  "shutter": [
-    "Read the shutter roll in Records.",
-    "Cross the corridor from Residence to Records.",
-    "Look at the paper on the table in the middle of Records. It lists a shutter closing time.",
-    "Press E at the shutter roll, then E again. Compare its Q–12 time with Mara’s slip."
+  "crowbar": [
+    "Take the crowbar from the fire point.",
+    "The glass is broken. The crowbar is still in the red case in the hall.",
+    "Face the broken case and press E.",
+    "Press E at the broken fire point to take the crowbar."
   ],
-  "survey": [
-    "Match the bedside tape at the Records survey desk.",
-    "Use the survey machine at the back of Records. Compare the gaps between the four knocks.",
-    "Try the three survey strips. Slide the first mark into place in your head. Do the other three line up?",
-    "Select Survey II, then File this match. The label identifies the west intake."
+  "lever": [
+    "Force the relay door open with the crowbar.",
+    "The steel door at the north end of the hall leads to the coastal relay. Its motor is dead, but a lever can force it.",
+    "Face the door and press E, then choose the crowbar.",
+    "Stand at the north door of the hall, press E, then choose Crowbar."
   ],
-  "pair": [
-    "Compare two records in the notebook.",
-    "Press Tab, then choose Compare records. Pick two records that cannot both be right.",
-    "One puts Mara in Q–12. The other records when that room was sealed.",
-    "Select Carbon transfer slip and Shutter witness roll. Choose Test this pair."
+  "batteries": [
+    "Find batteries for Bell's torch.",
+    "Bell said the children's tape players take the same batteries as her torch.",
+    "Mara's tape player is on the table between the two beds at the back of Residence, through the doorway on the left of the hall.",
+    "In Residence, press E at the tape player to play Mara's tape, close the record, then press E again to take the batteries."
   ],
-  "destination": [
-    "Use the tape to place Mara.",
-    "Open the notebook comparison and trace Mara’s destination.",
-    "Which ward has the same seawater intake as the filed acoustic strip?",
-    "Choose Trace Mara’s destination and The coastal listening ward. The coastal relay door opens."
+  "combine": [
+    "Put the batteries in the torch.",
+    "Open the objects I carry with I and choose the dead torch.",
+    "With the torch open on the right-hand page, choose Use it with: Batteries.",
+    "Press I, choose Dead torch, then choose Use it with: Batteries. Press F to switch the torch on."
   ],
-  "diagram": [
-    "Read the fuse schedule in the coastal relay.",
-    "Go through the north shutter from the central hall. The schedule is on the first worktable.",
-    "Read the card on the table to the left as you enter. Note the fuse limit and the wet socket.",
-    "Face the card and press E twice. Take those three loads to the distribution rack at the far wall."
+  "fuse": [
+    "Find a fuse for the main fuse board.",
+    "The MAIN FUSE holder in the relay is empty. Price's note on the table by the door says he went to fetch a spare.",
+    "Evan Price is lying on the relay floor, near the generator. He has something in his hand.",
+    "In the relay, switch the torch on with F, walk to the man on the floor to the right and press E."
   ],
-  "circuit": [
-    "Restore power at the distribution rack.",
-    "Use the middle rack at the far wall of the coastal relay. The camera needs a picture and a door release.",
-    "The dryer got wet. Disconnect it and keep both smaller loads within the 3 A fuse limit.",
-    "Connect Imaging head and Latch coil, disconnect Drying cabinet, then Energize the line."
+  "board": [
+    "Put the fuse in the main fuse board.",
+    "The main fuse board is the white panel on the middle rack at the back of the relay.",
+    "Face the white panel marked MAIN FUSE and press E. Choose the fuse.",
+    "Stand at the middle rack, press E at the MAIN FUSE panel, then choose Fuse."
+  ],
+  "dryer": [
+    "Switch off the drying cabinet.",
+    "Price's note warns that the drying cabinet's socket is flooded. While it is switched on, it shorts the line.",
+    "The drying cabinet stands against the right-hand wall of the relay. Its switch is on the wall just beside it.",
+    "Walk to the switch marked DRYER on the right-hand wall and press E. The lever drops to OFF."
+  ],
+  "generator": [
+    "Start the generator.",
+    "The backup generator is the big green engine in the far right corner of the relay.",
+    "Its starter cord is on the front of the engine. Face it and press E.",
+    "Walk to the front of the green generator and press E to pull the cord."
+  ],
+  "radio_call": [
+    "Listen for Bell on the walkie-talkie.",
+    "Bell is trying to reach the mainland on the big radio. She will call back.",
+    "Wait a moment, or press R to call her.",
+    "Press R to talk to Bell."
   ],
   "index": [
     "Read the walking-test card in the gallery.",

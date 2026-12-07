@@ -4,6 +4,7 @@ const CHANNELS := {
 	"intercom": "OBSERVATION 04    /    WALL INTERCOM",
 	"hatch": "RECORDS    /    NIGHT DESK HATCH",
 	"radio": "WALKIE-TALKIE    /    CHANNEL 2",
+	"power": "WALKIE-TALKIE    /    CHANNEL 2",
 }
 var talk_id := ""
 var beat_id := ""
@@ -25,7 +26,7 @@ func talk(id: String, beat := "open") -> void:
 		var words: String = line[1].replace("{advice}", game.advice())
 		transcript.append([line[0], words])
 		spoken = spoken or line[0] == "BELL"
-	if spoken and id == "radio":
+	if spoken and id in ["radio", "power"]:
 		game.sound.play("squelch", "Dialogue", -9)
 	if step.has("do"):
 		game.actions.effect(step.do)

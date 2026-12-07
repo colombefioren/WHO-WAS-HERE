@@ -1,4 +1,4 @@
-extends "res://scripts/ui/comparator.gd"
+extends "res://scripts/ui/dictation.gd"
 
 const PRINT = preload("res://scripts/ui/botanical_print.gd")
 

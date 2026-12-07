@@ -1,9 +1,6 @@
-extends "res://scripts/world/aftermath.gd"
+extends "res://scripts/world/lockdown.gd"
 
-var targets := {}
 var doors := {}
-## Objects Paloma can pick up, by item id. Each is hidden once she carries it.
-var pickups := {}
 ## The red lamp over each door, lit while the door is held by the lockdown.
 var door_lamps := {}
 var release_cover: Node3D
@@ -43,7 +40,8 @@ func _ready() -> void:
 	room(Vector2.ZERO, Vector2(9.6, 10), ["n", "s", "e", "w"], [], 5.1, "hall")
 	room(Vector2(-10, 0), Vector2(10.4, 10), ["e"], ["w"], 4.1, "dorm")
 	room(Vector2(10, 0), Vector2(10.4, 10), ["w"], ["e"], 4.5, "office")
-	room(Vector2(0, -10), Vector2(9.6, 10), ["n", "s"], ["w"], 4.8, "service")
+	# The relay has no windows: without power it is black inside.
+	room(Vector2(0, -10), Vector2(9.6, 10), ["n", "s"], [], 4.8, "service")
 	room(Vector2(0, -21), Vector2(12, 12), ["n", "s"], ["w", "e"], 8.9, "gallery")
 	room(Vector2(0, -31), Vector2(9.6, 8), ["s", "n"], [], 4.65, "archive")
 	observation()
@@ -65,6 +63,7 @@ func _ready() -> void:
 	aftermath(doors["relay_door"])
 	build_exposure_head()
 	scan_light.visible = false
+	set_lockdown({})
 	bake_boxes(cubes)
 	bake_geometry(rods, round_mesh)
 
@@ -248,10 +247,6 @@ func wall(p: Vector3, across: bool, length: float, bottom: float, top: float) ->
 		box(p + Vector3.UP * .09, Vector3(length, .18, .227) if across else Vector3(.227, .18, length), "iron")
 
 
-func target(id: String, title: String, p: Vector3, detail := false) -> void:
-	targets[id] = {"name": title, "pos": p, "detail": detail}
-
-
 func door(id: String, title: String, z: float) -> void:
 	var b := body_box(Vector3(0, 1.54, z), Vector3(2.17, 3.08, .16))
 	var slab := MeshInstance3D.new()
@@ -331,6 +326,7 @@ func observation() -> void:
 	door("ward_door", "Observation release", 5)
 	# Someone pulled a sheet over the orderly in the hall; his badge is still clipped on.
 	target("rook", "Lift the corner of the sheet", Vector3(-2.4, .42, -3.4), true)
+	fire_point(Vector3(-1.85, 1.35, -4.885))
 	plate("way_residence", Vector3(-2.68, 2.55, -4.9), Vector3.BACK, .26, .01)
 	plate("way_records", Vector3(2.7, 2.55, -4.9), Vector3.BACK, .26, -.006)
 	fixture(1.5, .8, 4.7, false, true)
@@ -363,32 +359,6 @@ func supper(x: float, z: float) -> void:
 	piece(self, cup, mats["enamel"], Vector3(x + .12, .664, z - .07))
 	keepsake("spoon", Vector3(x + .07, .624, z + .07), .5)
 	target("spoon", "Take the spoon", Vector3(x + .07, .64, z + .07))
-
-
-## A mesh part of a fitting or keepsake, placed in its parent's space.
-func piece(parent: Node3D, mesh: Mesh, mat: Material, p: Vector3, s := Vector3.ONE, rot := Vector3.ZERO) -> MeshInstance3D:
-	var n := MeshInstance3D.new()
-	n.mesh = mesh
-	n.material_override = mat
-	parent.add_child(n)
-	n.position = p
-	n.scale = s
-	n.rotation = rot
-	return n
-
-
-## An object that can be picked up, built from simple parts so it can be hidden once taken.
-func keepsake(id: String, p: Vector3, yaw := 0.) -> Node3D:
-	var n := Node3D.new()
-	add_child(n)
-	n.position = p
-	n.rotation.y = yaw
-	match id:
-		"spoon":
-			piece(n, box_mesh, mats["steel"], Vector3(-.03, 0, 0), Vector3(.13, .005, .013))
-			piece(n, SphereMesh.new(), mats["steel"], Vector3(.075, .004, 0), Vector3(.05, .012, .034))
-	pickups[id] = n
-	return n
 
 
 ## The manual release beside the observation door: a screwed cover over a red pull handle.
@@ -548,23 +518,28 @@ func records_and_residence() -> void:
 	target("photo", "Turn over the photograph", Vector3(10.85, 1, 1.2), true)
 	night_desk()
 	chair(11.6, 1.5, .7)
-	terminal(12.55, -2.55)
-	target("survey", "Compare acoustic survey strips", Vector3(12.55, 1.34, -2.22))
+	extinguisher(Vector3(7.2, .42, 4.785))
 	fixture(10, .5, 4.18)
 	stencil("stencil_records", Vector3(10, 2.95, -4.9), Vector3.BACK, 1.9)
 	door("relay_door", "Coastal relay", -5)
 
 
 func relay_and_gallery() -> void:
-	for x in [-2.8, -1.15, 2.7]:
+	for x in [-2.8, -1.15]:
 		rack(x, -13.95)
+	fuse_board(Vector3(-1.15, 1.3, -13.53))
+	generator(Vector3(3.25, 0, -13.75))
+	drying_cabinet(Vector3(4.36, 0, -7.9))
+	dryer_isolator(Vector3(4.67, 1.3, -9.15))
 	table(-2.6, -7.05)
-	sheet(-2.6, -7.0, 0., preload("res://assets/art/records/diagram.jpg"))
-	target("diagram", "Read the supply schedule", Vector3(-2.6, 1, -7.0), true)
-	target("circuit", "Operate the distribution rack", Vector3(-1.15, 1.35, -13.52))
+	var note := PlaneMesh.new()
+	note.size = Vector2(.2, .27)
+	piece(self, note, mats["paper"], Vector3(-2.55, .977, -7.0), Vector3.ONE, Vector3(0, .2, 0))
+	target("price_note", "Read the note on the table", Vector3(-2.55, 1, -7.0), true)
+	target("price", "Kneel beside the man on the floor", Vector3(2.4, .35, -9.55))
 	plate("distribution", Vector3(-2.45, 2.93, -14.9), Vector3.BACK, .3, -.008)
 	plate("hazard_voltage", Vector3(-3.75, 2.25, -14.9), Vector3.BACK, .26, .02)
-	fixture(-.7, -10, 4.46, false, true)
+	relay_fixture(Vector3(-.7, 4.46, -10))
 	door("gallery_door", "Walking gallery", -15)
 	terminal(3.55, -16.48)
 	target("observer", "Link to observer 02", Vector3(3.55, 1.4, -16.13))
@@ -626,7 +601,7 @@ func archive() -> void:
 
 func set_dressing() -> void:
 	poster(preload("res://assets/art/listen-plate.png"), Vector3(2.42, 2.0, 5.124), Vector2(.83, 1.09))
-	poster(preload("res://assets/art/line-plate.png"), Vector3(3.31, 3.18, -14.87), Vector2(.87, 1.14))
+	poster(preload("res://assets/art/line-plate.png"), Vector3(2.35, 2.45, -14.87), Vector2(.87, 1.14))
 	poster(preload("res://assets/art/walk-plate.png"), Vector3(-4.4, 2.33, -26.86), Vector2(1.16, 1.52))
 	trolley(-3.15, 6.32)
 	trolley(3.82, -7.35)

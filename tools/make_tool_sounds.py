@@ -46,11 +46,13 @@ def click(t, at, width=0.004):
     return np.exp(-((t - at) / width) ** 2)
 
 
-def write(name, samples, peak=0.86):
+def write(name, samples, peak=0.86, loop=False):
     samples = samples - samples.mean()
-    edge = int(RATE * 0.004)
-    samples[:edge] *= np.linspace(0, 1, edge)
-    samples[-edge:] *= np.linspace(1, 0, edge)
+    if not loop:
+        # One-shots fade in and out over a few milliseconds; a loop must join itself cleanly.
+        edge = int(RATE * 0.004)
+        samples[:edge] *= np.linspace(0, 1, edge)
+        samples[-edge:] *= np.linspace(1, 0, edge)
     samples = samples / max(1e-6, np.abs(samples).max()) * peak
     pcm = np.int16(samples * 32767)
     with tempfile.TemporaryDirectory() as tmp:
@@ -139,6 +141,23 @@ def generator():
     return (lowpass(chug, 900) + whine + rumble * 0.6 + crank) * tail
 
 
+def engine():
+    # The generator running steadily. Every partial completes whole cycles in three seconds,
+    # and the noise's tail is crossfaded into its head, so the clip loops without a seam.
+    length, overlap = 3.0, 0.3
+    t = time(length + overlap)
+    chug_phase = 2 * np.pi * 30 * t
+    chug = np.sin(chug_phase) * 0.6 + np.sign(np.sin(chug_phase)) * 0.25
+    knock = np.sin(2 * np.pi * 15 * t) ** 8 * 0.35
+    whine = np.sin(2 * np.pi * 400 * t) * 0.1
+    rumble = lowpass(rng.normal(0, 1, t.size), 160)
+    sound = lowpass(chug, 900) + knock + whine + rumble * 0.9
+    cut, blend = int(RATE * length), int(RATE * overlap)
+    head = sound[:cut].copy()
+    head[:blend] = sound[:blend] * np.linspace(0, 1, blend) + sound[cut:cut + blend] * np.linspace(1, 0, blend)
+    return head
+
+
 def spark():
     t = time(1.1)
     crack = highpass(rng.normal(0, 1, t.size), 1500) * np.exp(-t * 30) * 2
@@ -194,10 +213,13 @@ EFFECTS = {
     "drawer": drawer,
     "memory": memory,
     "alarm": alarm,
+    "engine": engine,
 }
+
+LOOPS = {"engine"}
 
 if __name__ == "__main__":
     DEST.mkdir(parents=True, exist_ok=True)
     for name, make in EFFECTS.items():
-        write(name, make())
+        write(name, make(), loop=name in LOOPS)
         print("wrote", DEST / f"{name}.ogg")

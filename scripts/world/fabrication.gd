@@ -100,8 +100,12 @@ func palette() -> void:
 	# Safety red paint on the releases and their handles.
 	metal("signal", "a2301f", 1.2, .3, .62)
 	material("broth", "6b5a3c")
+	# The generator's old green engine paint.
+	metal("engine", "56705a", 1.2, .45, .66)
 	material("lamp", "f1c99b", 0, 1.9)
 	material("tube", "c3d8ce", 0, 2.0)
+	# Rack indicator lamps, lit only while the generator runs.
+	material("indicator", "f1c99b", 0, 1.9)
 	material("red", "ac4a34", 0, 1.15)
 	material("screen", "7d9e88", 0, 0.65)
 	mats["concrete"] = surface_maps("peeling_painted_wall", Color("b1b9af"), 2.65, .84, .88)

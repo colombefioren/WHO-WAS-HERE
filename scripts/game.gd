@@ -6,7 +6,6 @@ const Interface = preload("res://scripts/ui/interface.gd")
 const Soundscape = preload("res://scripts/audio/soundscape.gd")
 const CaseFile = preload("res://scripts/saving/case_file.gd")
 const Exposure = preload("res://scripts/puzzles/exposure.gd")
-const reason = preload("res://scripts/investigation/reasoning.gd")
 const chapter = preload("res://resources/listening_ward.tres")
 const MOVES = {"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D}
 const ARROWS = {"forward": KEY_UP, "back": KEY_DOWN, "left": KEY_LEFT, "right": KEY_RIGHT}
@@ -37,6 +36,8 @@ var strip_sound: AudioStreamPlayer
 var world_root: Node3D
 var quitting := false
 var background: AudioStreamPlayer
+## Seconds until Bell calls back once the generator is running; negative when no call is due.
+var call_clock := -1.
 
 
 func _ready() -> void:
@@ -109,12 +110,11 @@ func begin(resume: bool) -> void:
 	player.update_aim()
 	player.perspective(false)
 	player.footfall.connect(func(speed): sound.located("step", player.position, "Effects", -13 if speed < 1.5 else -7))
-	ui.picks.clear()
 	ui.tape.clear()
 	ui.open_entry = ""
 	ui.tracking = false
-	ui.comparison_note = ""
 	ui.machine_note = ""
+	ui.carried_note = ""
 	scanner.reset()
 	for id in ward.doors:
 		ward.set_door(id, file.stages.get(id, false))
@@ -122,6 +122,11 @@ func begin(resume: bool) -> void:
 		ward.pickups[id].visible = not file.stages.get("took_" + id, false)
 	ward.set_release(file.stages.get("panel_open", false), file.stages.get("ward_door", false))
 	ring_intercom(file.stages.get("bell_calling", false) and not file.stages.get("bell_heard", false))
+	ward.set_lockdown(file.stages)
+	actions.label_tape()
+	if file.stages.get("power"):
+		run_engine()
+	call_clock = 1.5 if file.stages.get("power") and not file.stages.get("power_call") else -1.
 	ward.exposure_lamp.visible = false
 	apply_settings()
 	ui.play()
@@ -152,10 +157,6 @@ func set_playing(value: bool) -> void:
 		background.volume_db = -24 if value else -14
 
 
-func stage() -> int:
-	return reason.stage(file.stages)
-
-
 const Guide = preload("res://scripts/investigation/guidance.gd")
 const Story = preload("res://scripts/investigation/ward_script.gd")
 
@@ -173,6 +174,11 @@ func ring_intercom(on: bool) -> void:
 	ward.ring(on, func(): sound.located("buzz", ward.targets["intercom"].pos, "Effects", -14))
 
 
+## The generator's running note, looping in the relay for as long as the ward has power.
+func run_engine() -> void:
+	sound.located("engine", ward.targets["generator"].pos + Vector3.UP * .4, "Effects", -15, true)
+
+
 ## Bell's answer when asked over the radio what to do next.
 func advice() -> String:
 	var key := lead()
@@ -182,7 +188,18 @@ func advice() -> String:
 
 
 ## Leads whose marker belongs on a fitting with a different id.
-const LEAD_TARGETS := {"panel": "release_panel", "release": "release_panel", "bell": "hatch"}
+const LEAD_TARGETS := {
+	"panel": "release_panel",
+	"release": "release_panel",
+	"bell": "hatch",
+	"case": "fire_case",
+	"crowbar": "fire_case",
+	"lever": "relay_door",
+	"batteries": "surf",
+	"fuse": "price",
+	"board": "fuse_board",
+	"dryer": "dryer_switch",
+}
 
 
 func guide_point(key: String) -> Vector3:
@@ -277,7 +294,7 @@ func _input(event: InputEvent) -> void:
 		ui.escape()
 	elif ui.mode == "binding":
 		bind_key(event.physical_keycode)
-	elif event.is_action_pressed("journal") and ui.mode in ["play", "notebook", "compare", "destinations"]:
+	elif event.is_action_pressed("journal") and ui.mode in ["play", "notebook"]:
 		if running:
 			ui.notebook()
 		else:
@@ -295,14 +312,10 @@ func _input(event: InputEvent) -> void:
 			in [
 				"calls",
 				"notebook",
-				"comparator",
 				"splicer",
 				"contact",
 				"balance",
 				"rinse",
-				"circuit",
-				"compare",
-				"destinations",
 				"use",
 				"hint",
 				"evidence",
@@ -323,12 +336,20 @@ func _input(event: InputEvent) -> void:
 			else:
 				player.perspective(not player.first)
 		elif event.is_action_pressed("radio"):
-			if file.carries("radio"):
-				ui.talk("radio")
-			else:
+			if not file.carries("radio"):
 				ui.say("I have nothing to call anyone with.", 3)
+			elif file.stages.get("power") and not file.stages.get("power_call"):
+				call_clock = -1.
+				ui.talk("power")
+			else:
+				ui.talk("radio")
 		elif event.is_action_pressed("torch"):
-			player.torch.visible = not player.torch.visible
+			if file.carries("torch"):
+				player.torch.visible = not player.torch.visible
+			elif file.carries("dead_torch"):
+				ui.say("Click. Nothing. The torch's batteries are flat.", 3)
+			else:
+				ui.say("I have nothing to see by.", 3)
 		elif event.is_action_pressed("hint"):
 			ui.hint()
 		else:
@@ -344,6 +365,11 @@ func _physics_process(dt: float) -> void:
 	if player.position.y < -2:
 		begin(true)
 		return
+	if call_clock > 0:
+		call_clock -= dt
+		if call_clock <= 0:
+			ui.talk("power")
+			return
 	proximity_clock -= dt
 	if proximity_clock <= 0:
 		refresh_targets()
@@ -470,10 +496,6 @@ func audition(track: String) -> void:
 	add_child(strip_sound)
 	strip_sound.finished.connect(strip_sound.queue_free)
 	strip_sound.play()
-
-
-func play_survey(index: int) -> void:
-	audition(["survey_a", "survey_b", "survey_c"][index])
 
 
 func stand_up() -> void:

@@ -5,8 +5,6 @@ var section := "questions"
 var open_item := ""
 var open_question := 0
 var inspected := ""
-var picks: Array = []
-var comparison_note := ""
 var tape: Array = []
 var machine_note := ""
 
@@ -89,7 +87,6 @@ func notebook() -> void:
 	else:
 		label(right, "I should write down what I find.", ITALIC, 25, INK, true)
 	rule(right, Color("76664f88"))
-	button(right, "Compare records", compare)
 	button(right, "Timeline and questions", timeline)
 	button(right, "Hint  [H]", func(): game.ui.hint())
 	button(right, "Close notebook", play)
@@ -131,71 +128,6 @@ func book_column(parent: Control, start: float, end: float) -> VBoxContainer:
 	var column := stack(scroll, 6)
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return column
-
-
-func compare() -> void:
-	frame("compare", "PALOMA    /    WORKING HYPOTHESIS", "Which records cannot both be true?", notebook)
-	label(content, "Mark two records, then test the contradiction.", ITALIC, 23, PALE, true)
-	for id in game.file.evidence:
-		var prefix := "●   " if id in picks else "○   "
-		button(content, prefix + game.chapter.entries[id][1], func(): toggle_pick(id), id in picks)
-	if not comparison_note.is_empty():
-		label(content, comparison_note, MONO, 15, GOLD, true)
-	var accept := button(content, "Test this pair", func(): game.actions.validate_pair(picks), true)
-	accept.disabled = picks.size() != 2
-	if game.file.stages.get("contradiction"):
-		button(content, "Trace Mara's destination", destinations)
-
-
-func toggle_pick(id: String) -> void:
-	if id in picks:
-		picks.erase(id)
-	elif picks.size() < 2:
-		picks.append(id)
-	else:
-		picks = [picks[1], id]
-	comparison_note = ""
-	compare()
-
-
-func destinations() -> void:
-	frame("destinations", "PALOMA    /    ROUTE RECONSTRUCTION", "Where was the second recording made?", compare)
-	label(
-		content,
-		"Q–12 was sealed twenty minutes before the transfer. Which location fits the sound on the bedside reel?",
-		ITALIC,
-		25,
-		PALE,
-		true
-	)
-	for dest in ["The inland quiet room", "The coastal listening ward", "The sealed power vault"]:
-		button(content, dest, func(): game.actions.route_answer(dest))
-	if not comparison_note.is_empty():
-		label(content, comparison_note, MONO, 15, GOLD, true)
-
-
-func circuitry() -> void:
-	frame("circuit", "COASTAL SERVICE    /    3 AMPERE BACKUP", "Distribution rack", play)
-	label(
-		content,
-		"A waterline crosses the drying cabinet. The observer requires an imaging feed and a release signal.",
-		ITALIC,
-		23,
-		PALE,
-		true
-	)
-	var used: int = 0
-	for i in 3:
-		var on: bool = game.file.circuits[i]
-		var rating: int = game.reason.LOADS[i]
-		if on:
-			used += rating
-		var desc: String = ["Imaging head", "Latch coil", "Drying cabinet"][i]
-		button(content, "%s    %d A    %s" % ["ON " if on else "OFF", rating, desc], func(): game.actions.flip_circuit(i), on)
-	label(content, "CONNECTED LOAD    %d / 3 A" % used, MONO, 16, GOLD)
-	if not machine_note.is_empty():
-		label(content, machine_note, MONO, 15, PALE, true)
-	button(content, "Energize the line", game.actions.energize, true)
 
 
 func splicer() -> void:
