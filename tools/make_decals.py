@@ -81,6 +81,22 @@ def pool() -> None:
     save("blood_pool", rgb, alpha * 0.97, rough)
 
 
+def soak() -> None:
+    """Blood that wicked into cloth: redder than a pool, with a feathered, tide-marked edge."""
+    n = 512
+    x, y = coords(n)
+    warp = fbm(n, 5, 4)
+    r = np.sqrt((x * 1.1) ** 2 + (y * 1.25) ** 2) + (warp - 0.5) * 0.7
+    body = np.clip((0.66 - r) / 0.18, 0, 1)
+    tide = np.exp(-(((r - 0.6) / 0.03) ** 2)) * 0.5
+    weave = fbm(n, 3, 64)
+    alpha = np.clip(body * (0.75 + 0.35 * weave) + tide, 0, 1)
+    depth = np.clip((0.5 - r) / 0.5, 0, 1)
+    rgb = np.array([0.42, 0.07, 0.05]) * (1 - depth[..., None]) + np.array([0.2, 0.03, 0.025]) * depth[..., None]
+    rgb = rgb * (0.85 + 0.25 * weave[..., None])
+    save("blood_soak", rgb, alpha * 0.92, 0.75 + 0.15 * weave)
+
+
 def drag() -> None:
     w, h = 512, 2048
     img = Image.new("L", (w, h))
@@ -205,6 +221,7 @@ def main() -> None:
     puddle()
     water_streaks()
     cracks()
+    soak()
 
 
 if __name__ == "__main__":
