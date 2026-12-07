@@ -93,9 +93,13 @@ func _physics_process(dt: float) -> void:
 	if not observer:
 		direction = direction.rotated(Vector3.UP, yaw)
 	var rate := CROUCH_SPEED if crouched else (SPRINT_SPEED if Input.is_action_pressed("sprint") else WALK_SPEED * walk_multiplier)
-	var blend := minf(1, dt * 13)
-	velocity.x = lerpf(velocity.x, direction.x * rate, blend)
-	velocity.z = lerpf(velocity.z, direction.z * rate, blend)
+	var target := Vector2(direction.x, direction.z) * rate
+	var current := Vector2(velocity.x, velocity.z)
+	# She takes a step or two to reach her pace and stops within about one.
+	var response := 7. if target.length() > current.length() else 11.
+	current = current.lerp(target, 1. - exp(-dt * response))
+	velocity.x = current.x
+	velocity.z = current.y
 	velocity.y -= dt * 16.
 	if is_on_floor():
 		velocity.y = -.25
