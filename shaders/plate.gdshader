@@ -1,19 +1,13 @@
 shader_type canvas_item;
-// The in-game lens: a heavy vignette that slowly breathes, colour fringing toward
-// the edges and crushed cold shadows. No grain: nothing crawls over the scene.
+// The in-game lens: a heavy vignette that slowly breathes and crushed cold shadows.
+// No grain or fringing: the picture stays clean so nothing crawls over the scene.
 uniform sampler2D view : hint_screen_texture, repeat_disable, filter_linear;
 uniform float observer = 0.0;
 uniform float dread = 1.0;
 
 void fragment() {
 	vec2 p = UV - .5;
-	float edge = dot(p, p);
-	// Lateral fringing grows toward the corners like a cheap lens.
-	vec2 shift = p * edge * .018 * dread;
-	vec3 col;
-	col.r = texture(view, SCREEN_UV + shift).r;
-	col.g = texture(view, SCREEN_UV).g;
-	col.b = texture(view, SCREEN_UV - shift).b;
+	vec3 col = texture(view, SCREEN_UV).rgb;
 	float lum = dot(col, vec3(.27, .60, .13));
 	col = mix(col, vec3(lum * .83, lum, lum * .91), observer * .90);
 	// Shadows drift toward a cold green-black; highlights stay bone.
