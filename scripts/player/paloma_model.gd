@@ -14,7 +14,14 @@ const SOCK_LINE := .075
 # Metres per second measured from the source clips before removing root travel.
 # Playback scales with ground speed so the feet stay planted at the faster default walk.
 const CADENCE := {"Walk": 1.295, "Run": 3.157, "Sneak": .887}
+# Spring hem: joint radius, stiffness and drag, then the thigh capsule's radius,
+# length and centre along the thigh bone. Lengths are in the skeleton's centimetres.
+const HEM_RADIUS := 1.
+const HEM_STIFFNESS := .9
+const HEM_DRAG := .3
+const THIGH_CAPSULE := Vector3(8.5, 46, 24)
 var motion: AnimationPlayer
+var hem: SpringBoneSimulator3D
 
 
 func _ready() -> void:
@@ -28,6 +35,7 @@ func _ready() -> void:
 		unshoe(mesh)
 		dress(mesh)
 	shoe(figure)
+	hang_hem(figure.find_children("*", "Skeleton3D", true, false)[0])
 	var bounce := OmniLight3D.new()
 	bounce.light_cull_mask = 2
 	bounce.light_color = Color("e5e1d2")
@@ -102,6 +110,42 @@ func shoe(figure: Node3D) -> void:
 		piece.transform = skeleton.get_bone_global_rest(skeleton.find_bone(bone)).affine_inverse() * to_skeleton * placed
 		piece.layers = 2
 	pair.free()
+
+
+## Lets the tunic's hem swing on the spring chains rigged by tools/fit_observation.py.
+## A capsule along each thigh keeps the cotton outside her legs as they swing.
+func hang_hem(skeleton: Skeleton3D) -> void:
+	hem = SpringBoneSimulator3D.new()
+	skeleton.add_child(hem)
+	var chains: Array[String] = []
+	for bone in skeleton.get_bone_count():
+		var id := skeleton.get_bone_name(bone)
+		if id.begins_with("Hem ") and id.ends_with(" Upper"):
+			chains.append(id.trim_suffix(" Upper"))
+	hem.setting_count = chains.size()
+	for i in chains.size():
+		var lower := skeleton.find_bone(chains[i] + " Lower")
+		hem.set_root_bone_name(i, chains[i] + " Upper")
+		hem.set_end_bone_name(i, chains[i] + " Lower")
+		hem.set_extend_end_bone(i, true)
+		hem.set_end_bone_direction(i, SpringBoneSimulator3D.BONE_DIRECTION_FROM_PARENT)
+		hem.set_end_bone_length(i, skeleton.get_bone_rest(lower).origin.length())
+		hem.set_radius(i, HEM_RADIUS)
+		hem.set_stiffness(i, HEM_STIFFNESS)
+		hem.set_drag(i, HEM_DRAG)
+		# Simulate in her own frame: walking speed alone must not stream the hem
+		# out behind her, only the sway and bounce of her hips.
+		hem.set_center_from(i, SpringBoneSimulator3D.CENTER_FROM_NODE)
+		hem.set_center_node(i, hem.get_path_to(self))
+	for side in ["L", "R"]:
+		var thigh := SpringBoneCollisionCapsule3D.new()
+		hem.add_child(thigh)
+		thigh.bone_name = "Bip01 %s Thigh" % side
+		# Biped bones run along +X; the capsule's axis is its local Y.
+		thigh.rotation_offset = Quaternion(Vector3.BACK, -PI / 2)
+		thigh.position_offset = Vector3(THIGH_CAPSULE.z, 0, 0)
+		thigh.radius = THIGH_CAPSULE.x
+		thigh.height = THIGH_CAPSULE.y
 
 
 ## The transform of node relative to its ancestor top.

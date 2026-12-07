@@ -177,26 +177,6 @@ def fit_cut(avatar):
     points[:, 0] = radius * np.sin(theta)
     points[:, 1] = lowered
     points[:, 2] = AXIS_Z + radius * np.cos(theta)
-    # Keep the original cap-to-arm seam seated through the folded crouch pose.
-    # The torso opens at the hem and the back panel falls below the front.
-    # Let the lower side panels follow their nearest trouser surface when crouching.
-    joints, weights = avatar.attribute("JOINTS_0"), avatar.attribute("WEIGHTS_0")
-    trousers = np.flatnonzero((~cloth) & (y > 0.70) & (y < 0.96) & (abs(x) < 0.21))
-    for i in np.flatnonzero(hem > 0.42):
-        closest = trousers[np.argmin(np.sum((old[trousers] - points[i]) ** 2, axis=1))]
-        amt = 0.9 * ease((hem[i] - 0.42) / 0.58)
-        influences = {}
-        for vertex, factor in ((i, 1 - amt), (closest, amt)):
-            for joint, weight in zip(joints[vertex], weights[vertex]):
-                influences[int(joint)] = (
-                    influences.get(int(joint), 0) + float(weight) * factor
-                )
-        chosen = sorted(influences, key=influences.get, reverse=True)[:4]
-        joints[i, : len(chosen)] = chosen
-        result = np.array([influences[j] for j in chosen])
-        weights[i] = 0
-        weights[i, : len(chosen)] = result / result.sum()
-
     kept = avatar.values(avatar.body["indices"]).reshape(-1, 3)
     normals = avatar.attribute("NORMAL")
     sewn = kept[np.all(cloth[kept], axis=1)]
@@ -384,6 +364,113 @@ def smooth_normals(points, faces):
     return normals / np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-12)
 
 
+# Spring chains hang around the hem so it can swing; Godot simulates them.
+HEM_CHAINS = 12
+
+
+def hem_line(points, faces):
+    """Heights of the free hem, as a function of the angle around the body."""
+    groups = weld(points)
+    welded = np.zeros((groups.max() + 1, 3))
+    welded[groups] = points
+    keys = np.sort(
+        np.stack([groups[faces], groups[np.roll(faces, -1, axis=1)]], axis=2).reshape(
+            -1, 2
+        ),
+        axis=1,
+    )
+    edges, counts = np.unique(keys, axis=0, return_counts=True)
+    border = welded[np.unique(edges[counts == 1])]
+    border = border[border[:, 1] < 1.0]
+    theta, _ = polar(border)
+    order = np.argsort(theta)
+    return lambda angle: np.interp(
+        angle, theta[order], border[order, 1], period=2 * np.pi
+    )
+
+
+def surface_radius(points, theta, y):
+    angles, radii = polar(points)
+    near = (
+        np.abs(np.angle(np.exp(1j * (angles - theta)))) / 0.12
+    ) ** 2 + ((points[:, 1] - y) / 0.012) ** 2
+    closest = np.argsort(near)[:6]
+    return radii[closest].mean()
+
+
+def hang_hem(avatar, arrays, faces, append_accessor):
+    """Rig short spring chains around the hem and weight the free cotton to them.
+
+    Each chain pivots just below where the cloth leaves the body, so the cotton
+    above it stays on her pelvis and the hem below it is free to swing.
+    """
+    doc = avatar.doc
+    nodes = doc["nodes"]
+    skin = doc["skins"][0]
+    pelvis = next(i for i, node in enumerate(nodes) if node.get("name") == "Bip01 Pelvis")
+    binds = np.array(avatar.values(skin["inverseBindMatrices"])).reshape(-1, 4, 4)
+    binds = binds.transpose(0, 2, 1)
+    to_pelvis = binds[skin["joints"].index(pelvis)]
+    points = arrays["POSITION"].astype(float)
+    hem_height = hem_line(points, faces)
+    angles = np.arange(HEM_CHAINS) * 2 * np.pi / HEM_CHAINS
+    angles = np.angle(np.exp(1j * angles))
+    tips = hem_height(angles)
+    # The front hangs from the bust over the belly, the rest from the hips.
+    pivots = tips + 0.10 + 0.03 * (1 - np.clip(np.cos(angles), 0, 1) ** 2)
+    first = len(skin["joints"])
+    new_binds = []
+    for chain, (angle, pivot, tip) in enumerate(zip(angles, pivots, tips)):
+        parent, offset = pelvis, np.zeros(3)
+        for part, height in (("Upper", pivot), ("Lower", 0.5 * (pivot + tip))):
+            reach = surface_radius(points, angle, height) - 0.006
+            at = np.array(
+                [reach * np.sin(angle), height, AXIS_Z + reach * np.cos(angle), 1.0]
+            )
+            local = (to_pelvis @ at)[:3]
+            node = {"name": f"Hem {chain:02d} {part}", "translation": (local - offset).tolist()}
+            nodes.append(node)
+            nodes[parent].setdefault("children", []).append(len(nodes) - 1)
+            skin["joints"].append(len(nodes) - 1)
+            shift = np.eye(4)
+            shift[:3, 3] = -local
+            new_binds.append(shift @ to_pelvis)
+            parent, offset = len(nodes) - 1, local
+    every = np.concatenate([binds, np.array(new_binds)]).transpose(0, 2, 1)
+    template = doc["accessors"][skin["inverseBindMatrices"]]
+    skin["inverseBindMatrices"] = append_accessor(
+        every.reshape(len(every), 16).astype(np.float32), template
+    )
+
+    theta, _ = polar(points)
+    step = 2 * np.pi / HEM_CHAINS
+    turn = np.mod(theta, 2 * np.pi) / step
+    left = np.floor(turn).astype(int) % HEM_CHAINS
+    right = (left + 1) % HEM_CHAINS
+    mix = turn - np.floor(turn)
+    pivot = pivots[left] * (1 - mix) + pivots[right] * mix
+    tip = tips[left] * (1 - mix) + tips[right] * mix
+    down = (pivot - points[:, 1]) / (pivot - tip)
+    free = ease((down + 0.1) / 0.35)
+    lower = ease((down - 0.3) / 0.4)
+    joints, weights = arrays["JOINTS_0"], arrays["WEIGHTS_0"]
+    for i in np.flatnonzero(free > 0):
+        total = {}
+        for joint, weight in zip(joints[i], weights[i]):
+            if weight > 0:
+                total[int(joint)] = total.get(int(joint), 0.0) + (1 - free[i]) * float(weight)
+        for chain, share in ((left[i], 1 - mix[i]), (right[i], mix[i])):
+            upper, below = first + 2 * chain, first + 2 * chain + 1
+            total[upper] = total.get(upper, 0.0) + free[i] * share * (1 - lower[i])
+            total[below] = total.get(below, 0.0) + free[i] * share * lower[i]
+        chosen = sorted(total, key=total.get, reverse=True)[:4]
+        kept = np.array([total[j] for j in chosen])
+        joints[i] = 0
+        weights[i] = 0
+        joints[i, : len(chosen)] = chosen
+        weights[i, : len(chosen)] = kept / kept.sum()
+
+
 def separate_tunic(avatar, output_dir):
     # Keep the skin, trousers and footwear on their existing wardrobe material.
     origin, extent, atlas_size = paint_panels(avatar, output_dir)
@@ -442,6 +529,7 @@ def separate_tunic(avatar, output_dir):
     arrays["NORMAL"] = smooth_normals(arrays["POSITION"], tunic_faces).astype(
         arrays["NORMAL"].dtype
     )
+    hang_hem(avatar, arrays, tunic_faces, append_accessor)
     attrs = {
         name: append_accessor(values, doc["accessors"][avatar.body["attributes"][name]])
         for name, values in arrays.items()
