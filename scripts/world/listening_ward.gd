@@ -314,7 +314,10 @@ func observation() -> void:
 	band.position = Vector3(-2.03, .778, 8.72)
 	band.scale = Vector3(1., 1., .66)
 	box(Vector3(-2.13, .763, 8.735), Vector3(.095, .005, .04), "paper", false, Vector3(0, .16, 0))
-	target("band", "Read the wrist strip", Vector3(-2.07, .8, 8.72), true)
+	target("band", "Read the band", Vector3(-2.07, .8, 8.72), true)
+	# The night's chart hangs from the foot rail.
+	clip_board(Vector3(-2.25, .78, 10.25))
+	target("chart", "Read the chart at the foot of the bed", Vector3(-2.25, .8, 10.29), true)
 	chair(2.7, 7.2, -.32)
 	supper(-1.25, 8.45)
 	# Left of the door, clear of the leaf as it slides right into its pocket.

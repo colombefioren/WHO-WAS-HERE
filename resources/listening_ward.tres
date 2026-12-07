@@ -29,10 +29,16 @@ entries = {
     "Pencil mark on the reel box: WEST."
   ],
   "band": [
-    "PERSONAL EFFECT",
-    "Cot 04 · wrist strip",
-    "PALOMA     19\nOBS. 04\nLeave bedside tape running. — J.B.",
-    "The blue ink has come off on the sheet."
+    "WRIST BAND",
+    "Paper band from my pillow",
+    "PALOMA     19\nOBSERVATION 04\nECHO WARD  ·  ISLAND",
+    "Paloma. It must be me. It doesn't sound like anyone I know."
+  ],
+  "chart": [
+    "PATIENT CHART",
+    "My chart, from the foot of the bed",
+    "PALOMA, 19  ·  OBSERVATION 04\nAdmitted three weeks ago. Consent signed.\n\n20:00   Settled. Supper not eaten.\n21:30   Listening lesson, north wing. Came back asleep.\n02:00   Session with the Director. Do not wake her before.\n\nNothing is written after 02:00.",
+    "A listening lesson at half past nine. A session with someone called the Director at two. I remember neither."
   ],
   "transfer": [
     "WARD REGISTER",

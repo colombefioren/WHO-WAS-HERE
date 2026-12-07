@@ -1,8 +1,9 @@
 extends "res://scripts/ui/call_board.gd"
 
 var open_entry := ""
-var section := "records"
+var section := "questions"
 var open_item := ""
+var open_question := 0
 var inspected := ""
 var picks: Array = []
 var comparison_note := ""
@@ -37,7 +38,7 @@ func notebook() -> void:
 	label(left, "Paloma’s notebook", SERIF, 35, INK, true)
 	label(left, game.objective(), ITALIC, 23, INK, true)
 	var sections := row(left, 4)
-	for pair in [["records", "Records"], ["items", "Carried  [I]"]]:
+	for pair in [["questions", "Questions"], ["records", "Records"], ["items", "Carried  [I]"]]:
 		var tab := button(
 			sections,
 			pair[1],
@@ -50,6 +51,9 @@ func notebook() -> void:
 	rule(left, Color("76664f88"))
 	if section == "items":
 		carried_pages(left, right)
+		return
+	if section == "questions":
+		question_pages(left, right)
 		return
 	if open_entry not in game.file.evidence and not game.file.evidence.is_empty():
 		open_entry = game.file.evidence.back()
@@ -93,6 +97,30 @@ func notebook() -> void:
 
 func carried_pages(_left: VBoxContainer, _right: VBoxContainer) -> void:
 	pass
+
+
+## What Paloma keeps asking herself, and what she has worked out so far.
+func question_pages(left: VBoxContainer, right: VBoxContainer) -> void:
+	var asked: Array = game.Story.questions(game.file)
+	open_question = clampi(open_question, 0, asked.size() - 1)
+	for i in asked.size():
+		var ask := button(
+			left,
+			asked[i][0],
+			func():
+				open_question = i
+				notebook()
+		)
+		ask.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if i == open_question:
+			ask.add_theme_font_override("font", ITALIC)
+	label(right, "What I know so far", ITALIC, 20, Color("70513c"))
+	label(right, asked[open_question][0], SERIF, 33, INK, true)
+	for line in asked[open_question][1]:
+		label(right, line, SERIF, 23, INK, true)
+	rule(right, Color("76664f88"))
+	button(right, "Hint  [H]", func(): game.ui.hint())
+	button(right, "Close notebook", play)
 
 
 func book_column(parent: Control, start: float, end: float) -> VBoxContainer:

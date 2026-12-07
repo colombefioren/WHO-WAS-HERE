@@ -156,6 +156,7 @@ func stage() -> int:
 
 
 const Guide = preload("res://scripts/investigation/guidance.gd")
+const Story = preload("res://scripts/investigation/ward_script.gd")
 
 
 func lead(view := "play") -> String:
@@ -458,8 +459,7 @@ func play_survey(index: int) -> void:
 
 func stand_up() -> void:
 	ui.play()
-	if file.settings.subtitles:
-		ui.say("[Rain against the observation glass. A slow breath.]", 3.8)
+	ui.say("Hello? ...Is anyone there?  Nobody answers. My name must be written down somewhere.", 6.5)
 
 
 func stop_audition() -> void:

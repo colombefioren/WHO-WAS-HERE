@@ -398,20 +398,34 @@ func leave_hint() -> void:
 			play()
 
 
+## Waking: Paloma's first thoughts arrive one at a time in the dark, then the room comes up.
 func awakening() -> void:
 	clear("awakening")
-	var tint := fill(screen, Color("10181855"))
+	var tint := fill(screen, Color("060808fe"))
+	var thoughts := stack(screen, 16)
+	bounds(thoughts, .14, .17, .86, .62)
+	var lines: Array[Label] = []
+	for line in game.Story.WAKING:
+		var thought := label(thoughts, line, ITALIC, 31, BONE, true)
+		thought.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		thought.modulate.a = 0.
+		lines.append(thought)
 	var col := stack(screen, 7)
-	bounds(col, .065, .54, .575, .965)
-
-	label(col, "Observation room", SERIF, 36)
-	label(col, "There’s a name on the band beside the pillow.", ITALIC, 24, BONE, true)
-	label(col, "WASD   Move     E   Examine     V   Perspective\nTab   Notebook     H   Hint      Esc   Pause", MONO, 15, PALE)
+	bounds(col, .065, .66, .575, .965)
+	var place := label(col, "Observation room 04", SERIF, 36)
+	var keys := label(col, "WASD   Move     E   Examine / use     V   Perspective\nTab   Notebook     I   Carried     H   Hint     Esc   Pause", MONO, 15, PALE)
 	var stand := button(col, "Stand up", game.stand_up, true)
 	stand.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	tint.modulate.a = 1
-	var fade := create_tween()
-	fade.tween_property(tint, "color", Color("10181855"), 1.3).from(Color("060808fe"))
+	for n: Control in [place, keys, stand]:
+		n.modulate.a = 0.
+	var waking := create_tween()
+	for thought in lines:
+		waking.tween_property(thought, "modulate:a", 1., 1.1)
+		waking.tween_interval(1.25)
+	waking.tween_property(tint, "color", Color("0a10108c"), 1.6)
+	for n: Control in [place, keys, stand]:
+		waking.parallel().tween_property(n, "modulate:a", 1., 1.2)
+	waking.tween_callback(stand.grab_focus)
 
 
 func finale() -> void:

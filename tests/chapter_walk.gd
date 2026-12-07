@@ -151,6 +151,15 @@ func run() -> void:
 	require(game.ui.trail_marker.visible, "Wristband waypoint")
 	await walk(-1, 9.45)
 	collect("band")
+	key(KEY_TAB)
+	require(game.ui.mode == "notebook" and game.ui.section == "questions", "Notebook opens on Paloma's questions")
+	var named: bool = game.ui.screen.find_children("*", "Label", true, false).any(func(l): return "PALOMA, 19" in l.text)
+	require(named, "The band answers who she is")
+	key(KEY_TAB)
+	await walk(-1.45, 10.9)
+	collect("chart")
+	require(game.Story.questions(game.file).size() == 4, "The chart raises the 02:00 question")
+	await walk(-1, 9.45)
 	for i in 30:
 		await physics_frame
 	key(KEY_V)
@@ -230,6 +239,7 @@ func run() -> void:
 	key(KEY_ESCAPE)
 	game.ui.open_entry = ""
 	key(KEY_TAB)
+	click("Records")
 	var marked: Array = game.ui.screen.find_children("*", "Button", true, false).filter(
 		func(b): return b.text == game.chapter.entries[game.file.evidence.back()][1]
 	)
