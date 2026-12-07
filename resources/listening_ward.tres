@@ -34,6 +34,12 @@ entries = {
     "PALOMA     19\nOBSERVATION 04\nECHO WARD  ·  ISLAND",
     "Paloma. It must be me. It doesn't sound like anyone I know."
   ],
+  "rook": [
+    "STAFF BADGE",
+    "Badge under the sheet in the hall",
+    "T. ROOK\nORDERLY  ·  RESIDENCE\nECHO INSTITUTE  ·  ISLAND WARD",
+    "Someone pulled the sheet up over his face. Someone cared about him."
+  ],
   "chart": [
     "PATIENT CHART",
     "My chart, from the foot of the bed",
@@ -108,6 +114,18 @@ leads = {
     "There is a paper band on the bed, beside the pillow. It may have my name on it.",
     "Walk to the head of the bed and look down at the pillow. The band lies just next to it.",
     "Stand beside the pillow, aim at the band and press E to lean in. Press E again to read it."
+  ],
+  "intercom": [
+    "Answer the intercom by the door.",
+    "Someone is calling through the intercom on the wall, to the left of the door.",
+    "The intercom is the small cream box on the wall left of the door, past the red release panel. Its lamp is blinking.",
+    "Walk to the intercom left of the door and press E. Ask her anything, then ask how to get out."
+  ],
+  "bell": [
+    "Find June Bell's night office in Records.",
+    "Bell said the night office is in Records: across the hall and on the right.",
+    "Go out into the hall and take the doorway on the right, marked Records. The night desk is the glass booth in the far corner.",
+    "In Records, walk to the hatch in the side of the glass booth and press E."
   ],
   "spoon": [
     "Find something flat to turn the release panel's screws.",

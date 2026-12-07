@@ -11,7 +11,17 @@ func interact(id: String) -> void:
 		take(id)
 		return
 	if id == "release_panel":
+		call_bell()
 		release()
+		return
+	if id == "intercom":
+		if game.file.stages.get("bell_heard"):
+			game.ui.say("The intercom is quiet now. Bell said to come to the night office in Records.")
+		else:
+			game.ui.talk("intercom")
+		return
+	if id == "hatch":
+		game.ui.talk("hatch", "again" if game.file.stages.get("met_bell") else "open")
 		return
 	if id == "specimen" and not game.file.stages.get("rinsed"):
 		game.ui.say("The salt has glued the linen shut. The rainwater rinse is on the west table by the door.")
@@ -28,6 +38,7 @@ func interact(id: String) -> void:
 			game.file.stages["glass_ready"] = true
 		if id == "band":
 			game.file.stages["awake"] = true
+			call_bell()
 		if id == "surf":
 			game.sound.play("room_tone", "Dialogue", -3)
 		if id == "reel" and not "Three tape strips" in game.file.inventory:
@@ -36,6 +47,7 @@ func interact(id: String) -> void:
 		game.ui.read_entry(id)
 		return
 	if id == "ward_door":
+		call_bell()
 		if game.file.stages.get("panel_open"):
 			game.ui.say("The red handle behind the panel will let the lock go.")
 		else:
@@ -105,6 +117,43 @@ func interact(id: String) -> void:
 			else:
 				game.ui.machine_note = ""
 				game.ui.splicer()
+
+
+## The first time Paloma stirs, Bell hears her and calls the observation intercom.
+func call_bell() -> void:
+	var s: Dictionary = game.file.stages
+	if s.get("bell_calling") or s.get("bell_heard") or s.get("ward_door"):
+		return
+	s["bell_calling"] = true
+	game.ring_intercom(true)
+	game.ui.later("The intercom by the door is buzzing. Someone is calling.")
+
+
+## A condition from a conversation: seen:<record>, has:<object> or stage:<flag>.
+func holds(condition: String) -> bool:
+	var kind := condition.get_slice(":", 0)
+	var id := condition.get_slice(":", 1)
+	match kind:
+		"seen":
+			return id in game.file.evidence
+		"has":
+			return game.file.carries(id)
+		"stage":
+			return bool(game.file.stages.get(id, false))
+	return false
+
+
+## What a conversation beat changes in the game.
+func effect(id: String) -> void:
+	match id:
+		"heard_bell":
+			game.file.stages["bell_heard"] = true
+			game.ring_intercom(false)
+		"give_radio":
+			game.file.carry("radio")
+			game.file.stages["met_bell"] = true
+			game.sound.play("pickup", "Effects", -8)
+	game.checkpoint()
 
 
 ## Picks up an object and hides it from the room.

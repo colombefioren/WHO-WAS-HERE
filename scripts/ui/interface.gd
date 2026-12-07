@@ -14,6 +14,7 @@ var message_time := 0.
 var save_time := 0.
 var origin := ""
 var settings_page := "Display"
+var pending: Array = []
 
 
 func title() -> void:
@@ -125,6 +126,9 @@ func play() -> void:
 		l.add_theme_constant_override("outline_size", 5)
 	message_time = 0
 	game.refresh_targets()
+	if not pending.is_empty():
+		say(pending[0], pending[1])
+		pending.clear()
 
 
 func hud(dt: float, id: String, status: String) -> void:
@@ -154,6 +158,14 @@ func say(words: String, seconds := 5.5) -> void:
 	if mode == "play":
 		caption.text = words
 		message_time = seconds
+
+
+## A caption for the next time the player is back in the world, if a screen is open now.
+func later(words: String, seconds := 5.5) -> void:
+	if mode == "play":
+		say(words, seconds)
+	else:
+		pending = [words, seconds]
 
 
 func saved() -> void:
@@ -256,7 +268,7 @@ func settings() -> void:
 			toggle("Invert vertical look", "invert")
 			label(
 				content,
-				"WASD or arrows    Move     ·     Mouse    Look\nE    Interact     ·     V    Perspective     ·     F    Flashlight\nHold C    Crouch     ·     Shift    Sprint\nTab    Notebook     ·     I    Carried objects     ·     H    Progressive hint\nEsc    Pause / back",
+				"WASD or arrows    Move     ·     Mouse    Look\nE    Interact     ·     V    Perspective     ·     F    Flashlight\nHold C    Crouch     ·     Shift    Sprint\nTab    Notebook     ·     I    Carried objects     ·     R    Radio\nH    Progressive hint     ·     Esc    Pause / back",
 				MONO,
 				16,
 				PALE,

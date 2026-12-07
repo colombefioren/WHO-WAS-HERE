@@ -8,6 +8,9 @@ var pickups := {}
 var door_lamps := {}
 var release_cover: Node3D
 var release_handle: Node3D
+var intercom_lamp: StandardMaterial3D
+var bell_figure: Node3D
+var intercom_blink: Tween
 var contacts: Array[Vector3] = [Vector3(-3.8, 0, -18.7), Vector3(3.35, 0, -21.4), Vector3(-1.0, 0, -25)]
 var marks: Array[Label3D] = []
 var camera_feed: Camera3D
@@ -322,9 +325,12 @@ func observation() -> void:
 	supper(-1.25, 8.45)
 	# Left of the door, clear of the leaf as it slides right into its pocket.
 	release_panel(Vector3(-1.66, 1.3, 5.115))
+	intercom(Vector3(-2.95, 1.42, 5.11))
 	fixture(-1., 8.3, 3.72, true)
 	stencil("stencil_observation", Vector3(-2.28, 2.3, 5.1), Vector3.BACK, 1.5)
 	door("ward_door", "Observation release", 5)
+	# Someone pulled a sheet over the orderly in the hall; his badge is still clipped on.
+	target("rook", "Lift the corner of the sheet", Vector3(-2.4, .42, -3.4), true)
 	plate("way_residence", Vector3(-2.68, 2.55, -4.9), Vector3.BACK, .26, .01)
 	plate("way_records", Vector3(2.7, 2.55, -4.9), Vector3.BACK, .26, -.006)
 	fixture(1.5, .8, 4.7, false, true)
@@ -410,6 +416,107 @@ func release_panel(p: Vector3) -> void:
 	target("release_panel", "Open the release panel", p + Vector3(0, 0, .06))
 
 
+## A wall intercom to the night desk: a speaker grille, a call button and a lamp that blinks while it rings.
+func intercom(p: Vector3) -> void:
+	box(p, Vector3(.22, .3, .045), "enamel")
+	for i in 6:
+		box(p + Vector3(0, .07 - i * .022, .025), Vector3(.15, .008, .01), "black")
+	box(p + Vector3(0, -.1, .025), Vector3(.05, .035, .015), "signal")
+	intercom_lamp = StandardMaterial3D.new()
+	intercom_lamp.albedo_color = Color("3d2a1c")
+	intercom_lamp.emission = Color("ffb347")
+	piece(self, SphereMesh.new(), intercom_lamp, p + Vector3(.075, -.1, .025), Vector3.ONE * .022)
+	target("intercom", "Press the intercom", p + Vector3(0, 0, .05))
+
+
+## Rings the intercom while someone is calling: the lamp blinks twice with each buzz.
+func ring(on: bool, buzz := Callable()) -> void:
+	if intercom_blink:
+		intercom_blink.kill()
+	intercom_lamp.emission_enabled = on
+	targets["intercom"].name = "Answer the intercom" if on else "Press the intercom"
+	if not on:
+		return
+	intercom_blink = create_tween().set_loops()
+	if buzz.is_valid():
+		intercom_blink.tween_callback(buzz)
+	for blink in 2:
+		intercom_blink.tween_property(intercom_lamp, "emission_energy_multiplier", 3., .05)
+		intercom_blink.tween_interval(.4)
+		intercom_blink.tween_property(intercom_lamp, "emission_energy_multiplier", 0., .05)
+		intercom_blink.tween_interval(.2)
+	intercom_blink.tween_interval(2.2)
+
+
+## June Bell's night desk: a glazed booth in the corner of Records. She has barricaded
+## herself inside. The player only ever sees her shadow, thrown onto the frosted glass by
+## the lamp on her desk.
+func night_desk() -> void:
+	var west := 12.25
+	var north := 1.45
+	var east := 15.1
+	var south := 4.9
+	var hatch := Vector2(2.85, 3.35)
+	var door := Vector2(13.2, 14.1)
+	frost_wall(Vector3(west, 0, north), Vector3(west, 0, hatch.x))
+	frost_wall(Vector3(west, 0, hatch.y), Vector3(west, 0, south))
+	frost_wall(Vector3(west, 0, north), Vector3(door.x, 0, north))
+	frost_wall(Vector3(door.y, 0, north), Vector3(east, 0, north))
+	# The booth door, shut and dead like the rest, with a filing cabinet behind it.
+	var leaf_x := (door.x + door.y) * .5
+	box(Vector3(leaf_x, 1.05, north), Vector3(door.y - door.x, 2.1, .06), "wainscot", true)
+	box(Vector3(leaf_x, 1.45, north - .035), Vector3(.32, .4, .01), "frosted")
+	box(Vector3(leaf_x + .34, 1.0, north - .05), Vector3(.04, .12, .04), "rail")
+	box(Vector3(leaf_x, 2.3, north), Vector3(door.y - door.x, .4, .06), "frosted")
+	box(Vector3(leaf_x, 2.1, north), Vector3(door.y - door.x + .06, .06, .1), "iron")
+	box(Vector3(leaf_x, .7, north + .35), Vector3(.5, 1.4, .6), "iron", true)
+	# The hatch: a sliding pane over a steel counter, open only at the tray slot.
+	var mid := (hatch.x + hatch.y) * .5
+	var width := hatch.y - hatch.x
+	box(Vector3(west, .5, mid), Vector3(.1, 1., width), "wainscot", true)
+	box(Vector3(west, 1.79, mid), Vector3(.06, 1.42, width), "frosted")
+	body_box(Vector3(west, 1.75, mid), Vector3(.1, 1.5, width))
+	for z in [hatch.x, hatch.y]:
+		box(Vector3(west, 1.75, z), Vector3(.12, 1.5, .04), "iron")
+	box(Vector3(west, 1.08, mid), Vector3(.12, .03, width), "iron")
+	box(Vector3(west - .14, .99, mid), Vector3(.26, .03, width + .06), "steel", true)
+	box(Vector3(west + .05, 1.02, mid), Vector3(.2, .02, width - .1), "steel")
+	sign3("NIGHT DESK", Vector3(west - .07, 2.3, mid), -PI / 2, .0034, Color("e6dcc4"))
+	target("hatch", "Talk to Bell through the hatch", Vector3(west - .12, 1.25, mid))
+	# Inside: her desk under the window, a chair, and the lamp she has kept burning.
+	box(Vector3(14.65, .74, 3.2), Vector3(.75, .05, 2.4), "wood", true)
+	box(Vector3(14.65, .37, 3.2), Vector3(.65, .7, 2.3), "wainscot")
+	box(Vector3(13.85, .44, mid), Vector3(.48, .05, .46), "wood")
+	box(Vector3(13.85, .22, mid), Vector3(.06, .44, .06), "iron")
+	box(Vector3(13.5, .25, mid + .55), Vector3(.4, .5, .4), "wainscot")
+	var lamp := light(Vector3(14.75, 1.12, mid + .2), Color("ffbf7a"), 1.6, 5., true)
+	lamp.light_volumetric_fog_energy = .4
+	lamp.distance_fade_enabled = false
+	# Bell herself, sitting with her bad leg up on a box: a dark figure, never seen clearly.
+	var shade := StandardMaterial3D.new()
+	shade.albedo_color = Color("141716")
+	shade.roughness = 1.
+	bell_figure = prop(load("res://assets/models/casualties/casualty_seated.glb"), Vector3(13.95, .46, mid), -PI / 2)
+	for part: MeshInstance3D in bell_figure.find_children("*", "MeshInstance3D", true, false):
+		part.material_override = shade
+	var breath := create_tween().set_loops()
+	breath.tween_property(bell_figure, "rotation:z", .035, 2.1).set_trans(Tween.TRANS_SINE)
+	breath.tween_property(bell_figure, "rotation:z", -.01, 2.4).set_trans(Tween.TRANS_SINE)
+
+
+## A straight run of booth partition from a to b: a solid panel to waist height, then frosted glass.
+func frost_wall(a: Vector3, b: Vector3) -> void:
+	var mid := (a + b) * .5
+	var along_x := absf(b.x - a.x) > absf(b.z - a.z)
+	var length := a.distance_to(b)
+	var size := Vector3(length, 0, .1) if along_x else Vector3(.1, 0, length)
+	box(mid + Vector3.UP * .5, size + Vector3.UP, "wainscot", true)
+	box(mid + Vector3.UP * 1.75, size + Vector3.UP * 1.5 - (Vector3(0, 0, .04) if along_x else Vector3(.04, 0, 0)), "frosted")
+	body_box(mid + Vector3.UP * 1.75, size + Vector3.UP * 1.5)
+	box(mid + Vector3.UP * 2.53, size + Vector3(0, .06, .04) if along_x else size + Vector3(.04, .06, 0), "iron")
+	box(mid + Vector3.UP * 1.02, size + Vector3(0, .04, .04) if along_x else size + Vector3(.04, .04, 0), "iron")
+
+
 ## Shows the release as found, unscrewed, or pulled.
 func set_release(opened: bool, pulled: bool) -> void:
 	release_cover.visible = not opened
@@ -437,9 +544,9 @@ func records_and_residence() -> void:
 	table(10, 1.05, 2.6)
 	sheet(9.75, 1.05, .12, preload("res://assets/art/records/shutter.jpg"))
 	target("shutter", "Read the shutter roll", Vector3(9.75, 1.01, 1.05), true)
-	table(13.8, 3.9)
-	sheet(13.85, 3.86, -.14, preload("res://assets/art/breakfast.png"))
-	target("photo", "Turn over the photograph", Vector3(13.85, 1, 3.86), true)
+	sheet(10.85, 1.2, -.14, preload("res://assets/art/breakfast.png"))
+	target("photo", "Turn over the photograph", Vector3(10.85, 1, 1.2), true)
+	night_desk()
 	chair(11.6, 1.5, .7)
 	terminal(12.55, -2.55)
 	target("survey", "Compare acoustic survey strips", Vector3(12.55, 1.34, -2.22))

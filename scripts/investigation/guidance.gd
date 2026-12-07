@@ -18,11 +18,15 @@ static func lead(file, observer: bool, mode := "play") -> String:
 	if STATIONS.has(mode):
 		return STATIONS[mode]
 	if not s.get("ward_door"):
+		if s.get("bell_calling") and not s.get("bell_heard"):
+			return "intercom"
 		if not s.get("awake"):
 			return "band"
 		if not s.get("panel_open"):
 			return "panel" if file.carries("spoon") else "spoon"
 		return "release"
+	if not s.get("met_bell"):
+		return "bell"
 	if not s.get("route"):
 		if "transfer" not in e:
 			return "transfer"

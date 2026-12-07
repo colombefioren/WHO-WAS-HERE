@@ -135,6 +135,15 @@ func palette() -> void:
 	pane.albedo_color = Color(.33, .39, .39, .3)
 	pane.roughness = .34
 	pane.metallic = .2
+	# Frosted office glass: a lamp behind it shows through, and so does the shadow of
+	# anyone sitting between the lamp and the glass.
+	material("frosted", "c9d0cc")
+	var frosted: StandardMaterial3D = mats["frosted"]
+	frosted.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	frosted.albedo_color = Color(.5, .54, .52, .86)
+	frosted.roughness = .9
+	frosted.backlight_enabled = true
+	frosted.backlight = Color(.85, .72, .55)
 
 
 func body_box(p: Vector3, s: Vector3, parent: Node3D = self) -> StaticBody3D:
@@ -176,6 +185,9 @@ func bake_boxes(groups: Dictionary) -> void:
 			var node := MeshInstance3D.new()
 			node.mesh = mesh
 			node.material_override = mats[mat]
+			# Light passes through frosted glass, so it must not cast a shadow of its own.
+			if mat == "frosted":
+				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(node)
 	groups.clear()
 
@@ -270,6 +282,9 @@ func bake_geometry(groups: Dictionary, mesh: Mesh) -> void:
 			var node := MultiMeshInstance3D.new()
 			node.multimesh = mm
 			node.material_override = mats[mat]
+			# Light passes through frosted glass, so it must not cast a shadow of its own.
+			if mat == "frosted":
+				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(node)
 	groups.clear()
 

@@ -32,6 +32,8 @@ func _initialize() -> void:
 	file.stages["panel_open"] = true
 	assert(Guide.lead(file, false) == "release")
 	file.stages["ward_door"] = true
+	assert(Guide.lead(file, false) == "bell")
+	file.stages["met_bell"] = true
 	assert(Guide.lead(file, false) == "surf")
 	file.add_evidence("shutter")
 	assert(Guide.lead(file, false, "compare") == "pair")

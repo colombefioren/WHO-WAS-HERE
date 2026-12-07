@@ -82,6 +82,18 @@ func use(id: String) -> void:
 		key(KEY_E)
 
 
+## Answers a conversation by taking the first choice each time until it ends.
+func talk_through() -> void:
+	require(game.ui.mode == "talk", "Conversation open")
+	for step in 40:
+		if game.ui.mode != "talk":
+			return
+		var options: Array = game.ui.content.get_children().filter(func(n): return n is Button and not n.disabled)
+		require(not options.is_empty(), "Conversation offers a way on")
+		options[0].pressed.emit()
+	require(false, "Conversation never ended")
+
+
 ## Picks a carried object from the open "Use what?" list.
 func choose(item_name: String) -> void:
 	require(game.ui.mode == "use", "Use list open for " + item_name)
@@ -167,9 +179,14 @@ func run() -> void:
 	for i in 20:
 		await physics_frame
 	require(game.player.model.visible, "Third person restores Paloma")
+	require(game.file.stages.get("bell_calling", false) and game.lead() == "intercom", "Reading the band brings a call")
 	await walk(0, 6.55)
 	use("ward_door")
 	require(not game.file.stages.get("ward_door", false), "Lockdown holds the observation door")
+	await walk(-2.6, 6.1)
+	use("intercom")
+	talk_through()
+	require(game.file.stages.get("bell_heard", false) and game.ui.mode == "play", "Bell explains the release")
 	await walk(-1.1, 6.2)
 	use("release_panel")
 	require(game.ui.mode == "play" and not game.file.stages.get("panel_open", false), "Empty hands cannot open the panel")
@@ -196,6 +213,9 @@ func run() -> void:
 	key(KEY_ESCAPE)
 	await walk(0, 3.25)
 	await walk(0, 0)
+	await walk(-1.5, -2.5)
+	collect("rook")
+	await walk(0, 0)
 	await walk(-9.8, 0)
 	await walk(-10.45, 2.75)
 	collect("transfer")
@@ -207,6 +227,16 @@ func run() -> void:
 	await walk(-9.8, 0)
 	await walk(0, 0)
 	await walk(8.55, 0)
+	await walk(8.3, 2.6)
+	await walk(11.5, 3.1)
+	use("hatch")
+	talk_through()
+	require(game.file.carries("radio") and game.file.stages.get("met_bell", false), "Bell hands over her radio")
+	key(KEY_R)
+	talk_through()
+	require(game.ui.mode == "play", "Radio call ends")
+	await walk(8.3, 2.6)
+	await walk(8.3, .1)
 	await walk(9.75, .15)
 	use("shutter")
 	click("Read transcript")
@@ -225,10 +255,9 @@ func run() -> void:
 	click("File the call")
 	require("call_record" in game.file.evidence, "Night call not filed")
 	key(KEY_ESCAPE)
-	await walk(11.95, -.15)
-	await walk(13.8, 2.9)
+	await walk(10.9, .15)
 	collect("photo")
-	await walk(13.8, 0)
+	await walk(11.95, -.15)
 	await walk(11.85, -.7)
 	use("survey")
 	click("File this match")

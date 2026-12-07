@@ -121,6 +121,7 @@ func begin(resume: bool) -> void:
 	for id in ward.pickups:
 		ward.pickups[id].visible = not file.stages.get("took_" + id, false)
 	ward.set_release(file.stages.get("panel_open", false), file.stages.get("ward_door", false))
+	ring_intercom(file.stages.get("bell_calling", false) and not file.stages.get("bell_heard", false))
 	ward.exposure_lamp.visible = false
 	apply_settings()
 	ui.play()
@@ -167,8 +168,21 @@ func objective() -> String:
 	return chapter.leads[lead()][0]
 
 
+## Rings the observation intercom, buzzing until it is answered, or stops it.
+func ring_intercom(on: bool) -> void:
+	ward.ring(on, func(): sound.located("buzz", ward.targets["intercom"].pos, "Effects", -14))
+
+
+## Bell's answer when asked over the radio what to do next.
+func advice() -> String:
+	var key := lead()
+	if Story.ADVICE.has(key):
+		return Story.ADVICE[key]
+	return "%s %s" % [chapter.leads[key][0], chapter.leads[key][1]]
+
+
 ## Leads whose marker belongs on a fitting with a different id.
-const LEAD_TARGETS := {"panel": "release_panel", "release": "release_panel"}
+const LEAD_TARGETS := {"panel": "release_panel", "release": "release_panel", "bell": "hatch"}
 
 
 func guide_point(key: String) -> Vector3:
@@ -308,6 +322,11 @@ func _input(event: InputEvent) -> void:
 				set_feed(true)
 			else:
 				player.perspective(not player.first)
+		elif event.is_action_pressed("radio"):
+			if file.carries("radio"):
+				ui.talk("radio")
+			else:
+				ui.say("I have nothing to call anyone with.", 3)
 		elif event.is_action_pressed("torch"):
 			player.torch.visible = not player.torch.visible
 		elif event.is_action_pressed("hint"):
