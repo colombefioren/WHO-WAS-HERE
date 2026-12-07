@@ -1,4 +1,4 @@
-extends "res://scripts/world/salt_house.gd"
+extends "res://scripts/world/signage.gd"
 ## The night of the catastrophe, left where it fell: staff who did not get out,
 ## dried blood, standing water, a failed ceiling and the institution's clutter.
 
