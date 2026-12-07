@@ -84,7 +84,7 @@ func title_view() -> void:
 		optics.dof_blur_amount = .13
 		lens.attributes = optics
 	lens.make_current()
-	sound.populate()
+	sound.populate(ward.casualty_spots)
 	apply_settings()
 
 
@@ -102,7 +102,7 @@ func begin(resume: bool) -> void:
 	world_root.add_child(ward)
 	player = preload("res://scenes/player/paloma.tscn").instantiate()
 	world_root.add_child(player)
-	sound.populate()
+	sound.populate(ward.casualty_spots)
 	player.position = file.position
 	player.yaw = file.yaw
 	player.model.rotation.y = file.yaw

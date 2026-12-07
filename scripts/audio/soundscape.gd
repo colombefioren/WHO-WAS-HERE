@@ -18,7 +18,8 @@ const TRACKS = {
 	"drips": preload("res://assets/audio/drips.ogg"),
 	"groan": preload("res://assets/audio/groan.ogg"),
 	"knocks": preload("res://assets/audio/knocks.ogg"),
-	"hinge": preload("res://assets/audio/hinge.ogg")
+	"hinge": preload("res://assets/audio/hinge.ogg"),
+	"flies": preload("res://assets/audio/flies.ogg")
 }
 # Sounds the building makes somewhere out of sight, and how loud each one may get.
 const UNSEEN := {"groan": -9., "knocks": -12., "hinge": -14.}
@@ -68,7 +69,11 @@ func play(id: String, bus: String, db: float) -> void:
 	s.play()
 
 
-func populate() -> void:
+func populate(dead: Array[Vector3] = []) -> void:
+	for spot in dead:
+		var swarm := located("flies", spot, "Ambient", -15, true)
+		swarm.unit_size = 1.6
+		swarm.max_distance = 9
 	located("rain", Vector3(5, 2, 9), "Ambient", -9, true)
 	located("sea", Vector3(-15, 1, -1), "Ambient", -4, true)
 	located("vent", Vector3(0, 3, -11), "Ambient", -12, true)

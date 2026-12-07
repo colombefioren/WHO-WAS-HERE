@@ -6,6 +6,8 @@ const DECALS := "res://assets/art/decals/"
 const PROPS := "res://assets/props/"
 const Flicker = preload("res://scripts/world/flicker.gd")
 var rng := RandomNumberGenerator.new()
+## Where the dead lie, for the soundscape's flies.
+var casualty_spots: Array[Vector3] = []
 
 
 func aftermath(relay_shutter: Node3D) -> void:
@@ -82,28 +84,69 @@ func casualties(relay_shutter: Node3D) -> void:
 	# It soaked through the sheet at the head and the chest.
 	decal("blood_soak", Vector3(-2.45, .45, -3.4), Vector2(.46, .4), Vector3.UP, .4, Color(1, 1, 1, .95), .9)
 	decal("blood_soak", Vector3(-2.92, .45, -3.45), Vector2(.56, .44), Vector3.UP, 2.6, Color(1, 1, 1, .75), .9)
+	mourn(Vector3(-2.5, .35, -3.4))
 	# Relay: he crawled out of the gallery and got as far as the light.
 	casualty("casualty_prone", Vector3(2.55, 0, -10.1), 0.)
 	decal("blood_pool", Vector3(2.45, 0, -9.35), Vector2(1.5, 1.2), Vector3.UP, .3, Color.WHITE, .1)
 	decal("blood_drag", Vector3(2.6, 0, -12.1), Vector2(.75, 2.2), Vector3.UP, PI, Color(1, 1, 1, .9), .1)
 	scan("clipboard", Vector3(1.6, .01, -8.9), 2.2, 1., false)
 	decal("blood_soak", Vector3(2.6, .5, -10.0), Vector2(.42, .5), Vector3.UP, .9, Color(1, 1, 1, .8), .9)
+	mourn(Vector3(2.55, .3, -9.7))
 	# Gallery: the shutter came down at the wrong moment.
 	casualty("casualty_supine", Vector3(4.55, 0, -24.7), -PI / 2)
 	decal("blood_pool", Vector3(5.2, 0, -24.75), Vector2(1.7, 1.5), Vector3.UP, 1.1, Color.WHITE, .1)
 	decal("blood_spatter", Vector3(4.1, 0, -25.4), Vector2(1.8, 1.8), Vector3.UP, 2.2, Color(1, 1, 1, .8), .1)
 	decal("blood_soak", Vector3(4.45, .45, -24.72), Vector2(.5, .42), Vector3.UP, 1.4, Color(1, 1, 1, .9), .9)
+	mourn(Vector3(4.6, .3, -24.7))
 	# Archive: she sat down against the wall to wait and did not get up.
 	casualty("casualty_seated", Vector3(-4.3, 0, -32.55), PI / 2)
 	decal("blood_spatter", Vector3(-4.79, 1.35, -32.5), Vector2(1.3, 1.5), Vector3.RIGHT, 0., Color(1, 1, 1, .75))
 	decal("blood_drag", Vector3(-4.79, 1.0, -32.55), Vector2(.5, 1.6), Vector3.RIGHT, 0., Color(1, 1, 1, .7))
 	decal("blood_pool", Vector3(-3.95, 0, -32.5), Vector2(1.1, .9), Vector3.UP, 2.4, Color(1, 1, 1, .85), .1)
 	decal("blood_soak", Vector3(-4.2, .72, -32.6), Vector2(.42, .5), Vector3.RIGHT, .3, Color(1, 1, 1, .9), .7)
+	mourn(Vector3(-4.2, .7, -32.6))
 	# Hands pressed against the relay shutter while it was still closed; they ride up with it.
 	for print_spec in [[Vector3(-.42, -.26, .1), .12, 1.], [Vector3(-.2, -.43, .1), -.25, .7]]:
 		var hand := decal("blood_hand", Vector3.ZERO, Vector2(.24, .27), Vector3.BACK, print_spec[1], Color(1, 1, 1, print_spec[2]), .12)
 		hand.reparent(relay_shutter, false)
 		hand.position = print_spec[0]
+
+
+## Flies over the dead: a handful of specks wandering in the air above the body.
+func mourn(p: Vector3) -> void:
+	casualty_spots.append(p)
+	var swarm := GPUParticles3D.new()
+	swarm.amount = 11
+	swarm.lifetime = 5.
+	swarm.preprocess = 5.
+	swarm.visibility_aabb = AABB(Vector3(-1.5, -.5, -1.5), Vector3(3, 2.5, 3))
+	var drift := ParticleProcessMaterial.new()
+	drift.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	drift.emission_sphere_radius = .35
+	drift.gravity = Vector3.ZERO
+	drift.direction = Vector3.UP
+	drift.spread = 180.
+	drift.initial_velocity_min = .15
+	drift.initial_velocity_max = .45
+	drift.damping_min = .2
+	drift.damping_max = .5
+	drift.turbulence_enabled = true
+	drift.turbulence_noise_strength = 7.
+	drift.turbulence_noise_scale = 1.4
+	drift.turbulence_noise_speed_random = 1.
+	drift.turbulence_influence_min = .55
+	drift.turbulence_influence_max = .9
+	swarm.process_material = drift
+	var speck := QuadMesh.new()
+	speck.size = Vector2(.006, .004)
+	var ink := StandardMaterial3D.new()
+	ink.albedo_color = Color(.03, .03, .025)
+	ink.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	ink.roughness = .4
+	speck.material = ink
+	swarm.draw_pass_1 = speck
+	add_child(swarm)
+	swarm.position = p + Vector3.UP * .25
 
 
 func hall_damage() -> void:
