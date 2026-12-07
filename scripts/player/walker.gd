@@ -106,9 +106,15 @@ func _physics_process(dt: float) -> void:
 	move_and_slide()
 	var ground_velocity := Vector2(get_real_velocity().x, get_real_velocity().z)
 	var speed := ground_velocity.length()
+	var turn_rate := 0.
 	if speed > .11:
 		var angle := atan2(-ground_velocity.x, -ground_velocity.y)
-		model.rotation.y = lerp_angle(model.rotation.y, angle, 1 - exp(-dt * 12))
+		var facing := lerp_angle(model.rotation.y, angle, 1 - exp(-dt * 9))
+		turn_rate = angle_difference(model.rotation.y, facing) / dt
+		model.rotation.y = facing
+	# Like any walker she leans a little into a turn to keep her balance.
+	var lean := clampf(.45 * speed * turn_rate / 9.8, -.09, .09)
+	model.rotation.z = lerpf(model.rotation.z, lean, 1 - exp(-dt * 8))
 	model.pose(dt, speed, crouched, reduced)
 	pivot.position.y = lerpf(pivot.position.y, 1.05 if crouched else 1.51, 1 - exp(-dt * 11))
 	shoulder_offset = lerpf(shoulder_offset, 0. if first else .29, 1 - exp(-dt * 18))
