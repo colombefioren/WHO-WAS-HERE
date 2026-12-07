@@ -98,6 +98,7 @@ func begin(resume: bool) -> void:
 	ui.picks.clear()
 	ui.tape.clear()
 	ui.open_entry = ""
+	ui.tracking = false
 	ui.comparison_note = ""
 	ui.machine_note = ""
 	scanner.reset()
@@ -137,8 +138,23 @@ func stage() -> int:
 	return reason.stage(file.stages)
 
 
+const Guide = preload("res://scripts/investigation/guidance.gd")
+
+
+func lead(view := "play") -> String:
+	return Guide.lead(file, is_instance_valid(player) and player.observer, view)
+
+
 func objective() -> String:
-	return chapter.objectives[stage()]
+	return chapter.leads[lead()][0]
+
+
+func guide_point(key: String) -> Vector3:
+	if key.begins_with("plate"):
+		return ward.contacts[int(key.right(1)) - 1] + Vector3.UP * .30
+	if ward.targets.has(key):
+		return Guide.local_waypoint(player.global_position, ward.targets[key].pos)
+	return Vector3.INF
 
 
 func checkpoint() -> void:
@@ -224,7 +240,24 @@ func _input(event: InputEvent) -> void:
 			ui.play()
 	elif (
 		event.is_action_pressed("hint")
-		and ui.mode in ["notebook", "comparator", "splicer", "contact", "balance", "rinse", "circuit", "compare", "destinations", "hint"]
+		and (
+			ui.mode
+			in [
+				"calls",
+				"notebook",
+				"comparator",
+				"splicer",
+				"contact",
+				"balance",
+				"rinse",
+				"circuit",
+				"compare",
+				"destinations",
+				"hint",
+				"evidence",
+				"pause"
+			]
+		)
 	):
 		ui.hint()
 	elif running:

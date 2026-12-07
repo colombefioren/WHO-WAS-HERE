@@ -2,10 +2,8 @@ extends "res://scripts/world/fabrication.gd"
 
 
 func table(x: float, z: float, width := 2.0) -> void:
-	box(Vector3(x, .91, z), Vector3(width, .10, .87), "wood", true)
-	for dx in [-1, 1]:
-		for dz in [-1, 1]:
-			box(Vector3(x + dx * (width / 2 - .09), .45, z + dz * .34), Vector3(.065, .9, .065), "iron")
+	prop(preload("res://assets/models/painted_wooden_table.glb"), Vector3(x, 0, z), 0, Vector3(width / 2.406, 1., .765))
+	body_box(Vector3(x, .91, z), Vector3(width, .1, .87))
 
 
 func cot(x: float, z: float) -> void:
@@ -22,12 +20,8 @@ func cot(x: float, z: float) -> void:
 
 
 func recorder(x: float, z: float) -> void:
-	box(Vector3(x, 1.05, z), Vector3(.73, .17, .49), "black")
-	for dx in [-.18, .18]:
-		rod(Vector3(x + dx, 1.13, z - .04), Vector3(x + dx, 1.18, z - .04), .148, "enamel")
-		rod(Vector3(x + dx, 1.17, z - .04), Vector3(x + dx, 1.19, z - .04), .044, "black")
-	for i in 5:
-		box(Vector3(x - .15 + i * .072, 1.145, z + .17), Vector3(.05, .04, .07), "rust" if i == 0 else "paper")
+	var deck := prop(preload("res://assets/models/portable_cassette_player.glb"), Vector3(x, .99, z), -.21, Vector3.ONE * 1.7)
+	deck.rotate_object_local(Vector3.RIGHT, -PI * .5)
 
 
 func cabinet(x: float, z: float, rows := 4) -> void:
@@ -44,7 +38,8 @@ func chair(x: float, z: float, angle := 0.) -> void:
 
 
 func rack(x: float, z: float) -> void:
-	box(Vector3(x, 1.14, z), Vector3(1.33, 2.28, .65), "iron", true)
+	prop(preload("res://assets/models/worn_metal_rack.glb"), Vector3(x, 0, z), 0., Vector3(1.45, 1.20, 1.1))
+	body_box(Vector3(x, 1.14, z), Vector3(1.33, 2.28, .65))
 	for i in 5:
 		var y := .32 + i * .395
 		box(Vector3(x, y, z + .34), Vector3(1.18, .32, .04), "wainscot")
@@ -55,18 +50,22 @@ func rack(x: float, z: float) -> void:
 
 func terminal(x: float, z: float) -> void:
 	table(x, z, 1.65)
-	box(Vector3(x, 1.32, z), Vector3(.81, .67, .55), "enamel", true)
-	box(Vector3(x, 1.34, z + .29), Vector3(.67, .48, .035), "black")
-	box(Vector3(x, 1.35, z + .315), Vector3(.58, .38, .022), "screen")
-	for i in 5:
-		box(Vector3(x, 1.2 + i * .065, z + .329), Vector3(.53, .01, .007), "wainscot")
+	prop(preload("res://assets/models/television_02.glb"), Vector3(x, .96, z), PI, Vector3.ONE * 1.52)
+	body_box(Vector3(x, 1.25, z), Vector3(.60, .58, .51))
 
 
-func sheet(x: float, z: float, angle := 0.) -> void:
-	box(Vector3(x, .978, z), Vector3(.4, .016, .31), "paper", false, Vector3(0, angle, 0))
-	for i in 4:
-		var offset := Basis(Vector3.UP, angle) * Vector3(-.035, 0, -.09 + i * .042)
-		box(Vector3(x, .988, z) + offset, Vector3(.25, .003, .009), "wainscot", false, Vector3(0, angle, 0))
+func sheet(x: float, z: float, angle := 0., texture: Texture2D = preload("res://assets/art/records/transfer.jpg")) -> void:
+	var print_mesh := MeshInstance3D.new()
+	var paper := PlaneMesh.new()
+	paper.size = Vector2(.46, .46 * texture.get_height() / texture.get_width())
+	var stock := StandardMaterial3D.new()
+	stock.albedo_texture = texture
+	stock.roughness = .97
+	paper.material = stock
+	print_mesh.mesh = paper
+	add_child(print_mesh)
+	print_mesh.position = Vector3(x, .975, z)
+	print_mesh.rotation.y = angle
 
 
 func fixture(x: float, z: float, h: float, warm := false) -> void:

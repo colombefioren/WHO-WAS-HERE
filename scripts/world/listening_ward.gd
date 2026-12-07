@@ -56,8 +56,8 @@ func sky_and_sea() -> void:
 	sky.sky_material = sky_mat
 	environment.sky = sky
 	environment.background_mode = Environment.BG_SKY
-	environment.background_energy_multiplier = .88
-	environment.sky_rotation.y = 1.2
+	environment.background_energy_multiplier = .34
+	environment.sky_rotation.y = -1.5
 	environment.background_color = Color("849493")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("a1b0b3")
@@ -65,10 +65,12 @@ func sky_and_sea() -> void:
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("9daead")
-	environment.fog_density = .008
-	environment.volumetric_fog_density = .028
+	environment.fog_density = .005
+	environment.fog_sky_affect = .36
+	environment.volumetric_fog_density = .012
+	environment.volumetric_fog_sky_affect = .24
 	environment.volumetric_fog_albedo = Color("bccbd0")
-	environment.volumetric_fog_anisotropy = .62
+	environment.volumetric_fog_anisotropy = .3
 	environment.volumetric_fog_length = 42
 	environment.volumetric_fog_ambient_inject = .24
 	environment.ssao_radius = .7
@@ -79,28 +81,52 @@ func sky_and_sea() -> void:
 	add_child(w)
 	sunlight = DirectionalLight3D.new()
 	add_child(sunlight)
-	sunlight.rotation_degrees = Vector3(-17, 68, 0)
+	sunlight.rotation_degrees = Vector3(-28, -48, 0)
 	sunlight.light_color = Color("e3e5d8")
-	sunlight.light_energy = 3.05
-	sunlight.light_volumetric_fog_energy = 1.85
+	sunlight.light_energy = 1.88
+	sunlight.light_volumetric_fog_energy = .58
 	sunlight.shadow_enabled = true
 	sunlight.directional_shadow_max_distance = 85
 	var sea := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(800, 800)
+	plane.size = Vector2(240, 240)
+	plane.subdivide_width = 239
+	plane.subdivide_depth = 239
 	sea.mesh = plane
 	var water := ShaderMaterial.new()
 	water.shader = preload("res://shaders/sea.gdshader")
 	sea.material_override = water
+	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sea.extra_cull_margin = 3.
 	add_child(sea)
-	sea.position.y = -3
-	for i in 12:
-		var x := 32.0 + i % 3 * 5
-		var z := -65.0 + i * 7
-		var h := 6. + float((i * 13) % 9)
-		box(Vector3(x, h / 2 - 4, z), Vector3(9, h, 5), "outside")
-		for j in 3:
-			box(Vector3(x - 4.52, h - 6, z - 1.7 + j * 1.4), Vector3(.035, .67, .9), "lamp" if (i + j) % 5 == 0 else "black")
+	sea.position = Vector3(0, -1.85, -23)
+	# Low skerries give the swell an intermittent waterline through the ward windows.
+	var reefs := [
+		Vector3(18, -3.1, 4),
+		Vector3(27, -3.7, 9),
+		Vector3(42, -4.1, -11),
+		Vector3(-26, -3.8, -19),
+		Vector3(-40, -3.5, 4),
+		Vector3(54, -4., -39)
+	]
+	# Broad intertidal shelves surround the observation wing. The vertical cliff
+	# scan is reserved for the distant headlands where its cut edge is submerged.
+	for i in 2:
+		var shelf := prop(ROCK, reefs[i] + Vector3(2., .42 + i * .35, -1.), -.52 + i * 1.71, Vector3(.33, .54, .29))
+		for stone: MeshInstance3D in shelf.find_children("*", "MeshInstance3D", true, false):
+			var surface := stone.get_active_material(0) as StandardMaterial3D
+			if surface:
+				var wet := surface.duplicate() as StandardMaterial3D
+				wet.albedo_color = Color("889296")
+				wet.roughness = .62
+				stone.set_surface_override_material(0, wet)
+	for i in range(2, reefs.size()):
+		prop(
+			preload("res://assets/models/rock_face_02.glb"),
+			reefs[i],
+			i * 1.85,
+			Vector3(2.3 + i * .42, 1.32 + .23 * (i % 3), 1.72 + i * .48)
+		)
 
 
 func room(center: Vector2, extent: Vector2, openings: Array, windows: Array, height: float) -> void:
@@ -124,14 +150,14 @@ func room(center: Vector2, extent: Vector2, openings: Array, windows: Array, hei
 				box(jamb + Vector3.UP * 1.58, Vector3(.16, 3.16, .36) if across else Vector3(.36, 3.16, .16), "iron")
 			wall(edge, across, gap, 3.13, height)
 		elif side in windows:
-			wall(edge, across, length, 0, 1.15)
+			wall(edge, across, length, 0, .83)
 			wall(edge, across, length, height - .63, height)
 			var count := int(length / 1.45)
 			for j in count + 1:
 				var p := edge + tangent * (float(j) / count - .5) * length
 				box(
-					p + Vector3.UP * (height + .52) * .5,
-					Vector3(.15, height - 1.75, .25) if across else Vector3(.25, height - 1.75, .15),
+					p + Vector3.UP * (height + .20) * .5,
+					Vector3(.15, height - 1.43, .25) if across else Vector3(.25, height - 1.43, .15),
 					"iron"
 				)
 			var rail_height := height * .62
@@ -203,8 +229,22 @@ func set_door(id: String, opened: bool, animate := false) -> void:
 
 func observation() -> void:
 	cot(-2.25, 9.1)
-	box(Vector3(-2.28, .76, 9.1), Vector3(.45, .05, .21), "paper")
-	target("band", "Read the wrist strip", Vector3(-2.25, .85, 9.1), true)
+	var band := MeshInstance3D.new()
+	var loop := CylinderMesh.new()
+	loop.top_radius = .083
+	loop.bottom_radius = .083
+	loop.height = .039
+	loop.cap_top = false
+	loop.cap_bottom = false
+	band.mesh = loop
+	var stock: StandardMaterial3D = mats["paper"].duplicate()
+	stock.cull_mode = BaseMaterial3D.CULL_DISABLED
+	band.material_override = stock
+	add_child(band)
+	band.position = Vector3(-2.03, .778, 8.72)
+	band.scale = Vector3(1., 1., .66)
+	box(Vector3(-2.13, .763, 8.735), Vector3(.095, .005, .04), "paper", false, Vector3(0, .16, 0))
+	target("band", "Read the wrist strip", Vector3(-2.07, .8, 8.72), true)
 	chair(2.7, 7.2, -.32)
 	fixture(-1., 8.3, 3.72, true)
 	sign3("04", Vector3(-2.28, 2.55, 5.13), 0, .019)
@@ -232,16 +272,16 @@ func records_and_residence() -> void:
 	table(-10.1, 3.85)
 	sheet(-10.45, 3.85, -.16)
 	target("transfer", "Examine the transfer slip", Vector3(-10.45, 1.0, 3.8), true)
-	sheet(-9.34, 3.8, .11)
+	sheet(-9.34, 3.8, .11, preload("res://assets/art/house-drawing.png"))
 	target("drawing", "Unfold the drawing", Vector3(-9.32, 1, 3.8), true)
 	sign3("06   /   RESIDENCE", Vector3(-10, 2.64, -4.87), 0, .008)
 	for i in 5:
 		cabinet(6.8 + i * 1.43, -4.35, 4 if i % 2 == 0 else 3)
 	table(10, 1.05, 2.6)
-	sheet(9.75, 1.05, .12)
+	sheet(9.75, 1.05, .12, preload("res://assets/art/records/shutter.jpg"))
 	target("shutter", "Read the shutter roll", Vector3(9.75, 1.01, 1.05), true)
 	table(13.8, 3.9)
-	sheet(13.85, 3.86, -.14)
+	sheet(13.85, 3.86, -.14, preload("res://assets/art/breakfast.png"))
 	target("photo", "Turn over the photograph", Vector3(13.85, 1, 3.86), true)
 	chair(11.6, 1.5, .7)
 	terminal(12.55, -2.55)
@@ -255,7 +295,7 @@ func relay_and_gallery() -> void:
 	for x in [-2.8, -1.15, 2.7]:
 		rack(x, -13.95)
 	table(-2.6, -7.05)
-	sheet(-2.6, -7.0)
+	sheet(-2.6, -7.0, 0., preload("res://assets/art/records/diagram.jpg"))
 	target("diagram", "Read the supply schedule", Vector3(-2.6, 1, -7.0), true)
 	target("circuit", "Operate the distribution rack", Vector3(-1.15, 1.35, -13.52))
 	sign3("DISTRIBUTION", Vector3(-2.45, 2.93, -14.85), 0, .007)
@@ -264,7 +304,7 @@ func relay_and_gallery() -> void:
 	terminal(3.55, -16.48)
 	target("observer", "Link to observer 02", Vector3(3.55, 1.4, -16.13))
 	table(-3.65, -16.65)
-	sheet(-3.68, -16.65)
+	sheet(-3.68, -16.65, 0., preload("res://assets/art/records/index.jpg"))
 	target("index", "Read the walking test", Vector3(-3.65, 1, -16.62), true)
 	table(4.65, -21.4, 1.6)
 	for x in [-.4, 0, .4]:
@@ -285,6 +325,7 @@ func relay_and_gallery() -> void:
 		marker.scale.y = .12
 	fixture(0, -21, 7.0)
 	exposure_lamp = light(Vector3(0, 3.65, -20), Color("ff6943"), 2.4, 12)
+	prop(preload("res://assets/models/security_camera_01.glb"), Vector3(.32, 7.97, -17.52), .12).rotation.x = -.58
 	camera_feed = Camera3D.new()
 	add_child(camera_feed)
 	camera_feed.position = Vector3(0, 8.17, -17.65)
@@ -299,13 +340,20 @@ func archive() -> void:
 	for x in [-3.9, -2.7, 3.8]:
 		cabinet(x, -34.2)
 	table(-2.8, -30.2)
-	sheet(-2.8, -30.18)
+	sheet(-2.8, -30.18, 0., preload("res://assets/art/records/reel.jpg"))
 	target("reel", "Collect the three tape strips", Vector3(-2.8, 1, -30.2), true)
 	table(2.35, -32.9)
 	recorder(2.36, -32.87)
 	target("splicer", "Thread the accession recorder", Vector3(2.36, 1.18, -32.55))
 	table(3.3, -28.35)
-	sheet(3.3, -28.32)
+	var boat := PrismMesh.new()
+	boat.size = Vector3(.24, .085, .12)
+	var folded := MeshInstance3D.new()
+	folded.mesh = boat
+	folded.material_override = mats["paper"]
+	add_child(folded)
+	folded.position = Vector3(3.3, 1.01, -28.32)
+	folded.rotation.z = PI
 	target("note", "Unfold the paper boat", Vector3(3.3, 1, -28.32), true)
 	chair(.65, -32.5, -.5)
 	sign3("ACCESSION  /  ECHO", Vector3(-4.67, 2.76, -31), PI / 2, .008)

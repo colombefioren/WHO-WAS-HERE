@@ -1,5 +1,4 @@
 extends Resource
 
 @export var entries: Dictionary
-@export var thoughts: Dictionary
-@export var objectives: Array[String]
+@export var leads: Dictionary

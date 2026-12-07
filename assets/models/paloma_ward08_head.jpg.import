@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://chu14mtty0pi7"
-path="res://.godot/imported/paloma_ward_albedo.jpg-dffb4b0bfb9d3b9369f07b0909300661.ctex"
+uid="uid://dayrny4tykrt"
+path="res://.godot/imported/paloma_ward08_head.jpg-14ea99396db1212fd37ef2b0af198d5d.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "284769f44fd7159108077fbee3e7332a"
+"md5": "94534563acedc62bb4274129b662705e"
 }
 
 [deps]
 
-source_file="res://assets/models/paloma_ward_albedo.jpg"
-dest_files=["res://.godot/imported/paloma_ward_albedo.jpg-dffb4b0bfb9d3b9369f07b0909300661.ctex"]
+source_file="res://assets/models/paloma_ward08_head.jpg"
+dest_files=["res://.godot/imported/paloma_ward08_head.jpg-14ea99396db1212fd37ef2b0af198d5d.ctex"]
 
 [params]
 

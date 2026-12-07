@@ -26,3 +26,5 @@ Silence surrounds the accession file. The opening only establishes transfer of a
 An archivist kept the prints dry while seawater got into the specimen cloth. The player can start at either bench. The west rack is a spatial puzzle with immediate feedback at every joint. The east balance is an information puzzle. Any equal-pan comparison works, and Inez’s pencilled challenge invites a two-weighing solution. All six placements can be solved in two. The contact frame asks the player to turn a print over and distinguish two old breaks in one frond. There is no clock or penalty for a mistaken comparison.
 
 The reward is a specific observation Paloma can attribute to someone else. The player has just had the same experience of learning how Inez looked at plants.
+
+The shutter roll has a call register on its reverse. Four handsets share five indicator lamps. By replaying two simultaneous connections, the player can identify who answered Mara one minute after the recording. This optional deduction leaves a small piece of human evidence in the notebook.

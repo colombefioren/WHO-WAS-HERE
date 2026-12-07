@@ -1,6 +1,7 @@
-extends "res://scripts/ui/typesetter.gd"
+extends "res://scripts/ui/call_board.gd"
 
 var open_entry := ""
+var inspected := ""
 var picks: Array = []
 var comparison_note := ""
 var tape: Array = []
@@ -8,8 +9,11 @@ var machine_note := ""
 
 
 func read_entry(id: String) -> void:
-	frame("evidence", "FIELD NOTES    /    MATERIAL EVIDENCE", "Examination", play)
+	inspected = id
+	frame("evidence", "", game.chapter.entries[id][1], play)
 	paper_entry(content, id)
+	if id == "shutter":
+		button(content, "Trace the call on the reverse", func(): call_board())
 	if id == "surf":
 		button(content, "Replay room tone", func(): game.sound.play("room_tone", "Dialogue", -3))
 	button(content, "File in notebook   [Esc]", play, true)
@@ -60,6 +64,8 @@ func notebook() -> void:
 			right.add_child(picture)
 		label(right, record[2], SERIF, 23, INK, true)
 		label(right, record[3], ITALIC, 23, Color("60452e"), true)
+		if open_entry == "shutter":
+			button(right, "Trace the call on the reverse", func(): call_board())
 	else:
 		label(right, "I should write down what I find.", ITALIC, 25, INK, true)
 	rule(right, Color("76664f88"))
@@ -67,6 +73,7 @@ func notebook() -> void:
 	button(right, "Timeline and questions", timeline)
 	if not game.file.inventory.is_empty():
 		label(right, "In my pocket · " + ", ".join(game.file.inventory), ITALIC, 18, INK, true)
+	button(right, "Hint  [H]", func(): game.ui.hint())
 	button(right, "Close notebook", play)
 
 

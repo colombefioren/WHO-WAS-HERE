@@ -1,6 +1,9 @@
 extends "res://scripts/ui/glass_benches.gd"
 var hint_origin := "play"
-var hint_key := "0"
+var hint_key := "band"
+var tracking := false
+var next_goal: Label
+var trail_marker: Label
 var grade: ShaderMaterial
 var prompt: Label
 var caption: Label
@@ -27,17 +30,22 @@ func title() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var column := stack(screen, 0)
-	bounds(column, .08, .16, .63, .96)
-	var word := label(column, "WHO WAS HERE", SERIF, 74, BONE)
+	bounds(column, .075, .21, .65, .96)
+	var word := label(column, "WHO WAS HERE", SERIF, 76, BONE)
 	word.add_theme_constant_override("outline_size", 1)
-	label(column, "I remember a life I never lived.", ITALIC, 27, BONE)
+
 	space(column, 32)
 	var menu := stack(column, 1)
 	menu.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var has_file: bool = not game.file.read_save().is_empty()
 	if has_file:
-		button(menu, "Continue investigation", func(): game.begin(true), true)
-	button(menu, "New investigation", func(): new_game() if has_file else game.begin(false), not has_file)
+		var resume := button(menu, "Continue", func(): game.begin(true), true)
+		transport_button(resume)
+	var start := button(menu, "New game" if has_file else "Play", func(): new_game() if has_file else game.begin(false), not has_file)
+	start.custom_minimum_size = Vector2(160, 50)
+	start.add_theme_font_size_override("font_size", 30)
+	if not has_file:
+		transport_button(start)
 	button(
 		menu,
 		"Settings",
@@ -53,6 +61,23 @@ func title() -> void:
 			credits()
 	)
 	button(menu, "Quit", game.quit_game)
+
+
+func transport_button(primary: Button) -> void:
+	primary.custom_minimum_size = Vector2(170, 45)
+	primary.add_theme_font_override("font", MONO)
+	primary.add_theme_font_size_override("font_size", 20)
+	for state in ["normal", "hover", "focus", "pressed"]:
+		var enamel := style(Color("d3cbb4") if state == "normal" else Color("ece2cb"), Color("847f70"))
+		enamel.set_corner_radius_all(2)
+		enamel.content_margin_left = 19
+		enamel.border_width_bottom = 3 if state != "pressed" else 1
+		primary.add_theme_stylebox_override(state, enamel)
+	for tone in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		primary.add_theme_color_override(tone, Color("272c29"))
+	primary.icon = preload("res://assets/art/transport.svg")
+	primary.add_theme_constant_override("h_separation", 15)
+	primary.grab_focus()
 
 
 func new_game() -> void:
@@ -85,7 +110,13 @@ func play() -> void:
 	save_label = label(screen, "", MONO, 13, PALE)
 	bounds(save_label, .72, .926, .954, .98)
 	save_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	for l in [caption, prompt, feed, save_label, crosshair]:
+	var strip := stack(screen, 1)
+	bounds(strip, .043, .878, .69, .995)
+	next_goal = label(strip, game.objective(), SERIF, 21, BONE, true)
+	var keys := label(strip, "H  Hint     Tab  Notebook     Esc  Pause", MONO, 14, PALE)
+	trail_marker = label(screen, "", MONO, 15, GOLD)
+	trail_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for l in [caption, prompt, feed, save_label, crosshair, next_goal, keys, trail_marker]:
 		l.add_theme_color_override("font_outline_color", Color("111919df"))
 		l.add_theme_constant_override("outline_size", 5)
 	message_time = 0
@@ -98,6 +129,8 @@ func hud(dt: float, id: String, status: String) -> void:
 	var assist: bool = game.file.settings.assist
 	crosshair.visible = game.player.first
 	feed.text = status
+	next_goal.text = game.objective()
+	update_direction()
 	grade.set_shader_parameter("observer", 1. if game.player.observer else 0.)
 	prompt.text = ""
 	if not id.is_empty():
@@ -129,6 +162,7 @@ func pause_menu() -> void:
 	frame("pause", "FIELD TAPE    /    PAUSED", "The Listening Ward", play)
 	label(content, game.objective(), ITALIC, 25, PALE, true)
 	button(content, "Resume", play, true)
+	button(content, "Hint  [H]", hint)
 	button(
 		content,
 		"Save checkpoint",
@@ -173,7 +207,7 @@ func credits() -> void:
 	label(content, "A game by Colombe Fioren\nBuilt with Godot Engine 4.5.1", MONO, 19, BONE, true)
 	label(
 		content,
-		"Institution and soundscape by Colombe Fioren. Scanned objects, surfaces and sky from Poly Haven. Paloma adapted from Realistic Woman by Mint.",
+		"Institution and soundscape by Colombe Fioren. Scanned objects, surfaces and sky from Poly Haven. Paloma and her movement adapted from Microsoft Rocketbox.",
 		MONO,
 		16,
 		PALE,
@@ -269,41 +303,68 @@ func toggle(title_s: String, key: String) -> void:
 	)
 
 
+func update_direction() -> void:
+	trail_marker.hide()
+	if not tracking:
+		return
+	var key: String = game.lead()
+	var point: Vector3 = game.guide_point(key)
+	if not point.is_finite():
+		return
+	var lens: Camera3D = game.player.get_viewport().get_camera_3d()
+	if not is_instance_valid(lens):
+		return
+	var metres := roundi(game.player.position.distance_to(point))
+	var waypoint := not key.begins_with("plate") and point.distance_to(game.ward.targets[key].pos) > .1
+	var behind := lens.is_position_behind(point)
+	var pixel := lens.unproject_position(point) if not behind else screen.size * Vector2(.5, .23)
+	trail_marker.text = ("Turn around" if behind else ("Doorway" if waypoint else "◇")) + "   %d m" % metres
+	trail_marker.reset_size()
+	trail_marker.position = (pixel - trail_marker.size * .5).clamp(
+		screen.size * Vector2(.05, .13), screen.size * Vector2(.95, .76) - trail_marker.size
+	)
+	trail_marker.show()
+
+
 func hint() -> void:
 	if mode != "hint":
 		hint_origin = mode
-		var topics := {
-			"comparator": "survey",
-			"compare": "pair",
-			"destinations": "destination",
-			"splicer": "reel",
-			"contact": "7",
-			"balance": "balance",
-			"rinse": "rinse",
-			"circuit": "2"
-		}
-		hint_key = topics.get(mode, str(game.stage()))
-		if mode in ["play", "notebook"] and game.stage() in [6, 7]:
-			if not game.file.stages.get("weighed") and (game.target_id == "balance" or game.file.stages.get("glass_ready")):
-				hint_key = "balance"
-			elif not game.file.stages.get("rinsed") and game.target_id in ["rinse", "specimen"]:
-				hint_key = "rinse"
-	var arr: Array = game.chapter.thoughts[hint_key]
-	var used := int(game.file.hints.get(hint_key, 0))
-	game.file.hints[hint_key] = mini(used + 1, arr.size())
+		hint_key = game.lead(mode)
+	var lead_data: Array = game.chapter.leads[hint_key]
+	var level := mini(3, int(game.file.hints.get(hint_key, 0)) + 1)
+	game.file.hints[hint_key] = level
 	game.checkpoint()
 	clear("hint")
-	fill(screen, Color("101717a8"))
-	var col := stack(screen, 9)
-	bounds(col, .16, .40, .83, .92)
-	label(col, arr[mini(used, arr.size() - 1)], ITALIC, 34, BONE, true)
-	if used + 1 < arr.size():
-		button(col, "Follow the thought", hint)
-	button(col, "Return  [Esc]", leave_hint, true)
+	fill(screen, Color("121918df"))
+	var col := stack(screen, 12)
+	bounds(col, .15, .20, .85, .95)
+	label(col, "HINT   %d / 3" % level, MONO, 15, GOLD)
+	label(col, lead_data[0], SERIF, 38, BONE, true)
+	var advice: String = lead_data[level]
+	if level == 3:
+		advice = game.Guide.direct_step(hint_key, game.file, advice)
+	label(col, advice, SERIF, 26, PALE, true)
+	if level < 3:
+		button(col, "Show next hint" if level == 1 else "Give me the next step", hint)
+	if hint_origin in ["play", "pause", "notebook", "evidence"] and (tracking or game.guide_point(hint_key).is_finite()):
+		button(
+			col,
+			"Hide direction marker" if tracking else "Show me where",
+			func():
+				tracking = not tracking
+				play()
+		)
+	button(col, "Back  [Esc]", leave_hint, true)
 
 
 func leave_hint() -> void:
 	match hint_origin:
+		"pause":
+			pause_menu()
+		"evidence":
+			read_entry(inspected)
+		"calls":
+			call_board()
 		"rinse":
 			rinse_rack()
 		"balance":
@@ -331,9 +392,9 @@ func awakening() -> void:
 	var tint := fill(screen, Color("10181855"))
 	var col := stack(screen, 7)
 	bounds(col, .065, .54, .575, .965)
-	label(col, "OBSERVATION 04    /    FIRST ENTRY", MONO, 14, GOLD)
-	label(col, "The room is still running.", DISPLAY, 43)
-	label(col, "Cold cotton against my cheek. Beyond the glass, something heavy turns over in the water.", ITALIC, 25, BONE, true)
+
+	label(col, "Observation room", SERIF, 36)
+	label(col, "There’s a name on the band beside the pillow.", ITALIC, 24, BONE, true)
 	label(col, "WASD   Move     E   Examine     V   Perspective\nTab   Notebook     H   Hint      Esc   Pause", MONO, 15, PALE)
 	var stand := button(col, "Stand up", game.stand_up, true)
 	stand.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -372,6 +433,8 @@ func escape() -> void:
 			settings()
 		"confirm", "finale", "glass_ending":
 			title()
+		"calls":
+			read_entry("shutter")
 		"hint":
 			leave_hint()
 		"awakening":

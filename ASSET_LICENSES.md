@@ -5,7 +5,7 @@ The source repository is private. Original GDScript, story adaptation, field-not
 | Material | Provenance and status |
 | --- | --- |
 | Early title illustration, notebook paper, weathered concrete, breakfast photograph | Generated for this project with OpenAI image generation. The current title is a live 3D camera. The photograph is fictional in-world evidence. |
-| Paloma | Adapted from Mint’s **Realistic Woman**, a static 19,090-triangle model with 2K color, normal and material maps. The game adds skin weights and a 17-joint skeleton, darkens the hair, adjusts her complexion, dyes and stamps the clothing and animates the result. [Original model and license declaration](https://mint.gg/free-3d-models/realistic-woman) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Paloma and locomotion | Microsoft Rocketbox Female Adult 08, female neutral idle, walk and run, crouch idle and slow walk. Adapted the skin, hair and clothes, subdivided the figure, refitted the shoes with flat rubber soles, baked the source animation in place and adapted the slow walk to a lowered stance. [Microsoft Rocketbox library](https://github.com/microsoft/Microsoft-Rocketbox) · [MIT notice included in both builds](licenses/Rocketbox-MIT.txt) |
 | Rooms, fixtures, sea, rain, shutters and tape decks | Original room layouts, structures, puzzle props, shaders and weather, combined with the scanned assets below. |
 | Field signage, crayon drawing, icon | Original designs. The generator is in tools/make_prints.py. |
 | Tape, hum, shore, ventilation, footsteps and coda | Original synthesized recordings made with tools/make_sound.py. The child’s hummed phrase is synthesized. Dialogue fragments use text and transcripts. |
@@ -33,3 +33,5 @@ Models, wood, metal, wall and tile scans, and the misty sky are distributed unde
 | [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02) | Rob Tuytel |
 | [Worn Tile Floor](https://polyhaven.com/a/worn_tile_floor) | Dimitrios Savva |
 | [Kloofendal 28d Misty Puresky](https://polyhaven.com/a/kloofendal_28d_misty_puresky) | Poly Haven |
+
+Additional scans used in the ward and on the coast are [Painted Wooden Table](https://polyhaven.com/a/painted_wooden_table), [Portable Cassette Player](https://polyhaven.com/a/portable_cassette_player), [Rock Face 02](https://polyhaven.com/a/rock_face_02), [Security Camera 01](https://polyhaven.com/a/security_camera_01), [Television 02](https://polyhaven.com/a/television_02), [Watering Can Metal 01](https://polyhaven.com/a/watering_can_metal_01), [Worn Metal Rack](https://polyhaven.com/a/worn_metal_rack). All seven use the Poly Haven CC0 asset license.

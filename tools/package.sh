@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 editor="${GODOT:-godot}"
-version=0.2.0
+version=0.3.0
 mkdir -p build dist
 touch build/.gdignore dist/.gdignore
 "$editor" --headless --editor --import
@@ -15,7 +15,7 @@ for platform in Linux Windows; do
         executable="WHO WAS HERE.exe"
     fi
     "$editor" --headless --export-release "$platform" "$target/$executable"
-    cp assets/fonts/*-OFL.txt licenses/Godot-*.txt "$target/licenses/"
+    cp assets/fonts/*-OFL.txt licenses/*.txt "$target/licenses/"
     cp ASSET_LICENSES.md "$target/licenses/"
     cp docs/PLAY.txt "$target/"
     if [[ "$platform" == Linux ]]; then

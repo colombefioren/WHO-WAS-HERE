@@ -19,10 +19,18 @@ The archive now opens onto the conservatory. Its three linked experiments test s
 
 The source, extracted Linux game and extracted Windows game all passed a continuous input-driven walkthrough from the title to the second accession. The Windows check ran under Wine 11. A regression test saves midway through each of the first two benches and restores both. It also rejects dry linen, an unproven sleeve, a disproven sleeve and wrong or reversed impressions. A separate case-file test verifies the two-weighing strategy for every possible glass sleeve. Both release ZIPs passed integrity checks. Captured the released Linux executable with Forward+ and OpenGL Compatibility. Inspected the fitted character at rest, in stride and crouched. The face uses the source mesh and maps without a facial animation rig.
 
+## Night call register — v0.3.0
+
+- Replaced the earlier figure and procedural gait with a textured Rocketbox character, adapted shoes and a native walk, run, idle, crouch and slow stride. Inspected the side profile and recorded a walking sequence from the game.
+- The current objective and the H shortcut are visible during exploration. Each new lead has three hint levels. The strongest hints use the actual elbow positions, pan results, circuit switches and contact-frame settings. The optional direction marker follows the ward’s doorways.
+- Eight evidence items have printed facsimiles and expandable transcripts. The shutter roll offers a ninth, optional puzzle. Reconstructing the two telephone connections files a separate night-watch entry.
+- The main menu uses a single transport key to start. Scanned furniture and equipment, turned greenhouse pots, displaced ocean swells, breaking foam and intertidal rock shelves are in the playable ward.
+- The case-file checks and the complete input walkthrough passed. The same walkthrough passed from freshly extracted native Linux and Windows-under-Wine ZIPs, including an invalid plug pair, the correct call, progressive hints, a world marker, file persistence and both chapter codas. Both ZIPs passed integrity checks. Runtime frames and the walking animation are under docs/screenshots. Forward+ and OpenGL Compatibility both rendered the coast on Intel Iris Xe. A secondary-viewport OpenGL capture logged two texture allocations at shutdown. The normal Quit button exited cleanly.
+
 ## Known limitations
 
 - This release contains the first chapter. The medical rescue, mother’s consent, full-body transfer and three campaign endings are specified in the story bible for later milestones.
-- Paloma uses a customized, rigged version of Mint’s Realistic Woman and a procedural skeletal gait. Facial acting, recorded dialogue and production character animation remain outstanding.
+- Paloma uses a customized Microsoft Rocketbox avatar and five baked locomotion clips. The face has no dialogue performance. Spoken dialogue is still transcribed.
 - The 15–25 minute duration is a design target. A blind human playtest and a native Windows hardware session remain outstanding.
 - Keyboard and mouse are supported. The input actions can support a later controller pass. The current release provides movement rebinding.
 - The saved checkpoint is local and single-slot. New Investigation asks before replacing it.

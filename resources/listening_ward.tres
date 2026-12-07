@@ -3,122 +3,242 @@
 [resource]
 script = ExtResource("1")
 entries = {
-"envelope":["PERSONAL EFFECT","Inez’s seed envelope","Keep the stem against the glass. In the print, my right hand looks like my left. If you want to lay one on the other, turn the sheet over. — I.","She kept the pinhole. That tells me which end was up."],
-"specimen":["BOTANICAL SPECIMEN","Fern pinned to linen","The second branch from the bottom on the right is broken short. Higher up there is an empty node on the left. The other cuts healed long before this frond was pressed.","I can tell the old breaks from the new ones. Nobody has ever taught me this."],
-"second_donor":["ACQUISITION RECORD","Inez / visual comparison","Specimen recognition transferred from INEZ, Bed 09, to PALOMA. Prior successful acquisition from MARA, Bed 06, retained. Subject identified both damaged pinnae on first exposure.","On the back of the sheet Inez wrote her name in full, so that the next person might ask for her."],
-"ductprint": ["ACOUSTIC SURVEY", "Source duct · west intake", "Mara’s four impacts align with survey II. The survey label identifies the west seawater intake, a listening duct that opens into the coastal ward.", "The two reels started at different times. Once I stop looking at the first mark, the space between the marks is unmistakable."],
+  "call_record": ["TELEPHONE EXCHANGE", "Two open handsets", "18:16   Bed 06 / night desk\nDuration   11 minutes\nCaller stayed on the line until the change of watch.", "Mara asked them to leave the tape on. Someone stayed."],
+  "envelope": [
+    "PERSONAL EFFECT",
+    "Inez’s seed envelope",
+    "Inez — keep the pin in the top corner this time.\n\nI did. You were looking at the paper side. Turn it over.  I.",
+    "Two different pencils."
+  ],
+  "specimen": [
+    "BOTANICAL SPECIMEN",
+    "Fern pinned to linen",
+    "I. / Bed 09\nLower right: second branch snapped.\nUpper left: one bare node.\nDried between two pieces of linen.",
+    "The short branch is still caught in the cloth."
+  ],
+  "second_donor": [
+    "ACQUISITION RECORD",
+    "Inez / visual comparison",
+    "VISUAL TRIAL    09 → 04\nInez to Paloma. First exposure. Both breaks identified.\nRepeat auditory test from 06: retained.\n\nReturn Inez’s prints to her drawer.",
+    "She signed the back of every sheet."
+  ],
+  "ductprint": [
+    "ACOUSTIC SURVEY",
+    "Source duct · west intake",
+    "ACOUSTIC SURVEY    Strip II\nWest seawater intake / coastal listening ward\nFour impacts. Bed 06 reel matches at all four.",
+    "Pencil mark on the reel box: WEST."
+  ],
   "band": [
     "PERSONAL EFFECT",
     "Cot 04 · wrist strip",
-    "PALOMA   /   19\nObservation after auditory recall. Keep the room tone on.",
-    "The ink on my wrist has rubbed off onto the sheet. Someone has traced the letters back in."
+    "PALOMA     19\nOBS. 04\nLeave bedside tape running. — J.B.",
+    "The blue ink has come off on the sheet."
   ],
   "transfer": [
     "WARD REGISTER",
     "Carbon transfer slip",
-    "18:00    Bed 06, Mara V.\nTransferred to the inland quiet room, Q–12. Received by staff. No recording made.",
-    "The receiving signature has gone through both sheets. The time and destination are written only on the top copy."
+    "18:00     BED 06     MARA V.\nFrom   Residence\nTo        Q–12 / inland quiet room\nReceived     J. Bell",
+    "The signature went through to the yellow copy. The time and room didn’t."
   ],
   "shutter": [
     "MAINTENANCE LOG",
     "Shutter witness roll",
-    "17:40    Q–12 fire shutter seated.\nOvernight seal intact. No lift recorded before morning rounds.",
-    "A steel stylus cuts this line directly into the foil. Any opening would leave a second notch."
+    "Q–12     SHUTTER WITNESS\n17:40     DOWN / SEALED\n06:00     Seal checked at handover. No lift overnight.\n              E. Price, maintenance",
+    "Just one notch in the foil. It’s under 17:40."
   ],
   "surf": [
     "AUDIO RECORDING",
     "Room tone · 18:15",
-    "[Three short wave impacts. A long wash through shingle. A girl hums the same intervals.]\n“Again? The wall does it first.”",
-    "The tape leader bears Mara's bed number. Someone marked four impacts in grease pencil. The acoustic survey machine in Records may have a matching strip."
+    "18:15    Bed 06    Mara V.\n[Water strikes the duct. Four uneven knocks.]\nMara hums them back.\n“Can you leave it on while I sleep?”",
+    "I rewound it. The knocks come before her voice."
   ],
   "drawing": [
     "CHILD'S DRAWING",
     "A house with a drain",
-    "A little house sits inside a much larger house. A blue crayon line leads from the bath all the way out to sea.",
-    "On the reverse, in another hand: “She says the island breathes in through here.”"
+    "In green crayon under the drainpipe:\n“the water goes ALL the way out”",
+    "Someone has rubbed a hole in the paper where the pipe meets the sea."
   ],
   "photo": [
     "PHOTOGRAPH",
     "Six enamel cups",
-    "Breakfast in the residential wing. Six children turn toward the photographer. A seventh cup is held by a hand outside the frame.",
-    "Mara has scratched a tiny musical staff into her cup. There are four notes on it."
+    "On the back, in blue biro:\n“Breakfast, Sunday. Mara wouldn’t give my cup back.”",
+    "Six faces. Seven cups."
   ],
   "diagram": [
     "ENGINEERING CARD",
     "Island supply schedule",
-    "Emergency capacity: 3 A. Imaging head: 2 A. Latch coil: 1 A. Drying cabinet: 3 A.\nIn a flood, isolate heat. Keep eyes and release on separate branches.",
-    "The faint brown tide line is higher than the heater socket."
+    "BACKUP LINE     Fuse 3 A\nImaging head      2 A\nLatch coil              1 A\nDrying cabinet     3 A\n\nLeave dryer isolated until socket is dry. — E.P.",
+    "There’s silt in the bottom socket."
   ],
   "index": [
     "CALIBRATION CARD",
     "Walking test · observer 02",
-    "Three foot contacts, seated in order: window / instrument table / sea drain. From OBS–02 the contacts show as numbered chalk rings. Press each contact by standing inside it.",
-    "The camera reads the pale paint. From the floor it looks like salt. A moving upright figure trips the old arrest shutter while the red exposure lamp is on. Crouch or stand still until it goes dark."
+    "OBS–02    Floor test\n1  Window     2  Desk     3  Drain\nStand in each ring, in order. Use the monitor to see the paint.\nRed exposure lamp: keep still or stay low.",
+    "There’s a heel mark by the first ring."
   ],
   "note": [
     "UNSENT LETTER",
     "A folded paper boat",
-    "“You said to count to the next wave. I got good enough to know when it would come. Can I go home when I get one wrong?”",
-    "There is nowhere on the folded paper to write an address."
+    "Mum,\nI can do the wave thing now. If I get it right tomorrow will you come on the boat?\nM.",
+    "The folds are soft at the bow."
   ],
   "reel": [
     "MAGNETIC TAPE",
     "Spliced teaching reel",
-    "Three strips survived. The reference strip has only the sea. On the donor strip a child copies its rhythm. On the receiver strip a second child copies her while the sea duct is closed.",
-    "The recorder's three heads run from reference, through acquisition, to isolated recall. Re-thread the strips in that order."
+    "THREAD FROM LEFT\nReference     Microphone at intake. No voice.\nAcquisition   Mara repeats the intake.\nRecall           Second voice. Duct shut.",
+    "The three loose ends still have grease-pencil marks."
   ],
   "echo": [
     "SCIENTIFIC FINDING",
     "Accession ECHO / 06 → 04",
-    "DONOR: MARA V.  /  RECEIVER: PALOMA\nInterval recognition retained without instruction. Unrequested recall persists: salt water, chipped enamel, the underside of a table.",
-    "I know the underside of that table. There is a green bird drawn there. I could put my hand on it in the dark."
+    "ECHO     BEDS 06 → 04\nMara V. to Paloma. No practice trials.\n04 repeated the interval on first playback.\nAsked whether the back of the table still had a bird on it.",
+    "Green. I knew the colour before I turned the page."
   ]
 }
-thoughts = {
-  "0": [
-    "My wrist is lighter where the strip was.",
-    "A strip of linen hangs from the cot. I could read it up close.",
-    "Read the wrist strip at the cot, then use the observation door."
+leads = {
+  "calls": ["Find the two handsets used at 18:16.", "Look for sockets that could light lamp 4. Both handsets must fit the same reading.", "Only Bed 06 lights lamp 4. Which other socket supplies both lamps it leaves dark among 1 through 4?", "Connect Bed 06 and Night desk. Disconnect any other plugs, then choose File the call."],
+  "band": [
+    "Read the wristband on the cot.",
+    "Look beside the pillow on the bed.",
+    "Walk up to the cot and face the strip next to the pillow.",
+    "Press E to lean in, then E again to read the wristband. Esc closes the record."
   ],
-  "1": [
-    "A room can keep time even when a person lies.",
-    "The carbon transfer slip and shutter roll disagree. What was on Mara's tape after the shutter closed?",
-    "Read the residence slip, bedside tape and shutter roll. At the Records survey desk file trace II. Link slip and roll in the notebook, then choose the coastal ward."
+  "ward_door": [
+    "Open the observation-room door.",
+    "Go to the door marked Observation release.",
+    "Face the handle at the end of the bed.",
+    "Move close enough for the E prompt, then press E. The main corridor is on the other side."
   ],
-  "2": [
-    "That brown line on the cabinet is salt.",
-    "There are three amps. The camera and its release draw exactly three together.",
-    "At the relay rack, turn on imaging and latch, turn off drying, then energize the circuit."
+  "transfer": [
+    "Find Mara’s transfer slip in Residence.",
+    "Enter the room marked Residence, across the hall from Records.",
+    "There are two papers together on the table between the beds. Look at the carbon slip.",
+    "Stand beside the slip, look at it and press E twice. Read the time and destination."
   ],
-  "3": [
-    "Someone left a walking test by the monitor.",
-    "The camera above the south wall can see chalk that my eyes miss. Its red lamp reacts to upright movement.",
-    "Read the calibration card, use the gallery monitor, and walk onto window 1, desk 2, drain 3 in camera view. Hold C to cross safely during red exposures."
+  "surf": [
+    "Play the bedside tape in Residence.",
+    "Stay in Residence. The tape player is across the room from the transfer slip.",
+    "Walk between the beds to the table with the tape player.",
+    "Face the player and press E. File the 18:15 recording in your notebook."
   ],
-  "4": [
-    "A child answers the sound. Another child answers her.",
-    "The tape box identifies reference, acquisition and recall. One strip has no voice.",
-    "Take the reel in the archive. Thread sea alone, then Mara with sea, then the dry voice. Play the result and listen to the accession."
+  "shutter": [
+    "Read the shutter roll in Records.",
+    "Cross the corridor from Residence to Records.",
+    "Look at the paper on the table in the middle of Records. It lists a shutter closing time.",
+    "Press E at the shutter roll, then E again. Compare its Q–12 time with Mara’s slip."
   ],
-  "5":["Something was growing on the other side of the archive.","The north shutter leads into the specimen house. Two benches still have papers on them.","Follow the open archive shutter. Read Inez’s envelope on the west bench and inspect the specimen on the east bench."],
-  "6":["I have part of the comparison. I need the other half.","There is a seed envelope beside the microscope and a damaged fern on the opposite bench.","Rinse the linen at the west rack, weigh the sleeves at the east table, then inspect the envelope and fern before using the far contact frame."],
-  "7":["The small branch matters more than the shape of the whole leaf.","The short lower branch belongs on the right. The higher bare node belongs on the left. The pin should be at the same corner.","At the contact frame, choose sheet B, turn it over to the glass side, then file the exposure."],
-  "8":["Two different children gave me two different ways of seeing."],
-  "rinse":["The water marks each elbow it can reach.","Start at the west inlet. The water must touch every pocket before it leaves the bottom right.","Follow this path from the inlet: down, right, up, right, down, then right into the bath. Lift the linen."],
-  "balance":["When two pans balance, the missing weight has to be somewhere else.","Put two sleeves on each pan. Whatever the beam does, precisely two sleeves can still hold glass.","Compare A+B with C+D. If level, weigh E against F. Otherwise weigh the two letters from the heavier pan against each other. Open the heavier sleeve."],
-  "survey":["The two machines started at different times.","Compare the spacing between marks, starting with the shortest gap.","Choose survey II and file the match."],
-  "pair":["One record was written by a person. One was cut into metal.","Look for a physical fact that makes the recorded transfer impossible.","Select the carbon transfer slip and the shutter witness roll, then test the pair."],
-  "destination":["I remember the sound of the sea coming through a wall.","The desk in Records maps the impacts on Mara’s tape to a source duct.","Play the residence reel, file survey II at the Records desk, then choose the coastal listening ward."],
-  "reel":["Who heard the original sound?","The first learner heard water. The next heard only her.","Place sea against the duct first, Mara with the sea second, dry voice third. Run the reel."]
+  "survey": [
+    "Match the bedside tape at the Records survey desk.",
+    "Use the survey machine at the back of Records. Compare the gaps between the four knocks.",
+    "Try the three survey strips. Slide the first mark into place in your head. Do the other three line up?",
+    "Select Survey II, then File this match. The label identifies the west intake."
+  ],
+  "pair": [
+    "Compare two records in the notebook.",
+    "Press Tab, then choose Compare records. Pick two records that cannot both be right.",
+    "One puts Mara in Q–12. The other records when that room was sealed.",
+    "Select Carbon transfer slip and Shutter witness roll. Choose Test this pair."
+  ],
+  "destination": [
+    "Use the tape to place Mara.",
+    "Open the notebook comparison and trace Mara’s destination.",
+    "Which ward has the same seawater intake as the filed acoustic strip?",
+    "Choose Trace Mara’s destination and The coastal listening ward. The coastal relay door opens."
+  ],
+  "diagram": [
+    "Read the fuse schedule in the coastal relay.",
+    "Go through the north shutter from the central hall. The schedule is on the first worktable.",
+    "Read the card on the table to the left as you enter. Note the fuse limit and the wet socket.",
+    "Face the card and press E twice. Take those three loads to the distribution rack at the far wall."
+  ],
+  "circuit": [
+    "Restore power at the distribution rack.",
+    "Use the middle rack at the far wall of the coastal relay. The camera needs a picture and a door release.",
+    "The dryer got wet. Disconnect it and keep both smaller loads within the 3 A fuse limit.",
+    "Connect Imaging head and Latch coil, disconnect Drying cabinet, then Energize the line."
+  ],
+  "index": [
+    "Read the walking-test card in the gallery.",
+    "Enter the gallery beyond the distribution rack. There’s a card on the left-hand table.",
+    "The card lists three floor contacts. Read it before using the monitor opposite it.",
+    "At the left table press E twice. Then cross to the monitor on the right."
+  ],
+  "observer": [
+    "Use the OBS–02 monitor.",
+    "Use the monitor opposite the walking-test card to see the room from above.",
+    "The floor rings show up through the camera. You still control Paloma with WASD.",
+    "Press E at the right-hand monitor. Walk to the first ring beside the window. Hold C while the red lamp is on."
+  ],
+  "plate1": [
+    "Stand on ring 1 by the window.",
+    "Stay in the overhead camera. Find the window on the left just beyond the entrance.",
+    "Walk into the chalk ring labelled 01. Hold C to stay below the red exposure lamp.",
+    "Keep C held and use WASD until both feet enter ring 1. The contact counter advances when you reach it."
+  ],
+  "plate2": [
+    "Stand on ring 2 by the desk.",
+    "Stay in the overhead camera. Find the desk by the table on the right.",
+    "Walk into the chalk ring labelled 02. Hold C to stay below the red exposure lamp.",
+    "Keep C held and use WASD until both feet enter ring 2. The contact counter advances when you reach it."
+  ],
+  "plate3": [
+    "Stand on ring 3 by the drain.",
+    "Stay in the overhead camera. Find the drain near the far shutter.",
+    "Walk into the chalk ring labelled 03. Hold C to stay below the red exposure lamp.",
+    "Keep C held and use WASD until both feet enter ring 3. The contact counter advances when you reach it."
+  ],
+  "reel": [
+    "Pick up the loose tape in the archive.",
+    "Beyond the third ring is the archive. Find the worktable on the left.",
+    "Three loose strips lie together on that table. The other desk holds the machine.",
+    "Examine the strips with E, then take them to the accession recorder on the opposite side."
+  ],
+  "splicer": [
+    "Thread the three strips on the archive recorder.",
+    "Use the recorder across from the loose strips. Read the leader on each piece.",
+    "Listen for the sea alone, then the child with the sea, then the voice in the dry room.",
+    "Remove strips if necessary. Select Sea against the duct, Mara humming with the sea, then Dry voice in a closed room. Choose Run the reel."
+  ],
+  "glass_door": [
+    "Continue through the archive shutter.",
+    "The north shutter leads to the greenhouse.",
+    "The recorder releases the shutter after playback.",
+    "Choose Follow the shutter into the glasshouse on the accession page."
+  ],
+  "rinse": [
+    "Rinse the pressed linen at the west bench.",
+    "Inside the glasshouse, use the rinse rack on the left. Trace the pipe from the inlet.",
+    "Bright pipe means water reached that elbow. Turn the first dry elbow to receive it. All six must run.",
+    "Follow the wet elbows from the inlet to the bath."
+  ],
+  "specimen": [
+    "Inspect the fern on the east workbench.",
+    "With the linen open, examine the pressed fern on the right-hand bench farther in.",
+    "Look at which lower branch is short and which side has a missing node.",
+    "Press E at the fern, then E again. Its two distinguishing marks go in the notebook."
+  ],
+  "envelope": [
+    "Read Inez’s envelope beside the microscope.",
+    "The microscope is on the left-hand workbench, across the aisle from the fern.",
+    "Look at the folded envelope beside its base.",
+    "Examine the envelope with E twice. Inez’s pencil note tells you which way up to hold the prints."
+  ],
+  "balance": [
+    "Find the glass sleeve on the east balance.",
+    "Use the balance on the right near the glasshouse entrance. One sealed sleeve is heavier.",
+    "Weigh equal numbers on each pan. A level beam rules out all the sleeves you weighed.",
+    "Weigh two equal groups, then test the sleeves still possible."
+  ],
+  "lightframe": [
+    "Match the fern at the far contact frame.",
+    "At the far end of the glasshouse compare the two fronds. Start with the pinhole.",
+    "Turn the sheet so the holes align. Both the low broken branch and the high missing node must match.",
+    "Choose the sheet with both breaks, line up the pinholes and file it."
+  ],
+  "done": [
+    "The glasshouse file is complete.",
+    "You have filed both donor records.",
+    "The notebook holds Mara’s and Inez’s evidence.",
+    "Close the file to return to the title."
+  ]
 }
-objectives = Array[String]([
-  "Find something in the observation room that belongs to you.",
-  "Trace the last transfer from Bed 06. Compare the records in your notebook.",
-  "Restore the observation circuit in the coastal relay.",
-  "Cross the walking gallery through the eyes of OBS–02.",
-  "Reconstruct the teaching reel in the accession archive.",
-  "Open the north shutter and follow the glasshouse benches.",
-  "Recover the glass carrier at the balance and rinse the pressed fern. Read both workbenches.",
-  "Identify Inez’s original exposure at the contact frame.",
-  "Inez and Mara are entered in my notebook."
-])

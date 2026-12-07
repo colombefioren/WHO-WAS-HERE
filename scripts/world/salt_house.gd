@@ -10,6 +10,9 @@ func conservatory() -> void:
 	glass.shader = preload("res://shaders/salt_glass.gdshader")
 	mats["glass"] = glass
 	material("soil", "38382c")
+	material("earthenware", "886956")
+	mats["earthenware"].roughness = .90
+	var pot_mesh := preload("res://scripts/world/pottery.gd").turn()
 	var middle := -44.
 	box(Vector3(0, -.13, middle), Vector3(14, .26, 18), "floor", true)
 	# Iron hoop trusses and individual pitched panes admit the actual coastal sky.
@@ -53,11 +56,21 @@ func conservatory() -> void:
 		for i in 3:
 			var z := -38. - 5. * i
 			var x: float = side * 5.28
-			box(Vector3(x, .46, z), Vector3(1.6, .92, 3.5), "wainscot", true)
-			box(Vector3(x, .94, z), Vector3(1.5, .06, 3.36), "soil")
-			for j in 5:
-				prop(FERN, Vector3(x + sin(j * 3 + i) * .37, .96, z - 1.37 + j * .65), j * 2.1 + i, Vector3.ONE * (1.48 + .36 * sin(i + j)))
+			for j in 3:
+				var foot := Vector3(x + sin(i + j * 1.72) * .27, .008, z + (j - 1) * 1.13)
+				var size := .94 + .33 * absf(sin(i * 1.41 + j * 2.53))
+				var pot := MeshInstance3D.new()
+				pot.mesh = pot_mesh
+				pot.material_override = mats["earthenware"]
+				add_child(pot)
+				pot.position = foot
+				pot.scale = Vector3.ONE * size
+				rod(foot + Vector3.UP * .48 * size, foot + Vector3.UP * .50 * size, .398 * size, "soil")
+				body_box(foot + Vector3.UP * .28 * size, Vector3(.63, .56, .63) * size)
+				prop(FERN, foot + Vector3.UP * .49 * size, j * 2.1 + i, Vector3.ONE * (2.15 + .53 * sin(i + j)))
+
 	propagation_lines()
+	prop(preload("res://assets/models/watering_can_metal_01.glb"), Vector3(-3.74, .96, -38.92), -.66, Vector3.ONE * 1.25)
 	table(-2.85, -39., 2.)
 	table(2.85, -39., 2.)
 	box(Vector3(-2.85, .99, -39.), Vector3(.88, .08, .5), "enamel")

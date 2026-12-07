@@ -84,7 +84,7 @@ func _physics_process(dt: float) -> void:
 	var direction := Vector3(input.x, 0, input.y)
 	if not observer:
 		direction = direction.rotated(Vector3.UP, yaw)
-	var rate := 1.28 if crouched else (4.25 if Input.is_action_pressed("sprint") else 2.38)
+	var rate := .90 if crouched else (3.75 if Input.is_action_pressed("sprint") else 1.58)
 	var blend := minf(1, dt * 13)
 	velocity.x = lerpf(velocity.x, direction.x * rate, blend)
 	velocity.z = lerpf(velocity.z, direction.z * rate, blend)
@@ -95,7 +95,7 @@ func _physics_process(dt: float) -> void:
 	if direction.length_squared() > .01:
 		var angle := atan2(-direction.x, -direction.z)
 		model.rotation.y = lerp_angle(model.rotation.y, angle, 1 - exp(-dt * 12))
-	var speed := Vector2(velocity.x, velocity.z).length()
+	var speed := Vector2(get_real_velocity().x, get_real_velocity().z).length()
 	model.pose(dt, speed, crouched, reduced)
 	pivot.position.y = lerpf(pivot.position.y, 1.05 if crouched else 1.51, 1 - exp(-dt * 11))
 	var shoulder := 0. if first else .29
@@ -103,6 +103,7 @@ func _physics_process(dt: float) -> void:
 	pivot.position.z = -sin(yaw) * shoulder
 	arm.spring_length = lerpf(arm.spring_length, .015 if first else 2.42, 1 - exp(-dt * 18))
 	step_time += dt * speed
-	if step_time > 1.35:
-		step_time = 0
+	var step_length := .64 if crouched else (1.27 if speed >= 2.55 else .77)
+	if step_time >= step_length:
+		step_time -= step_length
 		footfall.emit(speed)

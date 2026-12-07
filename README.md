@@ -8,13 +8,15 @@
 
 ## Play
 
-Download the Linux or Windows x86-64 ZIP from the [private milestone release](https://github.com/colombefioren/WHO-WAS-HERE/releases/tag/v0.2.0). Extract the whole archive and launch the executable beside its PCK. Each download also includes an OpenGL Compatibility launcher.
+Download the Linux or Windows x86-64 ZIP from the [private milestone release](https://github.com/colombefioren/WHO-WAS-HERE/releases/tag/v0.3.0). Extract the whole archive and launch the executable beside its PCK. Each download also includes an OpenGL Compatibility launcher.
 
-Move with WASD or arrows. Look with the mouse, use **E** to interact, **V** to change perspective, and **F** for the flashlight. Hold **C** to crouch or **Shift** to sprint. **Tab** opens the notebook, **H** requests a progressive hint, and **Esc** pauses or returns. Movement keys can be rebound in Settings.
+Move with WASD or arrows. Look with the mouse, use **E** to interact, **V** to change perspective, and **F** for the flashlight. Hold **C** to crouch or **Shift** to sprint. **Tab** opens the notebook. **H** opens hints for the next reachable clue. Its final level names an action, and **Show me where** marks the route through the ward. **Esc** closes hints or pauses. Movement keys can be rebound in Settings.
 
-Beyond the seven-room ward, the archive shutter opens into Inez’s glasshouse. Its rinse rack, two-pan balance and photographic contact frame extend the five original puzzles. The balance has six possible setups. A fresh investigation draws one and keeps it across checkpoints. A completed v0.1.0 save opens at the archive with the new route available. Saves stay on the player's machine.
+Beyond the seven-room ward, the archive shutter opens into Inez’s glasshouse. Its rinse rack, two-pan balance and photographic contact frame extend the five original puzzles. The balance has six possible setups. A fresh investigation draws one and keeps it across checkpoints. The shutter roll also holds an optional call-board puzzle. Reconstruct the two handsets that shared a line at 18:16. A completed v0.1.0 save opens at the archive with the new route available. Saves stay on the player's machine.
 
 ![Paloma in the glasshouse, rendered by Godot](docs/screenshots/paloma.jpg)
+
+[Walking animation](docs/screenshots/paloma-walk.webp) · [Coastal window](docs/screenshots/coast.jpg) · [Transfer slip](docs/screenshots/transfer.jpg)
 
 ## Develop
 

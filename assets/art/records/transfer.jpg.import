@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djc438j07jjkx"
-path="res://.godot/imported/paloma_ward_normal.jpg-507e6231e90af9004cc9d614946c82a5.ctex"
+uid="uid://nitx88x61rl4"
+path="res://.godot/imported/transfer.jpg-d247ba7f8f5a06c74d99769e18b73c3c.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "4a91e863dc3eb282b74577e85a4f8292"
 }
 
 [deps]
 
-source_file="res://assets/models/paloma_ward_normal.jpg"
-dest_files=["res://.godot/imported/paloma_ward_normal.jpg-507e6231e90af9004cc9d614946c82a5.ctex"]
+source_file="res://assets/art/records/transfer.jpg"
+dest_files=["res://.godot/imported/transfer.jpg-d247ba7f8f5a06c74d99769e18b73c3c.ctex"]
 
 [params]
 
@@ -26,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

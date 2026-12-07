@@ -159,7 +159,7 @@ func frame(id: String, _kicker: String, title: String, back: Callable) -> void:
 	var top := row(page)
 	var k := label(top, title, SERIF, 39, BONE, true)
 	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if id in ["balance", "rinse", "contact", "comparator", "splicer", "compare", "destinations", "circuit"]:
+	if id in ["calls", "evidence", "balance", "rinse", "contact", "comparator", "splicer", "compare", "destinations", "circuit"]:
 		button(top, "Hint  [H]", func(): game.ui.hint())
 	button(top, "Return  [Esc]", back)
 	rule(page)
@@ -171,25 +171,35 @@ func frame(id: String, _kicker: String, title: String, back: Callable) -> void:
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
+const FORM_KEYS := ["transfer", "shutter", "diagram", "index", "surf", "echo", "second_donor", "reel"]
+
+
 func paper_entry(parent: Control, id: String) -> void:
 	var data: Array = game.chapter.entries[id]
-	var panel := PanelContainer.new()
-	parent.add_child(panel)
-	var paper := style(PAPER, Color("af9c82"), 4)
-	paper.content_margin_top = 15
-	paper.content_margin_bottom = 18
-	panel.add_theme_stylebox_override("panel", paper)
-	var col := stack(panel, 8)
-	label(col, "ECHO   /   " + data[0], MONO, 13, Color("6c5848"))
-	label(col, data[1], DISPLAY, 32, INK, true)
-	if id in ["photo", "drawing"]:
-		var picture := TextureRect.new()
-		picture.texture = (preload("res://assets/art/breakfast.png") if id == "photo" else preload("res://assets/art/house-drawing.png"))
-		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		picture.custom_minimum_size.y = 167
-		col.add_child(picture)
+	if id in FORM_KEYS:
+		var form := TextureRect.new()
+		form.texture = load("res://assets/art/records/%s.jpg" % id)
+		form.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		form.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		form.custom_minimum_size.y = 255
+		parent.add_child(form)
+		var transcript := label(parent, data[2], MONO, 18, BONE, true)
+		transcript.hide()
+		var toggle := button(parent, "Read transcript", func(): transcript.visible = not transcript.visible)
+		transcript.visibility_changed.connect(func(): toggle.text = "Close transcript" if transcript.visible else "Read transcript")
 	else:
-		graphic(col, id, 47, Color("8c8170"))
-	label(col, data[2], MONO, 17, INK, true)
+		var panel := PanelContainer.new()
+		parent.add_child(panel)
+		panel.add_theme_stylebox_override("panel", style(PAPER, Color("af9c82"), 2))
+		var col := stack(panel, 8)
+		if id in ["photo", "drawing"]:
+			var picture := TextureRect.new()
+			picture.texture = (
+				preload("res://assets/art/breakfast.png") if id == "photo" else preload("res://assets/art/house-drawing.png")
+			)
+			picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			picture.custom_minimum_size.y = 167
+			col.add_child(picture)
+		label(col, data[2], ITALIC if id in ["note", "envelope"] else MONO, 22, INK, true)
 	label(parent, "“" + data[3] + "”", ITALIC, 23, Color("c8cebe"), true)

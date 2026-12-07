@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://baknkpljb1jdc"
-path="res://.godot/imported/paloma_ward_roughness.jpg-5786d674dfc181f774bf50575963e662.ctex"
+uid="uid://bimc2vphrowq4"
+path="res://.godot/imported/rock_face_02_rock_face_02_nor_gl.jpg-39389702a3aad49a27d2b9a7d21c40be.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "41a1b1d9f43c15446e207c0dda32b123"
+"md5": "4bf72fa97755023e008c76b6f80a11e9"
 }
 
 [deps]
 
-source_file="res://assets/models/paloma_ward_roughness.jpg"
-dest_files=["res://.godot/imported/paloma_ward_roughness.jpg-5786d674dfc181f774bf50575963e662.ctex"]
+source_file="res://assets/models/rock_face_02_rock_face_02_nor_gl.jpg"
+dest_files=["res://.godot/imported/rock_face_02_rock_face_02_nor_gl.jpg-39389702a3aad49a27d2b9a7d21c40be.ctex"]
 
 [params]
 
