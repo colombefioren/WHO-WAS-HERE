@@ -1,6 +1,7 @@
 extends Node3D
 
 const CONCRETE = preload("res://shaders/concrete.gdshader")
+const AXES: Array[Vector3] = [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
 const LETTERS = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
 var mats := {}
 var cubes := {}
@@ -128,6 +129,97 @@ func body_box(p: Vector3, s: Vector3, parent: Node3D = self) -> StaticBody3D:
 	c.shape = shape
 	b.add_child(c)
 	return b
+
+
+## Bakes every stored box as real geometry with chamfered edges, merged per sector and
+## material. Each chamfer takes its neighbouring faces' normals, so edges catch the light
+## like worn, rounded concrete and steel instead of meeting in razor lines.
+func bake_boxes(groups: Dictionary) -> void:
+	for materials: Dictionary in groups.values():
+		for mat in materials:
+			var verts := PackedVector3Array()
+			var norms := PackedVector3Array()
+			var index := PackedInt32Array()
+			for placement: Transform3D in materials[mat]:
+				slab(placement, verts, norms, index)
+			var arrays := []
+			arrays.resize(Mesh.ARRAY_MAX)
+			arrays[Mesh.ARRAY_VERTEX] = verts
+			arrays[Mesh.ARRAY_NORMAL] = norms
+			var uvs := PackedVector2Array()
+			uvs.resize(verts.size())
+			for i in verts.size():
+				var v := verts[i]
+				uvs[i] = Vector2(v.x, v.z) if absf(norms[i].y) > .5 else Vector2(v.x + v.z, -v.y)
+			arrays[Mesh.ARRAY_TEX_UV] = uvs
+			arrays[Mesh.ARRAY_INDEX] = index
+			var mesh := ArrayMesh.new()
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			var node := MeshInstance3D.new()
+			node.mesh = mesh
+			node.material_override = mats[mat]
+			add_child(node)
+	groups.clear()
+
+
+func slab(placement: Transform3D, verts: PackedVector3Array, norms: PackedVector3Array, index: PackedInt32Array) -> void:
+	var size := placement.basis.get_scale()
+	var turn := placement.basis.orthonormalized()
+	var h := size * .5
+	var bevel := clampf(minf(size.x, minf(size.y, size.z)) * .2, 0., .022)
+	if bevel < .002:
+		bevel = 0.
+	var inner := h - Vector3.ONE * bevel
+	for axis in 3:
+		var j := (axis + 1) % 3
+		var k := (axis + 2) % 3
+		for side: float in [-1., 1.]:
+			var n := AXES[axis] * side
+			var c := n * h[axis]
+			var a := AXES[j] * inner[j]
+			var b := AXES[k] * inner[k]
+			facet(placement, turn, [c - a - b, c + a - b, c + a + b, c - a + b], [n, n, n, n], verts, norms, index)
+	if bevel == 0.:
+		return
+	for a in 3:
+		var b := (a + 1) % 3
+		var k := (a + 2) % 3
+		var run := AXES[k] * inner[k]
+		for sa: float in [-1., 1.]:
+			for sb: float in [-1., 1.]:
+				var na := AXES[a] * sa
+				var nb := AXES[b] * sb
+				var pa := na * h[a] + nb * inner[b]
+				var pb := nb * h[b] + na * inner[a]
+				facet(placement, turn, [pa - run, pa + run, pb + run, pb - run], [na, na, nb, nb], verts, norms, index)
+	for sx: float in [-1., 1.]:
+		for sy: float in [-1., 1.]:
+			for sz: float in [-1., 1.]:
+				var points := [
+					Vector3(sx * h.x, sy * inner.y, sz * inner.z),
+					Vector3(sx * inner.x, sy * h.y, sz * inner.z),
+					Vector3(sx * inner.x, sy * inner.y, sz * h.z)
+				]
+				facet(placement, turn, points, [Vector3(sx, 0, 0), Vector3(0, sy, 0), Vector3(0, 0, sz)], verts, norms, index)
+
+
+## Appends a triangle or quad in box space, wound clockwise as Godot expects for front faces.
+func facet(
+	placement: Transform3D, turn: Basis, points: Array, normals: Array, verts: PackedVector3Array, norms: PackedVector3Array, index: PackedInt32Array
+) -> void:
+	var start := verts.size()
+	var facing := Vector3.ZERO
+	for i in points.size():
+		verts.append(placement.origin + turn * (points[i] as Vector3))
+		norms.append(turn * (normals[i] as Vector3))
+		facing += normals[i]
+	var first: Vector3 = points[0]
+	var cross: Vector3 = ((points[1] as Vector3) - first).cross((points[2] as Vector3) - first)
+	var flip: bool = cross.dot(facing) > 0.
+	for t in points.size() - 2:
+		index.append(start)
+		index.append(start + t + (2 if flip else 1))
+		index.append(start + t + (1 if flip else 2))
 
 
 func box(p: Vector3, s: Vector3, mat: String, solid := false, rot := Vector3.ZERO) -> void:

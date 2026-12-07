@@ -56,7 +56,7 @@ func _ready() -> void:
 	aftermath(doors["relay_door"])
 	build_exposure_head()
 	scan_light.visible = false
-	bake_geometry(cubes, box_mesh)
+	bake_boxes(cubes)
 	bake_geometry(rods, round_mesh)
 
 
