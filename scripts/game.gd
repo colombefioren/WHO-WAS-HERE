@@ -10,6 +10,17 @@ const reason = preload("res://scripts/investigation/reasoning.gd")
 const chapter = preload("res://resources/listening_ward.tres")
 const MOVES = {"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D}
 const ARROWS = {"forward": KEY_UP, "back": KEY_DOWN, "left": KEY_LEFT, "right": KEY_RIGHT}
+const ACTION_NAMES = {
+	"forward": "Move forward",
+	"back": "Move back",
+	"left": "Move left",
+	"right": "Move right",
+	"interact": "Interact",
+	"torch": "Flashlight",
+	"crouch": "Crouch",
+	"view": "Perspective",
+	"hint": "Hint"
+}
 var actions := preload("res://scripts/investigation/case_actions.gd").new()
 var file := CaseFile.new()
 var sound := Soundscape.new()
@@ -180,12 +191,14 @@ func binding(action: String) -> String:
 
 func bind_key(code: int) -> void:
 	if not ((code >= KEY_A and code <= KEY_Z) or code in ARROWS.values()):
+		ui.binding_screen(rebind, "Choose a letter or an arrow key.")
 		return
 	for a in InputMap.get_actions():
 		if a == rebind or a.begins_with("ui_"):
 			continue
 		for e in InputMap.action_get_events(a):
 			if e is InputEventKey and e.physical_keycode == code:
+				ui.binding_screen(rebind, "%s already controls %s." % [OS.get_keycode_string(code), ACTION_NAMES.get(a, a)])
 				return
 	var config := ConfigFile.new()
 	config.load("user://keys.cfg")
