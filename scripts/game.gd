@@ -318,6 +318,9 @@ func refresh_targets() -> void:
 	for id in ward.targets:
 		if id in ward.doors and file.stages.get(id):
 			continue
+		# The terminal is already linked while its feed is on screen.
+		if id == "observer" and player.observer:
+			continue
 		var item: Dictionary = ward.targets[id]
 		var delta: Vector3 = item.pos - eye
 		var distance := delta.length()

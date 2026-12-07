@@ -216,6 +216,8 @@ func run() -> void:
 	await walk(2.4, -16.4)
 	use("observer")
 	require(game.player.observer and game.ward.camera_feed.current, "Observer view")
+	game.refresh_targets()
+	require(game.target_id != "observer", "Linked terminal still offered while watching its feed")
 	await snap("03-observer")
 	Input.action_press("crouch")
 	var first: Vector3 = game.ward.contacts[0]
