@@ -251,8 +251,8 @@ func outline(l: Label) -> void:
 	l.add_theme_constant_override("outline_size", 4)
 
 
-## The keys that work while exploring, along the bottom left. The radio key joins them
-## once Bell has handed over her walkie-talkie.
+## The keys that work while exploring, small at the top right, out of the way of her
+## thoughts. The radio key joins them once Bell has handed over her walkie-talkie.
 func update_keys() -> void:
 	var keys := [["H", "Hint"], ["Tab", "Notebook"], ["I", "Carried"]]
 	if game.file.carries("radio"):
@@ -264,8 +264,11 @@ func update_keys() -> void:
 	if is_instance_valid(key_strip):
 		key_strip.queue_free()
 	key_strip = key_hints(screen, keys)
-	bounds(key_strip, .028, .925, .6, .975)
+	bounds(key_strip, .4, .04, .972, .085)
+	key_strip.alignment = BoxContainer.ALIGNMENT_END
+	key_strip.modulate.a = .78
 	for n in key_strip.find_children("*", "Label", true, false):
+		n.add_theme_font_size_override("font_size", 15)
 		outline(n)
 
 
