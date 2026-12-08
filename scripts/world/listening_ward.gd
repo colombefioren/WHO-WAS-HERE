@@ -432,7 +432,7 @@ func night_desk() -> void:
 	frost_wall(Vector3(west, 0, north), Vector3(door.x, 0, north))
 	frost_wall(Vector3(door.y, 0, north), Vector3(east, 0, north))
 	# The booth door stands open a crack: it swings in a hand's width and stops dead against
-	# the filing cabinet Bell pushed across it, which shows grey through the gap.
+	# the filing cabinet Bell pushed across it, whose cream drawers show through the gap.
 	var leaf_x := (door.x + door.y) * .5
 	var leaf := door.y - door.x
 	var swing := .55
