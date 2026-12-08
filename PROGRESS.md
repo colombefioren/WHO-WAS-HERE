@@ -91,10 +91,22 @@ Four playable chapters follow the second accession. The route includes the pier 
 
 The source case-file and ward walkthroughs passed. The island walkthrough restored a legacy glasshouse coda, returned on foot to the ward, reopened settings, restored partial puzzle positions, rejected incorrect answers and walked all three endings. It also passed from freshly extracted Linux and Windows ZIPs (Windows under Wine) and in a scratch checkout combined with the concurrent ward polish. Forward+ and OpenGL frames were inspected. The Linux title’s Quit button exited cleanly. A forced three-frame engine exit reported resources still in use during shutdown.
 
+## Someone to find, a lie to catch
+
+- **A reason from the first minute.** Paloma wakes to a child humming somewhere and a paper star in her fist: DON'T LET THEM TAKE ME. — M. Her goal card asks who M is until the crayon matches Mara's drawings, or Bell names her, and Paloma says so aloud.
+- **Bell's lie, made checkable.** Bell's story is concrete from the start: Mara went down to Q–12 at six, "tape player and all". She dodges the star the same way. Paloma notices each contradiction aloud once she holds both halves (the tape player still on Mara's bed, the shutter sealed at 17:40, the slept-in bed, the blank-signed slip), and the notebook keeps them under "Where is Mara?". The tape player now breaks Bell's first account as well as the shutter roll.
+- **Testimony screen.** All of Bell's statements are laid out with "one of these is a lie"; the one being looked at is marked, and her answers come up below the statements instead of between them. The record picker shows what each record says and puts the ones Paloma already doubted first.
+- **Aiming.** A centre reticle opens over something usable and never names it, in the ward and on the island.
+- **Order-proof dialogue.** Intercom and hatch lines depend on what Paloma has already done: answering after opening the door, or reaching Bell without answering, no longer produces lines that assume the other order. A buzzer by the door gives the call its reason.
+- **Darkness and backtracking.** The unpowered relay is pitch black without the torch. Mara's tape player keeps its batteries until Paloma carries a torch, so a player who found it early walks back for them. The duplicate hall extinguisher is gone.
+- **Sound.** Paloma is no longer voiced; only Bell is. Mara's tune is now a hummed child's voice that glides between notes, rather than four bare tones. Bell's lines are being re-recorded with the Chatterbox model, which reads with more feeling than Kokoro did; the voices are still synthetic.
+
+The case-file, ward and island walkthroughs passed before every commit. Inspected rendered frames of the waking, the dark relay with and without the torch, and the testimony screens.
+
 ## Known limitations
 
 - The new chapters use written dialogue. The mother uses a static seated pose, and the rescue uses prop and power states. Their staging and the difficulty of the first blind playthrough still need human review.
-- Paloma uses a customized Microsoft Rocketbox avatar and six baked locomotion clips. The face has no dialogue performance. In the ward, Bell and Paloma are voiced by the Kokoro neural text-to-speech model, not by actors, and every spoken line is also subtitled.
+- Paloma uses a customized Microsoft Rocketbox avatar and six baked locomotion clips. The face has no dialogue performance. In the ward only Bell is voiced, by a neural text-to-speech model, not by an actor, and every line is also subtitled. Paloma is not voiced. Lines added since the last recording run stay silent until tools/make_voices.py is run again.
 - The 15–25 minute duration is a design target. A blind human playtest and a native Windows hardware session remain outstanding.
 - Keyboard and mouse are supported. The input actions can support a later controller pass. The current release provides movement rebinding.
 - The saved checkpoint is local and single-slot. New Investigation asks before replacing it.

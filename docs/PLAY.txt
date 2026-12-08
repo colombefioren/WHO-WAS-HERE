@@ -7,7 +7,9 @@ or WHO WAS HERE.exe on Windows. Keep the .pck beside the executable.
 For an older graphics card, use Compatibility.sh or Compatibility.cmd.
 
 Move with WASD or the arrow keys. Move the mouse to look around.
-E examines or operates the object in front of you. Some evidence needs
+The dot in the middle of the screen opens into a ring, with E under it,
+when it rests on something you can handle. It never says what the thing
+is. E examines or operates the object in front of you. Some evidence needs
 a closer look. Press E again to read it, or use V to change perspective.
 Set your walking speed in Settings > Controls (70% to 140%).
 Hold Shift to hurry and C to crouch.
