@@ -336,10 +336,10 @@ const TALKS := {
 			"say":
 			[
 				["BELL", "Listen to me. The backup generator is in the coastal relay, behind the steel door at the north end of the hall. Get it running and I can call the mainland on the big radio."],
-				["BELL", "That door's motor is dead like all the rest. There's a crowbar in the fire point beside it. You'll have to break the glass; the little hammer went missing months ago."],
-				["BELL", "And it's black as pitch in the relay. Take my torch. The batteries are flat, I left it on all night. The children's tape players take the same ones."],
+				["BELL", "That door's motor is dead like all the rest, so you'll have to force it somehow. And it's black as pitch in the relay."],
+				["BELL", "Take my torch, for what it's worth. I left it on all night and the batteries are flat."],
 				["", "A walkie-talkie and a heavy rubber torch slide through the slot under the glass."],
-				["BELL", "The walkie's on channel two. Press R and talk to me, wherever you are."]
+				["BELL", "The walkie's on channel two. Press R and talk to me, wherever you are. Ask me anything."]
 			],
 			"do": "give_radio",
 			"then": "hub"
@@ -686,28 +686,39 @@ const REPLIES := {
 }
 
 
-## What Bell says over the radio when asked what to do next, by the current lead.
-## Leads without an entry fall back to the objective and its first hint.
+## What Bell says over the radio when asked what to do next, by the current lead. She
+## points Paloma at the problem, the way someone who knows the ward would, and leaves the
+## working out to her; the hints (H) are there for the exact steps. While she is still
+## lying about Mara she will not help Paloma check her story. Leads without an entry fall
+## back to the objective and its first hint.
 const ADVICE := {
 	"extinguisher":
-	"You need something heavy for that glass. There's a fire extinguisher on the wall in Records, to the right as you come in. It's empty, but it's heavy.",
-	"case": "Swing the extinguisher at the glass, pet. Turn your face away.",
-	"crowbar": "Take the crowbar out of the case. Mind the edges.",
-	"lever": "Get the flat end of the crowbar into the gap at the edge of the relay door and lean on it. The door runs along a track.",
-	"batteries":
-	"Mara's tape player is on the table between the beds in Residence. Play her tape if you want, then have the batteries out of it.",
-	"combine": "Put the batteries in my torch, pet. Press I, choose the torch, and try it with the batteries.",
-	"fuse":
-	"Evan went to the stores for a spare fuse when it all went dark. Have you seen him? ...He's in the relay? Oh, God. Look in his hands, love. He'd not have let go of it.",
-	"board": "The fuse goes in the white board on the middle rack at the back of the relay. The one that says MAIN FUSE.",
-	"dryer": "If that drying cabinet is switched on, it'll short the whole line. Its switch is on the wall beside it. Knock it down to OFF.",
-	"generator": "Now pull the starter cord on the generator, the big green engine in the corner. Pull hard.",
-	"okafor":
-	"The archive door takes a staff card, and Okafor never went anywhere without his. If he's in that gallery, look on him. And mind the red lamp, pet: when it goes red, you freeze.",
-	"card": "Hold Okafor's card to the reader by the archive door. It's at the far end of the gallery.",
-	"lund": "Helen Lund keeps the archive. Every child's tapes are locked in drawers by bed number, and she wears the keys on her belt.",
-	"drawers": "The drawers go by bed number, pet. Yours is 04. Lund's keys are stamped.",
-	"recorder": "Put the reel on the recorder and listen. Whatever's on it... I want to know too.",
+	"That door won't shift without a lever, and the only crowbar I know of is behind glass in the fire point beside it. You'll want something heavy to break it.",
+	"case": "Break that glass, then. Turn your face away when you do.",
+	"crowbar": "Mind the broken glass when you take the bar out.",
+	"lever": "There's always a gap at the edge of those doors. Get the flat end in and lean.",
+	"batteries": "My torch takes two of the big round cells, pet. So do the children's tape players.",
+	"combine": "Well, put them in. The cap on the end unscrews.",
+	"fuse": "Evan went for a spare fuse when it all went dark, and he never came back up. Find Evan and you'll find the fuse.",
+	"board": "Evan labels everything. Look for the board that says MAIN FUSE.",
+	"dryer": "Did Evan leave a note? He leaves notes everywhere. Read it before you start anything.",
+	"generator": "Then it's only the engine left. Pull the cord like you mean it.",
+	"radio_call": "Give me a minute, pet. I'm trying the mainland.",
+	"shutter": "Get some rest, pet. Mara's safe. The boat will be here at first light.",
+	"testimony": "Mara's safe, I've told you. Leave those old papers alone.",
+	"testimony_tape": "I've told you all I know, pet. Please.",
+	"okafor": "The archive door takes a staff card, and Okafor never went anywhere without his. And mind that lamp in the gallery.",
+	"card": "His card will open the archive door. Hold it to the reader.",
+	"lund": "Helen wears the drawer keys on her belt. Always has.",
+	"drawers": "The drawers go by bed number, pet. Yours is 04.",
+	"recorder": "Whatever's on that reel... I want to know too.",
+	"glass_door": "Wherever that shutter goes, go carefully. I'm here.",
+	"rinse": "That's Inez's glasshouse. She always says people look at things without seeing them.",
+	"specimen": "That's Inez's glasshouse. She always says people look at things without seeing them.",
+	"envelope": "Inez leaves notes for whoever handles her ferns next. She's very particular.",
+	"balance": "Inez weighs everything. Says the scale never lies to her.",
+	"lightframe": "She matches every fern to its print. Look properly, the way she would.",
+	"done": "Come back to me, pet. The boat's nearly here.",
 }
 
 
@@ -728,7 +739,7 @@ const ITEMS := {
 	"dead_torch":
 	[
 		"Dead torch",
-		"Bell's heavy rubber torch. She left it on all night and the batteries are flat. She says the children's tape players take the same batteries.",
+		"Bell's heavy rubber torch. She left it on all night, and its two big round batteries are flat.",
 		"Bell's torch. The batteries are flat."
 	],
 	"extinguisher":
@@ -814,7 +825,7 @@ const FITTINGS := {
 	{
 		"item": "extinguisher",
 		"name": "fire point",
-		"need": "The little hammer that should hang on the chain is gone. I need something heavy to break the glass.",
+		"need": "A crowbar hangs behind the glass, but the little hammer that should hang on the chain is gone. I need something heavy to break the glass.",
 		"wrong": "That isn't heavy enough to break the glass."
 	},
 	"relay_door":

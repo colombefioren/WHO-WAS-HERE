@@ -38,6 +38,8 @@ Once Paloma carries the walkie-talkie, Bell is with her all night. Paloma can as
 
 Paloma carries what she picks up. Each pickup appears on screen with a drawing of the object, and everything she carries stays in a tray at the bottom right. **I** opens her objects, and she can combine two of them. Using a fitting with **E** lists what she carries. A fitting with nothing that fits says what it needs. A wrong object gets a specific reason.
 
+Bell never dictates a solution. When she hands over her torch she says only that its batteries are flat, and when Paloma asks her what to do next she points at the problem the way someone who knows the ward would: the crowbar is behind glass, her torch takes the same cells as the children's tape players. The working out stays with the player. While Bell is still lying about Mara, she will not help Paloma check her story.
+
 The objective line always names the next physical step. **H** offers three thoughts: where to go, what to notice, and then the exact keys to press. **Show me where** marks the route through the ward's doorways. In the testimony, a record that doesn't break the statement on screen draws a reply from Bell and a thought about what kind of record would.
 
 The gallery's exposure lamp cycles from dark to amber to red. Walking upright under red drops the safety shutter, which pushes Paloma back to the landing. Stopping or crouching is safe. The notice by the door and the poster on the wall both explain the rule, and no chase demands fast reflexes.
