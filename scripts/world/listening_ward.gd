@@ -431,14 +431,32 @@ func night_desk() -> void:
 	frost_wall(Vector3(west, 0, hatch.y), Vector3(west, 0, south))
 	frost_wall(Vector3(west, 0, north), Vector3(door.x, 0, north))
 	frost_wall(Vector3(door.y, 0, north), Vector3(east, 0, north))
-	# The booth door, shut and dead like the rest, with a filing cabinet behind it.
+	# The booth door stands open a crack: it swings in a hand's width and stops dead against
+	# the filing cabinet Bell pushed across it, whose cream drawers show through the gap.
 	var leaf_x := (door.x + door.y) * .5
-	box(Vector3(leaf_x, 1.05, north), Vector3(door.y - door.x, 2.1, .06), "wainscot", true)
-	box(Vector3(leaf_x, 1.45, north - .035), Vector3(.32, .4, .01), "frosted")
-	box(Vector3(leaf_x + .34, 1.0, north - .05), Vector3(.04, .12, .04), "rail")
-	box(Vector3(leaf_x, 2.3, north), Vector3(door.y - door.x, .4, .06), "frosted")
-	box(Vector3(leaf_x, 2.1, north), Vector3(door.y - door.x + .06, .06, .1), "iron")
-	box(Vector3(leaf_x, .7, north + .35), Vector3(.5, 1.4, .6), "iron", true)
+	var leaf := door.y - door.x
+	var swing := .55
+	var hinge := Vector3(door.x, 0, north)
+	var along := Vector3(cos(swing), 0, sin(swing))
+	var outward := Vector3(sin(swing), 0, -cos(swing))
+	var turn := Vector3(0, -swing, 0)
+	box(hinge + along * leaf * .5 + Vector3.UP * 1.05, Vector3(leaf, 2.1, .05), "wainscot", true, turn)
+	box(hinge + along * leaf * .5 + outward * .03 + Vector3.UP * 1.45, Vector3(.32, .4, .01), "pane", false, turn)
+	box(hinge + along * (leaf - .1) + outward * .05 + Vector3.UP * 1.0, Vector3(.04, .12, .04), "rail", false, turn)
+	box(Vector3(leaf_x, 2.3, north), Vector3(leaf, .4, .06), "frosted")
+	box(Vector3(leaf_x, 2.1, north), Vector3(leaf + .06, .06, .1), "iron")
+	var edge := hinge + along * leaf
+	var stop := Vector3(edge.x + .16, 0, edge.z + .345)
+	box(stop + Vector3.UP * .78, Vector3(.6, 1.56, .68), "enamel", true)
+	for i in 3:
+		var y := .27 + i * .5
+		box(stop + Vector3(0, y, -.355), Vector3(.52, .44, .03), "rail")
+		box(stop + Vector3(0, y + .05, -.38), Vector3(.18, .05, .025), "black")
+		box(stop + Vector3(0, y + .14, -.375), Vector3(.2, .06, .02), "paper")
+	# Spill from the desk lamp catches the cabinet's face in the gap.
+	var spill := light(stop + Vector3(-.2, 1.7, -.75), Color("ffbf7a"), .55, 1.6, false)
+	spill.distance_fade_enabled = false
+	target("night_door", "Try the night office door", hinge + along * (leaf - .12) + outward * .14 + Vector3.UP * 1.05)
 	# The hatch: a sliding pane over a steel counter, open only at the tray slot.
 	var mid := (hatch.x + hatch.y) * .5
 	var width := hatch.y - hatch.x
@@ -495,9 +513,21 @@ func set_release(opened: bool, pulled: bool) -> void:
 
 
 func records_and_residence() -> void:
-	for z in [-2.8, 2.75]:
-		cot(-12.8, z)
-		cot(-7.4, z)
+	# Four beds, numbered on cards at their feet. Only Mara's, by the window, was slept in.
+	for bed in [["06", -12.8, -2.8], ["07", -7.4, -2.8], ["08", -7.4, 2.75], ["09", -12.8, 2.75]]:
+		cot(bed[1], bed[2], bed[0] == "06")
+		bed_card(bed[0], Vector3(bed[1], .84, bed[2] + 1.1))
+	target("mara_bed", "Look at bed 06", Vector3(-12.8, .85, -2.25), true)
+	target("inez_bed", "Look at bed 09", Vector3(-12.8, .85, 3.25), true)
+	# Mara drew the people she knew on the ward and pinned them over her bed. Inez left a
+	# drawing of herself with a fern on her blanket, beside a real one pressed flat.
+	var drawn := ["june", "tom", "paloma", "mara", "okafor"]
+	for i in drawn.size():
+		pinned(load("res://assets/art/drawings/%s.png" % drawn[i]), Vector3(-13.76 + i * .48, 1.45 + (i % 2) * .08, -4.87), .44)
+	target("drawings", "Look at the drawings over bed 06", Vector3(-12.8, 1.5, -4.7), true)
+	laid(load("res://assets/art/drawings/inez.png"), Vector3(-12.7, .8, 3.0), .34, .25)
+	var frond := prop(preload("res://assets/models/fern_02.glb"), Vector3(-12.95, .775, 3.5), -.4, Vector3(.32, .03, .32))
+	frond.rotation.x = .02
 	fixture(-9.7, -.1, 3.87, true)
 	table(-10.35, -3.9)
 	recorder(-10.55, -3.9)

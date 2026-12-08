@@ -6,17 +6,61 @@ func table(x: float, z: float, width := 2.0) -> void:
 	body_box(Vector3(x, .91, z), Vector3(width, .1, .87))
 
 
-func cot(x: float, z: float) -> void:
+## A ward bed. One that was slept in has its spread thrown back and a dent in the pillow.
+func cot(x: float, z: float, slept_in := false) -> void:
 	prop(preload("res://assets/models/old_bed_frame.glb"), Vector3(x, 0, z), PI, Vector3(1.16, .91, 1.1))
 	body_box(Vector3(x, .51, z), Vector3(1.07, .37, 2.10))
 	box(Vector3(x, .635, z), Vector3(1.00, .17, 2.06), "linen")
-	preload("res://scripts/world/linen.gd").spread(self, mats["cloth"], Vector3(x, 0, z))
+	preload("res://scripts/world/linen.gd").spread(self, mats["cloth"], Vector3(x, 0, z), slept_in)
 	var pillow := MeshInstance3D.new()
 	pillow.mesh = SphereMesh.new()
 	pillow.material_override = mats["linen"]
 	add_child(pillow)
-	pillow.position = Vector3(x, .75, z - .73)
-	pillow.scale = Vector3(.77, .17, .46)
+	pillow.position = Vector3(x + (.08 if slept_in else 0.), .75, z - .73)
+	pillow.scale = Vector3(.77, .12 if slept_in else .17, .46)
+	pillow.rotation.y = .3 if slept_in else 0.
+
+
+## A paper card on a bed's foot rail with the bed's number on it.
+func bed_card(number: String, p: Vector3) -> void:
+	box(p, Vector3(.2, .12, .006), "paper")
+	sign3(number, p + Vector3(0, 0, .006), 0., .0028, Color("2b2622"))
+
+
+## A child's drawing pinned flat to a wall that faces down the z axis.
+func pinned(texture: Texture2D, p: Vector3, width: float) -> void:
+	var quad := MeshInstance3D.new()
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2(width, width * texture.get_height() / texture.get_width())
+	var stock := StandardMaterial3D.new()
+	stock.albedo_texture = texture
+	stock.roughness = .95
+	mesh.material = stock
+	quad.mesh = mesh
+	add_child(quad)
+	quad.position = p
+	quad.rotation.z = randf_range(-.05, .05)
+	var pin := MeshInstance3D.new()
+	pin.mesh = round_mesh
+	pin.material_override = mats["signal"]
+	add_child(pin)
+	pin.position = p + Vector3(0, mesh.size.y * .42, .006)
+	pin.scale = Vector3.ONE * .012
+
+
+## A sheet of paper lying flat on a bed or a shelf at the given height.
+func laid(texture: Texture2D, p: Vector3, width: float, yaw := 0.) -> void:
+	var sheet_mesh := MeshInstance3D.new()
+	var paper := PlaneMesh.new()
+	paper.size = Vector2(width, width * texture.get_height() / texture.get_width())
+	var stock := StandardMaterial3D.new()
+	stock.albedo_texture = texture
+	stock.roughness = .95
+	paper.material = stock
+	sheet_mesh.mesh = paper
+	add_child(sheet_mesh)
+	sheet_mesh.position = p
+	sheet_mesh.rotation.y = yaw
 
 
 func recorder(x: float, z: float) -> void:

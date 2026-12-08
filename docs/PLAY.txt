@@ -17,15 +17,22 @@ Everything you pick up is shown on screen, then kept in the tray at
 the bottom right.
 Using a door, panel or machine with E lists what you could use on it.
 R talks to the night nurse on the walkie-talkie, once she has given it
-to you. F switches the torch on and off, once it has batteries.
+to you. Ask her about anyone you find; what she tells you is kept on
+their page in your notebook. F switches the torch on and off, once it
+has batteries.
 In a conversation, the number keys pick a reply.
-Tab opens your notebook: your questions, and the records you have found.
+Tab opens your notebook: your questions, the people you know of, and
+the records you have found.
+The goal at the top left says what you are trying to do. Under it are
+the things you have noticed it needs, ticked off as you do them.
 H opens hints for the current objective. The last hint names the exact
 keys to press, and Show me where marks the next doorway or object.
-Esc pauses or returns.
+Esc pauses or returns. The game fills the screen; F11 switches between
+full screen and a window.
 
-When the nurse tells you what happened, you can press her on any
-statement, or hold up a record from your notebook that proves it false.
+When the nurse tells you what happened, choose one of her statements.
+Press her on it, or hold up a record from your notebook that proves it
+false.
 In the walking gallery the exposure lamp warns in amber before it turns
 red. Under red, stand still or crouch. You can take your time.
 

@@ -12,7 +12,7 @@ func recorder_station() -> void:
 		]:
 			button(content, thought, func(): game.actions.record_own(thought), false)
 	else:
-		label(content, "PALOMA    /    PERSONAL RECORDING", MONO, 14, GOLD)
+		label(content, "PALOMA    /    PERSONAL RECORDING", SANS, 14, GOLD)
 		label(content, "“" + memory + "”", ITALIC, 30, BONE, true)
 		button(
 			content,

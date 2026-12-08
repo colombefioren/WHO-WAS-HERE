@@ -52,6 +52,84 @@ static func lead(file, mode := "play") -> String:
 	return "lightframe"
 
 
+## Leads that belong to one goal: the power, and Inez's glasshouse.
+const POWER_LEADS := ["extinguisher", "case", "crowbar", "lever", "batteries", "combine", "fuse", "board", "dryer", "generator"]
+const GLASS_LEADS := ["glass_door", "rinse", "specimen", "envelope", "balance", "lightframe"]
+
+
+## The goal of the moment, in Paloma's words, and the things she has noticed it needs, each
+## with whether it is done. A note appears only once she has met the problem herself, by
+## trying a door or reading a note, so the card remembers for her without solving anything.
+## The exact next step stays in the hints.
+static func goal(file) -> Dictionary:
+	var s: Dictionary = file.stages
+	var e: Array = file.evidence
+	var key := lead(file)
+	var notes: Array = []
+	var title := ""
+	if key in POWER_LEADS:
+		title = "Get the backup generator running in the coastal relay."
+		if s.get("noticed_relay_door") or s.get("relay_door"):
+			notes.append(["The relay door's motor is dead. It needs a strong lever.", s.get("relay_door", false)])
+		if s.get("noticed_fire_case") or s.get("case_broken"):
+			notes.append(["A crowbar hangs in the fire point, behind glass.", s.get("took_crowbar", false)])
+		if s.get("met_bell"):
+			notes.append(["Bell's torch needs two big round batteries.", file.carries("torch")])
+		if s.get("noticed_fuse_board") or s.get("fuse_in"):
+			notes.append(["The main fuse board has no fuse in it.", s.get("fuse_in", false)])
+		if "price_note" in e:
+			notes.append(["Price's note: keep the drying cabinet switched OFF.", s.get("dryer_off", false)])
+		if s.get("relay_door"):
+			notes.append(["Start the generator.", s.get("power", false)])
+	elif key in GLASS_LEADS:
+		title = "Find out what Inez left in the glasshouse."
+		if s.get("noticed_specimen") or s.get("rinsed"):
+			notes.append(["Salt has glued Inez's linen shut. It needs rinsing.", s.get("rinsed", false)])
+		if s.get("rinsed"):
+			notes.append(["Read the fern and Inez's note.", "specimen" in e and "envelope" in e])
+		if "envelope" in e:
+			notes.append(["Find the sleeve on the balance that holds the glass print.", s.get("weighed", false)])
+		if s.get("weighed"):
+			notes.append(["Match the fern to its print on the light frame.", s.get("glass_done", false)])
+	else:
+		match key:
+			"band":
+				title = "Find out who I am."
+			"intercom":
+				title = "Answer whoever is calling."
+			"spoon", "panel", "release":
+				title = "Get out of Observation 04."
+				if s.get("noticed_ward_door") or s.get("noticed_release_panel") or s.get("panel_open"):
+					notes.append(["The door is locked. The release panel beside it should let the lock go.", s.get("ward_door", false)])
+				if s.get("noticed_release_panel") or s.get("panel_open"):
+					notes.append(["The panel's cover is held on by four slotted screws.", s.get("panel_open", false)])
+			"bell":
+				title = "Find June Bell's night office in Records."
+			"radio_call":
+				title = "Wait for June to reach the mainland."
+			"shutter", "testimony", "testimony_tape":
+				title = "Find out what really happened to Mara."
+				var told := int(s.get("testimony", 0))
+				notes.append(["June says she took Mara to Q-12 at six.", told > 0])
+				if told > 0:
+					notes.append(["Now she says Mara was asleep in her bed by six.", s.get("confessed", false)])
+			"okafor", "card":
+				title = "Get through the walking gallery into the archive."
+				if "index" in e:
+					notes.append(["Under a red lamp, stand still or stay low.", s.get("gallery", false)])
+				if s.get("noticed_archive_door"):
+					notes.append(["The archive door wants a staff card with archive access.", s.get("gallery", false)])
+			"lund", "drawers", "recorder":
+				title = "Find out what they did to me last night."
+				if s.get("noticed_drawers"):
+					notes.append(["Drawer 04 is mine, and every drawer has its own lock.", s.get("drawer_open", false)])
+				if s.get("drawer_open") or file.carries("tape_reel"):
+					notes.append(["Play the reel from drawer 04.", s.get("finished", false)])
+			_:
+				title = "Wait for the boat."
+	return {"title": title, "notes": notes}
+
+
 ## The way to the generator: force the relay door, make a light, then fuse, dryer and starter.
 static func power_lead(file) -> String:
 	var s: Dictionary = file.stages

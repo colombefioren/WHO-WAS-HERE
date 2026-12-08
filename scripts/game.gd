@@ -161,8 +161,9 @@ func lead(view := "play") -> String:
 	return Guide.lead(file, view)
 
 
-func objective() -> String:
-	return chapter.leads[lead()][0]
+## The goal of the moment and what Paloma has noticed it needs.
+func goal() -> Dictionary:
+	return Guide.goal(file)
 
 
 ## Rings the observation intercom, buzzing until it is answered, or stops it.
@@ -249,6 +250,15 @@ func bind_key(code: int) -> void:
 	ui.settings()
 
 
+## Fills the screen, or not, as the player chose. Test scripts keep the window they asked for.
+func apply_window() -> void:
+	if DisplayServer.get_name() == "headless" or "--script" in OS.get_cmdline_args():
+		return
+	var full := DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+	if full != bool(file.settings.fullscreen):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if file.settings.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
 func option(key: String, value: Variant) -> void:
 	file.settings[key] = value
 	file.preferences(true)
@@ -257,6 +267,7 @@ func option(key: String, value: Variant) -> void:
 
 func apply_settings() -> void:
 	sound.mix(file.settings)
+	apply_window()
 	get_viewport().scaling_3d_scale = 1.0 if file.settings.quality else .72
 	if not is_instance_valid(ward):
 		return
@@ -283,7 +294,14 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and running:
 		player.aim(event.relative)
 		return
+	if ui.mode == "awakening" and event.is_pressed() and not event.is_echo():
+		ui.hurry_awakening()
 	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.physical_keycode == KEY_F11:
+		option("fullscreen", not file.settings.fullscreen)
+		if ui.mode == "settings":
+			ui.settings()
 		return
 	if event.is_action_pressed("pause"):
 		ui.escape()
@@ -333,15 +351,13 @@ func _input(event: InputEvent) -> void:
 			elif file.stages.get("power") and not file.stages.get("power_call"):
 				call_clock = -1.
 				ui.talk("power")
-			elif file.stages.get("power_call") and not file.stages.get("confessed"):
-				ui.talk("radio", "mara")
 			else:
 				ui.talk("radio")
 		elif event.is_action_pressed("torch"):
 			if file.carries("torch"):
 				player.torch.visible = not player.torch.visible
 			elif file.carries("dead_torch"):
-				ui.say("Click. Nothing. The torch's batteries are flat.", 3)
+				ui.say("Click. Nothing. The batteries are flat: two big round cells, the kind a tape player takes.", 4)
 			else:
 				ui.say("I have nothing to see by.", 3)
 		elif event.is_action_pressed("hint"):

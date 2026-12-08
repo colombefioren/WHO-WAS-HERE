@@ -1,25 +1,46 @@
 extends CanvasLayer
+## The look every screen shares: typefaces, colours, panels, buttons and key caps.
+##
+## Words the player reads at length are set in Crimson Text, labels, buttons and prompts in
+## Barlow, and the ward's own typed records in Special Elite. Screens sit on solid dark
+## panels, and anything that can be chosen carries the one warm accent.
+const SERIF = preload("res://assets/fonts/CrimsonText-Regular.ttf")
+const ITALIC = preload("res://assets/fonts/CrimsonText-Italic.ttf")
+const SANS = preload("res://assets/fonts/Barlow-Medium.ttf")
+const SANS_BOLD = preload("res://assets/fonts/Barlow-SemiBold.ttf")
 const DISPLAY = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
-# Old institutional print for headings and prose, a worn typewriter for records and prompts.
-const SERIF = preload("res://assets/fonts/IMFellEnglish-Regular.ttf")
-const MONO = preload("res://assets/fonts/SpecialElite-Regular.ttf")
-const ITALIC = preload("res://assets/fonts/IMFellEnglish-Italic.ttf")
+const TYPEWRITER = preload("res://assets/fonts/SpecialElite-Regular.ttf")
+## The game's name on the title screen, in old institutional print.
+const WORDMARK = preload("res://assets/fonts/IMFellEnglish-Regular.ttf")
 const VEIL = preload("res://shaders/veil.gdshader")
 const Graphic = preload("res://scripts/ui/print_graphic.gd")
-const BONE := Color("e8e4d5")
-const PALE := Color("b3bcb1")
-const GOLD := Color("d2af83")
-const RED := Color("bf7661")
-const DIM := Color("7d857c")
-const RUST := Color("6b3a30")
-const INK := Color("1e2929")
-const PAPER := Color("d7d2bd")
+const BONE := Color("efe9dc")
+const PALE := Color("b8c0b8")
+const DIM := Color("808b85")
+const GOLD := Color("e3a85f")
+const RED := Color("d6745e")
+const RUST := Color("8c4b3b")
+const INK := Color("1f2525")
+const PAPER := Color("e6dfcf")
+const PANEL := Color("0c1313fb")
+const EDGE := Color("2b3b38")
+## Screens with a hint for the puzzle on them.
+const HINTED := ["testimony", "present", "evidence", "balance", "rinse", "contact", "use"]
 var surface := Control.new()
 var screen: Control
 var page: VBoxContainer
 var content: VBoxContainer
 var mode := ""
 var game
+## Small capitals with a little air between them, for the labels over headings.
+var kicker_font := tracked(DISPLAY, 2)
+
+
+static func tracked(font: Font, spacing: int) -> FontVariation:
+	var spaced := FontVariation.new()
+	spaced.base_font = font
+	spaced.spacing_glyph = spacing
+	return spaced
 
 
 func setup(host) -> void:
@@ -58,16 +79,24 @@ func label(parent: Control, value: String, font: Font, size_px: int, tint := BON
 	n.add_theme_font_override("font", font)
 	n.add_theme_font_size_override("font_size", size_px)
 	n.add_theme_color_override("font_color", tint)
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if wrap:
 		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(n)
 	return n
 
 
+## The small capitals over a heading that say where the player is or what kind of thing it is.
+func kicker(parent: Control, words: String, tint := GOLD) -> Label:
+	var plain := words.replace("    /    ", "   ·   ").replace("    ", "   ")
+	return label(parent, plain.to_upper(), kicker_font, 15, tint)
+
+
 func stack(parent: Control, spacing := 12) -> VBoxContainer:
 	var n := VBoxContainer.new()
 	parent.add_child(n)
 	n.add_theme_constant_override("separation", spacing)
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return n
 
 
@@ -75,10 +104,11 @@ func row(parent: Control, spacing := 12) -> HBoxContainer:
 	var n := HBoxContainer.new()
 	parent.add_child(n)
 	n.add_theme_constant_override("separation", spacing)
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return n
 
 
-func rule(parent: Control, tint := Color("66726b")) -> void:
+func rule(parent: Control, tint := EDGE) -> void:
 	var n := ColorRect.new()
 	n.color = tint
 	n.custom_minimum_size.y = 1
@@ -93,49 +123,113 @@ func space(parent: Control, amount: int) -> void:
 	parent.add_child(n)
 
 
+## A flat box with softly rounded corners and an optional accent along its left edge.
 func style(bg: Color, edge: Color, left := 0) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.border_color = edge
 	s.border_width_left = left
-	s.content_margin_left = 15
+	s.set_corner_radius_all(6)
+	s.content_margin_left = 16
 	s.content_margin_right = 16
-	s.content_margin_top = 7
-	s.content_margin_bottom = 7
+	s.content_margin_top = 8
+	s.content_margin_bottom = 8
 	return s
 
 
-## A line of text that can be chosen. Off paper it rests dim and, when chosen,
-## brightens behind a thin rust mark, like a lamp finding it in the dark.
+## The solid panel a screen sits on, lifted off the world by a soft shadow.
+func panel_box(bg := PANEL, edge := EDGE, margin := 28) -> StyleBoxFlat:
+	var s := style(bg, edge)
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(10)
+	s.set_content_margin_all(margin)
+	s.shadow_color = Color(0, 0, 0, .5)
+	s.shadow_size = 28
+	return s
+
+
+## A line of text that can be chosen. It rests quietly and, under the pointer or the
+## keyboard, lights up behind a bar of the accent colour.
 func button(parent: Control, value: String, fn: Callable, primary := false) -> Button:
 	var b := Button.new()
 	b.text = value
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.custom_minimum_size.y = 40
-	var on_paper := mode == "notebook"
-	var tone := Color("453626") if on_paper else (GOLD if primary else Color("c9c6b6"))
-	var lit := Color("1f170e") if on_paper else BONE
-	b.add_theme_font_override("font", SERIF)
-	b.add_theme_font_size_override("font_size", 25)
-	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var active: bool = state in ["hover", "pressed", "focus"]
-		var bg := Color("57492c20") if on_paper else Color("8a2d2112")
-		var box := style(bg if active else Color.TRANSPARENT, Color("9c4a3a") if not on_paper else tone)
-		box.content_margin_left = 14
-		box.content_margin_right = 10
-		box.content_margin_top = 2
-		box.content_margin_bottom = 2
-		box.border_width_left = 2 if active else 0
-		if not active:
-			box.content_margin_left = 16
+	b.custom_minimum_size.y = 42
+	b.add_theme_font_override("font", SANS)
+	b.add_theme_font_size_override("font_size", 21)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		var lit: bool = state != "normal" and state != "disabled"
+		var box := style(Color("f2ead81a") if lit else Color.TRANSPARENT, GOLD, 3 if lit else 0)
+		box.content_margin_top = 5
+		box.content_margin_bottom = 5
+		if state == "focus":
+			box.bg_color = Color.TRANSPARENT
 		b.add_theme_stylebox_override(state, box)
-	b.add_theme_color_override("font_color", tone)
-	for state in ["font_hover_color", "font_focus_color", "font_pressed_color"]:
-		b.add_theme_color_override(state, lit)
+	b.add_theme_color_override("font_color", GOLD if primary else Color("d5d8cf"))
+	b.add_theme_color_override("font_disabled_color", DIM)
+	for state in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(state, BONE)
 	b.mouse_entered.connect(func(): b.grab_focus())
 	parent.add_child(b)
 	b.pressed.connect(fn)
+	return b
+
+
+## Marks a button as the chosen one of its list, such as the open tab or the record on show.
+func select(b: Button, chosen: bool) -> void:
+	b.toggle_mode = true
+	b.set_pressed_no_signal(chosen)
+	b.add_theme_color_override("font_pressed_color", BONE)
+
+
+## A keyboard key drawn as a little cap, as in the prompts of most games.
+func keycap(parent: Control, key: String) -> PanelContainer:
+	var cap := PanelContainer.new()
+	parent.add_child(cap)
+	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color("efe9dc1f")
+	s.border_color = Color("efe9dc66")
+	s.set_border_width_all(1)
+	s.border_width_bottom = 2
+	s.set_corner_radius_all(5)
+	s.content_margin_left = 7
+	s.content_margin_right = 7
+	s.content_margin_top = 0
+	s.content_margin_bottom = 1
+	cap.add_theme_stylebox_override("panel", s)
+	cap.custom_minimum_size = Vector2(27, 27)
+	cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var letter := label(cap, key, SANS_BOLD, 14, BONE)
+	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return cap
+
+
+## A row of key caps, each followed by what the key does: [["E", "Examine"], ...].
+func key_hints(parent: Control, pairs: Array, tint := PALE) -> HBoxContainer:
+	var line := row(parent, 8)
+	for i in pairs.size():
+		if i > 0:
+			var gap := Control.new()
+			gap.custom_minimum_size.x = 12
+			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			line.add_child(gap)
+		keycap(line, pairs[i][0])
+		var what := label(line, pairs[i][1], SANS, 16, tint)
+		what.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return line
+
+
+## A small button at the top of a screen with the key that does the same thing beside it.
+func tool_button(parent: Control, key: String, words: String, fn: Callable) -> Button:
+	var line := row(parent, 2)
+	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	keycap(line, key)
+	var b := button(line, words, fn)
+	b.add_theme_font_size_override("font_size", 18)
+	b.custom_minimum_size.y = 36
 	return b
 
 
@@ -154,8 +248,39 @@ func bounds(n: Control, l: float, t: float, r: float, b: float) -> void:
 	n.anchor_bottom = b
 
 
+## One thing the goal needs: a small box, filled in once it is done, and the words beside it.
+func goal_note(parent: Control, words: String, done: bool, size := 20) -> Label:
+	var line := row(parent, 11)
+	var holder := MarginContainer.new()
+	holder.add_theme_constant_override("margin_top", int(size * .36))
+	holder.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(holder)
+	var box := Panel.new()
+	box.custom_minimum_size = Vector2.ONE * roundf(size * .62)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var look := StyleBoxFlat.new()
+	look.set_corner_radius_all(3)
+	look.bg_color = Color("8ccbc0") if done else Color.TRANSPARENT
+	look.border_color = GOLD
+	look.set_border_width_all(0 if done else 2)
+	box.add_theme_stylebox_override("panel", look)
+	holder.add_child(box)
+	var text := label(line, words, SANS, size, DIM if done else PALE, true)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return text
+
+
+## The goal of the moment and its notes, for the notebook and the pause menu.
+func goal_block(parent: Control, title_size := 27, note_size := 19) -> void:
+	var now: Dictionary = game.goal()
+	label(parent, now.title, SERIF, title_size, BONE, true)
+	for note in now.notes:
+		goal_note(parent, note[0], note[1], note_size)
+
+
 ## The world dimmed and blurred behind a screen.
-func veil(parent: Control, depth := .72) -> ColorRect:
+func veil(parent: Control, depth := .78) -> ColorRect:
 	var n := fill(parent, Color.WHITE)
 	var shade := ShaderMaterial.new()
 	shade.shader = VEIL
@@ -164,40 +289,48 @@ func veil(parent: Control, depth := .72) -> ColorRect:
 	return n
 
 
-func frame(id: String, kicker: String, title: String, back: Callable) -> void:
+## A screen on a solid panel in the middle of the dimmed world: a small label and a title at
+## the top, the hint and back keys at the top right, and the rest scrolling beneath.
+func frame(id: String, kicker_words: String, title: String, back: Callable) -> void:
 	clear(id)
 	veil(screen)
 	var panel := PanelContainer.new()
 	screen.add_child(panel)
-	bounds(panel, .1, .07, .9, .93)
-	var bg := style(Color.TRANSPARENT, Color.TRANSPARENT)
-	for side in [SIDE_LEFT, SIDE_RIGHT]:
-		bg.set_content_margin(side, 24)
-	bg.content_margin_top = 18
-	bg.content_margin_bottom = 18
-	panel.add_theme_stylebox_override("panel", bg)
-	page = stack(panel, 8)
-	if not kicker.is_empty():
-		var tag := label(page, kicker.replace("    ", "  "), MONO, 14, DIM)
-		tag.add_theme_constant_override("outline_size", 0)
-	var top := row(page)
-	var k := label(top, title, SERIF, 46, BONE, true)
-	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if id in ["testimony", "present", "evidence", "balance", "rinse", "contact", "use"]:
-		button(top, "Hint  [H]", func(): game.ui.hint())
-	button(top, "Return  [Esc]", back)
-	rule(page, RUST)
+	bounds(panel, .15, .07, .85, .93)
+	panel.add_theme_stylebox_override("panel", panel_box())
+	page = stack(panel, 14)
+	var head := row(page, 18)
+	var titles := stack(head, 2)
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if not kicker_words.is_empty():
+		kicker(titles, kicker_words)
+	label(titles, title, SERIF, 42, BONE, true)
+	var tools := row(head, 14)
+	tools.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	if id in HINTED:
+		tool_button(tools, "H", "Hint", func(): game.ui.hint())
+	tool_button(tools, "Esc", "Back", back)
+	rule(page)
 	var scroll := ScrollContainer.new()
 	page.add_child(scroll)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	content = stack(scroll, 12)
+	content = stack(scroll, 14)
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 const FORM_KEYS := ["transfer", "shutter", "index", "surf", "echo", "second_donor", "reel"]
+## Records that come with a picture: a photograph, or a child's drawing.
+const RECORD_PICTURES := {
+	"photo": "res://assets/art/breakfast.png",
+	"drawing": "res://assets/art/house-drawing.png",
+	"drawings": "res://assets/art/drawings/paloma.png",
+	"mara_bed": "res://assets/art/drawings/mara.png",
+	"inez_bed": "res://assets/art/drawings/inez.png",
+}
 
 
+## A record as Paloma found it: the printed form or the paper itself, then what she makes of it.
 func paper_entry(parent: Control, id: String) -> void:
 	var data: Array = game.chapter.entries[id]
 	if id in FORM_KEYS:
@@ -205,25 +338,35 @@ func paper_entry(parent: Control, id: String) -> void:
 		form.texture = load("res://assets/art/records/%s.jpg" % id)
 		form.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		form.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		form.custom_minimum_size.y = 255
+		form.custom_minimum_size.y = 270
 		parent.add_child(form)
-		var transcript := label(parent, data[2], MONO, 18, BONE, true)
-		transcript.hide()
-		var toggle := button(parent, "Read transcript", func(): transcript.visible = not transcript.visible)
-		transcript.visibility_changed.connect(func(): toggle.text = "Close transcript" if transcript.visible else "Read transcript")
+		var typed := PanelContainer.new()
+		parent.add_child(typed)
+		typed.add_theme_stylebox_override("panel", style(PAPER, Color("b3a184"), 3))
+		var transcript := label(typed, data[2], TYPEWRITER, 19, INK, true)
+		typed.hide()
+		var toggle := button(parent, "Read transcript", func(): typed.visible = not typed.visible)
+		typed.visibility_changed.connect(func(): toggle.text = "Close transcript" if typed.visible else "Read transcript")
+		transcript.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else:
 		var panel := PanelContainer.new()
 		parent.add_child(panel)
-		panel.add_theme_stylebox_override("panel", style(PAPER, Color("af9c82"), 2))
-		var col := stack(panel, 8)
-		if id in ["photo", "drawing"]:
+		var sheet := style(PAPER, Color("b3a184"), 3)
+		sheet.set_content_margin_all(22)
+		panel.add_theme_stylebox_override("panel", sheet)
+		var col := stack(panel, 10)
+		if RECORD_PICTURES.has(id):
 			var picture := TextureRect.new()
-			picture.texture = (
-				preload("res://assets/art/breakfast.png") if id == "photo" else preload("res://assets/art/house-drawing.png")
-			)
+			picture.texture = load(RECORD_PICTURES[id])
 			picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			picture.custom_minimum_size.y = 167
+			picture.custom_minimum_size.y = 220
 			col.add_child(picture)
-		label(col, data[2], ITALIC if id in ["note", "envelope", "price_note"] else MONO, 22, INK, true)
-	label(parent, "“" + data[3] + "”", ITALIC, 23, Color("c8cebe"), true)
+		label(col, data[2], ITALIC if id in ["note", "envelope", "price_note"] else TYPEWRITER, 23, INK, true)
+	var thought := row(parent, 12)
+	var mark := ColorRect.new()
+	mark.color = GOLD
+	mark.custom_minimum_size.x = 3
+	thought.add_child(mark)
+	var words := label(thought, data[3], ITALIC, 25, Color("dfe2d6"), true)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL

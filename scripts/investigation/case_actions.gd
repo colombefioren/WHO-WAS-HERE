@@ -50,7 +50,11 @@ func interact(id: String) -> void:
 	if id == "hatch":
 		game.ui.talk("hatch", "again" if game.file.stages.get("met_bell") else "open")
 		return
+	if id == "night_door":
+		night_door()
+		return
 	if id == "specimen" and not game.file.stages.get("rinsed"):
+		game.file.stages["noticed_specimen"] = true
 		game.ui.say("The salt has glued the linen shut. The rainwater rinse is on the west table by the door.")
 		return
 	if game.chapter.entries.has(id):
@@ -58,9 +62,12 @@ func interact(id: String) -> void:
 			game.player.perspective(true)
 			game.ui.say("A closer look.   [ E ]  Examine", 3)
 			return
-		var found: bool = game.file.add_evidence(id) and FOUND_ON.has(id)
+		var first_look: bool = game.file.add_evidence(id)
+		var found: bool = first_look and FOUND_ON.has(id)
 		if found:
 			game.file.carry(FOUND_ON[id])
+		if first_look and game.file.carries("radio") and Story.CHATTER.has(id):
+			game.ui.radio(Story.CHATTER[id])
 		if "specimen" in game.file.evidence and "envelope" in game.file.evidence:
 			game.file.stages["glass_ready"] = true
 		if id == "band":
@@ -75,6 +82,7 @@ func interact(id: String) -> void:
 			game.ui.picked_up(FOUND_ON[id])
 		return
 	if id == "ward_door":
+		game.file.stages["noticed_ward_door"] = true
 		call_bell()
 		if game.file.stages.get("panel_open"):
 			game.ui.say("The red handle behind the panel will let the lock go.")
@@ -142,6 +150,15 @@ func call_bell() -> void:
 	s["bell_calling"] = true
 	game.ring_intercom(true)
 	game.ui.later("The intercom by the door is buzzing. Someone is calling.")
+
+
+## Bell's own door, open a crack and stopped dead by the cabinet she pushed across it.
+func night_door() -> void:
+	game.sound.located("latch", game.ward.targets["night_door"].pos, "Effects", -10)
+	if game.file.stages.get("met_bell"):
+		game.ui.say("I push again. Two inches, then the cabinet. June's right: from out here I can't shift it, and she can't stand.", 6)
+	else:
+		game.ui.say("The door gives two inches and stops dead. Through the gap: the grey side of a steel filing cabinet, jammed across it from inside.", 6)
 
 
 ## Whether Paloma can see in the relay: the generator lights it, or her torch is on.
@@ -258,8 +275,10 @@ func combine(first: String, second: String) -> void:
 
 
 ## A condition from a conversation: seen:<record>, has:<object> or stage:<flag>,
-## or any of them after "!" to mean the opposite.
+## or any of them after "!" to mean the opposite. Conditions joined by "&" must all hold.
 func holds(condition: String) -> bool:
+	if "&" in condition:
+		return Array(condition.split("&")).all(holds)
 	if condition.begins_with("!"):
 		return not holds(condition.substr(1))
 	var kind := condition.get_slice(":", 0)
@@ -274,11 +293,21 @@ func holds(condition: String) -> bool:
 	return false
 
 
-## What a conversation beat changes in the game.
+## What a conversation beat changes in the game. "learn:<who>" records that Bell told
+## Paloma something about that person, for the notebook's people pages.
 func effect(id: String) -> void:
+	if id.begins_with("learn:"):
+		game.file.stages["learned_" + id.trim_prefix("learn:")] = true
+		game.checkpoint()
+		return
 	match id:
+		"spoke_to_bell":
+			game.file.stages["spoke_to_bell"] = true
+		"named_people":
+			game.file.stages["named_people"] = true
 		"heard_bell":
 			game.file.stages["bell_heard"] = true
+			game.file.stages["spoke_to_bell"] = true
 			game.ring_intercom(false)
 		"give_radio":
 			game.file.carry("radio")
@@ -289,6 +318,9 @@ func effect(id: String) -> void:
 			game.ui.picked_up("dead_torch")
 		"power_call":
 			game.file.stages["power_call"] = true
+		"speakers":
+			game.file.stages["speakers"] = true
+			game.sound.play("room_tone", "Dialogue", -9)
 		"testimony_next":
 			game.file.stages["testimony"] = 1
 		"confess":
@@ -323,6 +355,7 @@ func release() -> void:
 
 ## Shows what Paloma carries for a fitting, or says what it needs when she has nothing.
 func offer(fitting: String) -> void:
+	game.file.stages["noticed_" + fitting] = true
 	if game.file.inventory.is_empty():
 		game.ui.say(Story.FITTINGS[fitting].need, 6)
 	else:
@@ -413,7 +446,7 @@ func room_memory() -> void:
 	var words := ""
 	if p.x < -6. and absf(p.z) < 5.:
 		id = "residence"
-		words = "Four beds made. The blankets folded back to exactly the same place."
+		words = "Four beds. Three made tight, the blankets folded back to exactly the same place. The one by the window was slept in."
 	elif p.x > 6. and absf(p.z) < 5.:
 		id = "records"
 		words = "Paper swells in the damp. The shutter roll is metal."

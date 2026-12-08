@@ -63,6 +63,24 @@ entries = {
     "In green crayon under the drainpipe:\n“the water goes ALL the way out”",
     "Someone has rubbed a hole in the paper where the pipe meets the sea."
   ],
+  "mara_bed": [
+    "BED CARD",
+    "Bed 06: Mara V., age 11",
+    "BED 06 · MARA V. · AGE 11\nTape player allowed at night.\nSleeps with the sea on. Hums.\n— J. Bell",
+    "The other beds are made tight. This one was slept in: the blanket thrown back in a heap, the pillow still dented. Someone got up in a hurry, or was got up."
+  ],
+  "inez_bed": [
+    "BED CARD",
+    "Bed 09: Inez R., age 10",
+    "BED 09 · INEZ R. · AGE 10\nGlasshouse pass, supervised.\nPresses ferns. Camera stays in the drawer at meals.\n— J. Bell",
+    "Made tight, like the others. On the blanket she left a drawing of herself holding a fern, and a real frond pressed flat."
+  ],
+  "drawings": [
+    "CHILD'S DRAWINGS",
+    "Mara's drawings of the ward",
+    "Five crayon drawings pinned over bed 06, each signed M.\nNURSE JUNE · TOM · PALOMA · ME · DR O",
+    "One of them is me: long dark hair, holding a little girl's hand. Mara drew me, and I don't remember her at all."
+  ],
   "photo": [
     "PHOTOGRAPH",
     "Six enamel cups",
@@ -181,7 +199,7 @@ leads = {
   ],
   "batteries": [
     "Find batteries for Bell's torch.",
-    "Bell said the children's tape players take the same batteries as her torch.",
+    "Bell's torch takes two big round batteries. Something the children use every night runs on the same kind.",
     "Mara's tape player is on the table between the two beds at the back of Residence, through the doorway on the left of the hall.",
     "In Residence, press E at the tape player to play Mara's tape, close the record, then press E again to take the batteries."
   ],
@@ -230,14 +248,14 @@ leads = {
   "testimony": [
     "Show Bell the record that breaks her story.",
     "Bell says she walked Mara into Q–12 at six o'clock. The shutter roll says Q–12 was sealed at 17:40 and never lifted again.",
-    "Press R to talk to Bell. Go to her statement about six o'clock, then present the record that proves it false.",
-    "Press R, then Go on. Choose Next statement until she says she walked Mara down at six. Choose Present a record, then Q–12 shutter roll."
+    "Press R and ask Bell to tell you again what happened to Mara. Go to her statement about six o'clock, then present the record that proves it false.",
+    "Press R, choose June, tell me again what happened to Mara, then Go on. Choose Next statement until she says she walked Mara down at six. Choose Present a record against it, then Q–12 shutter roll."
   ],
   "testimony_tape": [
     "Show Bell the record that proves Mara was awake.",
     "Bell now says Mara was fast asleep in her own bed by six. Mara's tape recorded her at a quarter past six.",
-    "Press R to talk to Bell. Go to her statement about Mara being asleep, then present the record that proves it false.",
-    "Press R, then Go on. Choose Next statement until she says Mara was fast asleep by six. Choose Present a record, then Mara’s tape · 18:15."
+    "Press R and ask Bell to tell you again what happened to Mara. Go to her statement about Mara being asleep, then present the record that proves it false.",
+    "Press R, choose June, tell me again what happened to Mara, then Go on. Choose Next statement until she says Mara was fast asleep by six. Choose Present a record against it, then Mara’s tape · 18:15."
   ],
   "okafor": [
     "Find a staff card for the archive door.",
