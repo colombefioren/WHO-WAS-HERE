@@ -909,6 +909,30 @@ const ADVICE := {
 
 
 ## Each object: its name, what Paloma notices about it, and what she thinks as she takes it.
+## What Paloma leaves alone until she has a reason to touch it, with the condition that gives
+## her one and what she thinks while she has none. It keeps the ward in the story's order:
+## she finds Bell before she forces doors or breaks glass, reads Price's note before she
+## throws his switches, and knows what she is looking for before she opens sealed sleeves.
+const NOT_YET := {
+	"relay_door":
+	[
+		"stage:met_bell",
+		"A steel door with a dead motor. Whatever is behind it can wait. I need to find someone awake in this place first."
+	],
+	"fire_case":
+	[
+		"stage:met_bell",
+		"A crowbar behind glass. I'm not smashing anything until I know what's going on here."
+	],
+	"extinguisher": ["stage:met_bell", "An empty fire extinguisher, heavy as a stone. I've no use for it."],
+	"dryer_switch":
+	[
+		"seen:price_note|stage:shorted",
+		"A heavy lever marked DRYING CABINET. I don't know what it feeds, and I won't throw switches blind in a plant room."
+	],
+	"balance": ["seen:envelope", "Six sealed sleeves on a balance. I don't know what I'm looking for in them yet."],
+}
+
 const ITEMS := {
 	"plan":
 	[

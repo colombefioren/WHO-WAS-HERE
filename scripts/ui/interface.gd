@@ -7,6 +7,7 @@ var waking: Tween
 ## The goal card at the top left, and the goal it last showed, so it is rebuilt only on a change.
 var goal_card: VBoxContainer
 var shown_goal := {}
+var goal_fade: Tween
 var trail_marker: Label
 var grade: ShaderMaterial
 ## What the player can do with the thing in front of them, beside its key cap.
@@ -163,10 +164,10 @@ func play() -> void:
 	grade = ShaderMaterial.new()
 	grade.shader = preload("res://shaders/plate.gdshader")
 	plate.material = grade
-	shade(0, 0, .62, .46, Vector2.ZERO, Vector2(1, 1), .62, true)
+	shade(0, 0, .44, .3, Vector2.ZERO, Vector2(1, 1), .5, true)
 	shade(0, .7, 1, 1, Vector2(0, 1), Vector2(0, 0), .58)
 	var left := stack(screen, 22)
-	bounds(left, .028, .045, .42, .045)
+	bounds(left, .026, .04, .33, .04)
 	goal_card = stack(left, 5)
 	shown_goal = {}
 	show_goal()
@@ -233,20 +234,31 @@ func play() -> void:
 	pending_items.clear()
 
 
-## The goal card: the goal of the moment, and under it what Paloma has noticed it needs,
-## ticked off as she does each thing.
+## The goal card: one line for the goal of the moment and, under it, only the next thing
+## Paloma has noticed it needs. The full list stays in the notebook. The card shows
+## plainly when the goal changes, then settles back so the room is what she looks at.
 func show_goal() -> void:
 	var now: Dictionary = game.goal()
 	if now == shown_goal:
 		return
+	var fresh: bool = shown_goal.is_empty() or now.title != shown_goal.get("title")
+	var moved: bool = fresh or now.notes != shown_goal.get("notes")
 	shown_goal = now
 	for n in goal_card.get_children():
 		goal_card.remove_child(n)
 		n.queue_free()
-	kicker(goal_card, "Goal")
-	outline(label(goal_card, now.title, SERIF, 26, BONE, true))
-	for note in now.notes:
-		outline(goal_note(goal_card, note[0], note[1], 19))
+	outline(label(goal_card, now.title, SERIF, 21, BONE, true))
+	var open: Array = now.notes.filter(func(note): return not note[1])
+	if not open.is_empty():
+		outline(goal_note(goal_card, open[0][0], false, 16))
+	if not moved:
+		return
+	if goal_fade:
+		goal_fade.kill()
+	goal_card.modulate.a = 1.
+	goal_fade = goal_card.create_tween()
+	goal_fade.tween_interval(9.)
+	goal_fade.tween_property(goal_card, "modulate:a", .5, 1.6)
 
 
 ## Keeps HUD words readable against a bright wall.

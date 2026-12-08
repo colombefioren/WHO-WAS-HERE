@@ -10,11 +10,35 @@
 
 The v0.4.0 project continues beyond the glasshouse. Run it in Godot or build the Linux and Windows ZIPs with the packaging command below. The [earlier v0.3.0 download](https://github.com/colombefioren/WHO-WAS-HERE/releases/tag/v0.3.0) contains the opening milestone. Extract the whole archive and launch the executable beside its PCK. Each download also includes an OpenGL Compatibility launcher.
 
-Move with WASD or arrows. Look with the mouse. The dot at the centre of the screen opens into a ring when it rests on something Paloma can handle, without naming it. Use **E** to interact or to use a carried object on something, and **V** to change perspective. **I** opens what Paloma carries, where two objects can be combined. Everything she picks up appears on screen with its picture, then stays in a tray at the bottom right. **R** talks to June Bell on the walkie-talkie once she has given it to you; ask her about anyone you find, and her answer is kept on their notebook page, and **F** switches the torch on once it works. **M** reads the ward's fire evacuation plan once Paloma has taken it from the wall beside her door; a pencil ring marks where she stands. In a conversation, the number keys pick a reply, and **Space** or a click finishes the line being spoken. Hold **C** to crouch or **Shift** to sprint. **Tab** opens the notebook with Paloma's questions, the people she knows of, with their pictures, and her records. The goal at the top left says what Paloma is trying to do and ticks off what she has noticed it needs. **H** opens hints for the next step. Its final level names the exact keys, and **Show me where** marks the route through the ward. **Esc** closes hints or pauses. The game starts full screen; **F11** or the Display settings switch to a window. Movement keys can be rebound in Settings.
+### Controls
+
+| Key | What it does |
+| --- | --- |
+| WASD or arrows, mouse | Walk and look. Hold **Shift** to sprint, **C** to crouch. |
+| **E** | Handle what the centre dot rests on, or use a carried object on it. |
+| **V** | Switch between first and third person. |
+| **I** | See what Paloma carries and combine two objects. |
+| **Tab** | Open the notebook: questions, people with their pictures, and records. |
+| **M** | Read the ward's fire evacuation plan, once Paloma has taken it from the wall beside her door. A pencil ring marks where she stands. |
+| **R** | Talk to June Bell on the walkie-talkie, once she has handed it over. Ask her about anyone you find. |
+| **F** | Switch the torch on, once it works. |
+| **H** | Hints for the next step, from a nudge to the exact keys, and **Show me where** to mark the route. |
+| **1**–**9**, **Space** | Pick a reply in a conversation; finish the line being spoken. |
+| **Esc**, **F11** | Pause or close a screen; switch between full screen and a window. |
+
+Movement keys can be rebound in Settings.
+
+### How it plays
+
+- **Nothing is labelled.** The dot at the centre of the screen opens into a ring over anything Paloma can handle, without naming it. The ward has no signposts either: the rooms are found with the evacuation plan, as in a real building.
+- **One goal at a time.** The top left shows the goal in one line and, under it, the next thing Paloma has noticed it needs. It shows plainly when the goal changes, then fades back. The full list is in the notebook.
+- **The story keeps its order.** Paloma leaves things alone until she has a reason to touch them. She finds Bell before she forces a door or breaks glass, reads the engineer's note before she throws his switches, and works a station only once she knows what it is for. When she is not ready, she says why.
+- **Only the people she meets speak aloud.** Paloma's own thoughts are written on screen.
+- **Things come back.** Mara's humming, her paper star and the batteries in her tape player each matter again later.
 
 Paloma restores the ward's power with tools she finds, breaks the nurse's account of the night with the records, and follows Mara's trail through the walking gallery to the archive. Beyond it, the archive shutter opens into Inez’s glasshouse, with a rinse rack, a two-pan balance and a photographic contact frame. The balance has six possible setups. A fresh investigation draws one and keeps it across checkpoints. Saves stay on the player's machine.
 
-After filing Inez’s print, choose **Follow the sea wall to the sounding house**. A completed glasshouse checkpoint opens on that choice. The next four chapters take Paloma through the tide station, night office, recovery wing and transfer lab. The notebook and H hints travel with her. The south gate leads back to the original ward before the final choice.
+After filing Inez’s print, choose **Follow the sea wall to the sounding house**. A completed glasshouse checkpoint opens on that choice. The next four chapters take Paloma across the island at night, under a storm, through the tide station, night office, recovery wing and transfer lab. Mara’s chalk marks and her humming lead the way, and she is waiting at the launch rail at the end. The notebook and H hints travel with her. The south gate leads back to the original ward before the final choice.
 
 ![The tide gauges below the glasshouse](docs/screenshots/sounding-house.jpg)
 
