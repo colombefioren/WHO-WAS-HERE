@@ -26,8 +26,6 @@ func read_entry(id: String) -> void:
 	inspected = id
 	frame("evidence", game.chapter.entries[id][0], game.chapter.entries[id][1], play)
 	paper_entry(content, id)
-	if id != "surf":
-		game.voices.speak("", game.chapter.entries[id][3])
 	if id == "surf":
 		button(content, "Replay room tone", func(): game.sound.play("room_tone", "Dialogue", -3))
 	button(content, "File it in my notebook", play, true)

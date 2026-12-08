@@ -319,7 +319,6 @@ func picked_up(id: String) -> void:
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_theme_stylebox_override("panel", paper_sheet(18))
 	card.rotation_degrees = -1.
-	game.voices.speak("", Story.ITEMS[id][2])
 	var line := row(card, 16)
 	picture(line, id, 88)
 	var words := stack(line, 2)
@@ -396,9 +395,7 @@ func say(words: String, seconds := 5.5) -> void:
 	var wide: float = ITALIC.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x + 4
 	caption.custom_minimum_size.x = minf(wide, CAPTION_WIDTH)
 	caption_box.visible = not words.is_empty()
-	# Her thoughts are spoken too, and stay up until she has finished saying them.
-	var spoken: float = game.voices.speak("", words) if not words.is_empty() else 0.
-	message_time = maxf(seconds, spoken + .6)
+	message_time = seconds
 
 
 ## A caption for the next time the player is back in the world, if a screen is open now.
@@ -730,10 +727,8 @@ func awakening() -> void:
 	waking.tween_property(opening, "modulate:a", 0., .8)
 	waking.tween_interval(.3)
 	for thought in lines:
-		var words: String = thought.text
-		waking.tween_callback(func(): game.voices.speak("", words))
 		waking.tween_property(thought, "modulate:a", 1., .9)
-		waking.tween_interval(maxf(1., game.voices.length("", words) - .6))
+		waking.tween_interval(1.)
 	waking.tween_property(tint, "color", Color("0a10108c"), 1.6)
 	for n: Control in [place, keys, stand]:
 		waking.parallel().tween_property(n, "modulate:a", 1., 1.2)
