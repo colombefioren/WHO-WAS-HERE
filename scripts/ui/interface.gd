@@ -505,6 +505,7 @@ func settings() -> void:
 	rule(content)
 	match settings_page:
 		"Display":
+			toggle("Full screen  (F11)", "fullscreen")
 			slider("Brightness", "brightness", .6, 1.65, .05)
 			toggle("Detailed shadows and full resolution", "quality")
 			toggle("Camera movement effects", "motion")
@@ -521,7 +522,7 @@ func settings() -> void:
 			space(content, 4)
 			for line in [
 				[["W A S D", "Move"], ["Mouse", "Look"], ["Shift", "Sprint"], ["C", "Crouch (hold)"]],
-				[["E", "Interact"], ["V", "Camera"], ["F", "Torch"], ["R", "Radio"]],
+				[["E", "Interact"], ["V", "Camera"], ["F", "Torch"], ["R", "Radio"], ["F11", "Full screen"]],
 				[["Tab", "Notebook"], ["I", "Carried"], ["H", "Hint"], ["1–9", "Choose a reply"], ["Esc", "Pause"]],
 			]:
 				key_hints(content, line)

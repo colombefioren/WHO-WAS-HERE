@@ -27,7 +27,8 @@ The goal at the top left says what you are trying to do. Under it are
 the things you have noticed it needs, ticked off as you do them.
 H opens hints for the current objective. The last hint names the exact
 keys to press, and Show me where marks the next doorway or object.
-Esc pauses or returns.
+Esc pauses or returns. The game fills the screen; F11 switches between
+full screen and a window.
 
 When the nurse tells you what happened, choose one of her statements.
 Press her on it, or hold up a record from your notebook that proves it

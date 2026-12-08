@@ -15,6 +15,7 @@ var settings := {
 	"assist": true,
 	"subtitles": true,
 	"quality": true,
+	"fullscreen": true,
 	"master": 0.8,
 	"ambient": 0.8,
 	"effects": 0.85,
