@@ -513,9 +513,21 @@ func set_release(opened: bool, pulled: bool) -> void:
 
 
 func records_and_residence() -> void:
-	for z in [-2.8, 2.75]:
-		cot(-12.8, z)
-		cot(-7.4, z)
+	# Four beds, numbered on cards at their feet. Only Mara's, by the window, was slept in.
+	for bed in [["06", -12.8, -2.8], ["07", -7.4, -2.8], ["08", -7.4, 2.75], ["09", -12.8, 2.75]]:
+		cot(bed[1], bed[2], bed[0] == "06")
+		bed_card(bed[0], Vector3(bed[1], .84, bed[2] + 1.1))
+	target("mara_bed", "Look at bed 06", Vector3(-12.8, .85, -2.25), true)
+	target("inez_bed", "Look at bed 09", Vector3(-12.8, .85, 3.25), true)
+	# Mara drew the people she knew on the ward and pinned them over her bed. Inez left a
+	# drawing of herself with a fern on her blanket, beside a real one pressed flat.
+	var drawn := ["june", "tom", "paloma", "mara", "okafor"]
+	for i in drawn.size():
+		pinned(load("res://assets/art/drawings/%s.png" % drawn[i]), Vector3(-13.76 + i * .48, 1.45 + (i % 2) * .08, -4.87), .44)
+	target("drawings", "Look at the drawings over bed 06", Vector3(-12.8, 1.5, -4.7), true)
+	laid(load("res://assets/art/drawings/inez.png"), Vector3(-12.7, .8, 3.0), .34, .25)
+	var frond := prop(preload("res://assets/models/fern_02.glb"), Vector3(-12.95, .775, 3.5), -.4, Vector3(.32, .03, .32))
+	frond.rotation.x = .02
 	fixture(-9.7, -.1, 3.87, true)
 	table(-10.35, -3.9)
 	recorder(-10.55, -3.9)

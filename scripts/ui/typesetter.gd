@@ -289,6 +289,14 @@ func frame(id: String, kicker_words: String, title: String, back: Callable) -> v
 
 
 const FORM_KEYS := ["transfer", "shutter", "index", "surf", "echo", "second_donor", "reel"]
+## Records that come with a picture: a photograph, or a child's drawing.
+const RECORD_PICTURES := {
+	"photo": "res://assets/art/breakfast.png",
+	"drawing": "res://assets/art/house-drawing.png",
+	"drawings": "res://assets/art/drawings/paloma.png",
+	"mara_bed": "res://assets/art/drawings/mara.png",
+	"inez_bed": "res://assets/art/drawings/inez.png",
+}
 
 
 ## A record as Paloma found it: the printed form or the paper itself, then what she makes of it.
@@ -316,14 +324,12 @@ func paper_entry(parent: Control, id: String) -> void:
 		sheet.set_content_margin_all(22)
 		panel.add_theme_stylebox_override("panel", sheet)
 		var col := stack(panel, 10)
-		if id in ["photo", "drawing"]:
+		if RECORD_PICTURES.has(id):
 			var picture := TextureRect.new()
-			picture.texture = (
-				preload("res://assets/art/breakfast.png") if id == "photo" else preload("res://assets/art/house-drawing.png")
-			)
+			picture.texture = load(RECORD_PICTURES[id])
 			picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			picture.custom_minimum_size.y = 190
+			picture.custom_minimum_size.y = 220
 			col.add_child(picture)
 		label(col, data[2], ITALIC if id in ["note", "envelope", "price_note"] else TYPEWRITER, 23, INK, true)
 	var thought := row(parent, 12)

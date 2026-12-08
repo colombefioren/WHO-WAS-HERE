@@ -430,7 +430,7 @@ func room_memory() -> void:
 	var words := ""
 	if p.x < -6. and absf(p.z) < 5.:
 		id = "residence"
-		words = "Four beds made. The blankets folded back to exactly the same place."
+		words = "Four beds. Three made tight, the blankets folded back to exactly the same place. The one by the window was slept in."
 	elif p.x > 6. and absf(p.z) < 5.:
 		id = "records"
 		words = "Paper swells in the damp. The shutter roll is metal."

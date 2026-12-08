@@ -17,11 +17,6 @@ const VOICES := {
 	"PALOMA": ["PALOMA", Color("8ccbc0"), Color("dbe8e4")],
 }
 const ASIDE := Color("aeb7af")
-## Records with a picture of their own to show on their index card.
-const RECORD_PICTURES := {
-	"photo": "res://assets/art/breakfast.png",
-	"drawing": "res://assets/art/house-drawing.png",
-}
 var talk_id := ""
 var beat_id := ""
 var transcript: Array = []
