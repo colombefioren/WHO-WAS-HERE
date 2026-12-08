@@ -152,6 +152,7 @@ static func people(file) -> Array:
 			tom.append("He is lying dead in the hall. Someone pulled a sheet over his face.")
 		if s.get("learned_tom"):
 			tom.append("He carried the little ones to breakfast on his back, every morning.")
+			tom.append("June found him when the bang came and covered him, then ran back and barricaded her door.")
 		found.append(person("Tom Rook", "Orderly", "Dead · in the hall" if "rook" in e else "Not answering since two", tom, "tom" if drawn else ""))
 	if named or "price" in e or "price_note" in e:
 		var evan := []
@@ -348,7 +349,8 @@ const TALKS := {
 			"say":
 			[
 				["BELL", "Tom Rook. The orderly. He carried the little ones to breakfast on his back, every morning."],
-				["BELL", "I covered him. I couldn't leave him looking at the ceiling like that."]
+				["BELL", "When the bang came I ran out into the hall, and he was already lying there. I pulled the sheet over him. I couldn't leave him looking at the ceiling like that."],
+				["BELL", "Then I ran back in here and dragged the cabinet across the door. That's when I fell."]
 			],
 			"do": "learn:tom",
 			"then": "hub"
