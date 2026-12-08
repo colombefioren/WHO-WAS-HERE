@@ -21,24 +21,15 @@ PLATE_FONT = FONTS / "BarlowCondensed-SemiBold.ttf"
 STENCIL_FONT = FONTS / "AllertaStencil-Regular.ttf"
 RNG = np.random.default_rng(1961)
 
+# Only fittings carry words: the ward is found by its evacuation plan, not by signposts.
 # id: (small line, main line, style)
 PLATES = {
-    "door_ward_door": ("WARD 04", "OBSERVATION RELEASE", "enamel"),
-    "door_relay_door": ("SERVICE ACCESS", "COASTAL RELAY", "enamel"),
-    "door_gallery_door": ("KEEP CLEAR", "WALKING GALLERY", "enamel"),
-    "door_archive_door": ("STAFF ONLY", "ACCESSION ARCHIVE", "enamel"),
-    "door_glass_door": ("STAFF ONLY", "SPECIMEN HOUSE", "enamel"),
     "distribution": ("BACKUP SUPPLY · 3 A", "DISTRIBUTION", "enamel"),
-    "way_residence": ("", "RESIDENCE", "way_left"),
-    "way_records": ("", "RECORDS", "way_right"),
     "hazard_voltage": ("DANGER", "HIGH VOLTAGE", "hazard"),
 }
 # id: (large line, small line)
 STENCILS = {
     "stencil_observation": ("04", "OBSERVATION"),
-    "stencil_residence": ("06", "RESIDENCE"),
-    "stencil_records": ("02", "RECORDS"),
-    "stencil_archive": ("ACCESSION", "ECHO"),
 }
 
 

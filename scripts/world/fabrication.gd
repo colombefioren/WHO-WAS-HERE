@@ -315,7 +315,8 @@ func sign3(value: String, p: Vector3, angle := 0.0, size := 0.007, color := Colo
 	l.modulate = color
 	l.outline_size = 0
 	l.double_sided = false
-	l.shaded = false
+	# Painted and stamped labels take the room's light; nothing glows in the dark.
+	l.shaded = true
 	add_child(l)
 	l.position = p
 	l.rotation.y = angle

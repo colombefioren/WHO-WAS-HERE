@@ -150,7 +150,6 @@ func pier() -> void:
 		for x in [-5.65, -1.7]:
 			rod(Vector3(x, 0, z), Vector3(x, 3.14, z), .08, "iron")
 	box(Vector3(-5.65, 1.48, 2.2), Vector3(.13, 2.96, 8), "service_wall", true)
-	sign3("NORTH GATE", Vector3(0, 1.56, -7.85), 0, .003)
 	fixture(-3.5, 1.5, 3.0, true)
 	light(Vector3(0, 2.5, -7), Color("edba80"), 2.2, 7.)
 
@@ -184,12 +183,6 @@ func interior(place: String) -> void:
 			rack(x, -6.6)
 	fixture(-2, 3, 3.70, place == "office")
 	fixture(2, -4, 3.70, place == "recovery")
-	sign3(
-		{"office": "RECOVERY", "recovery": "THEATRE", "lab": "WRITER"}[place],
-		Vector3(0, 2.62, -7.81),
-		0,
-		.003
-	)
 
 
 func paper(id: String, x: float, z: float) -> void:
@@ -255,8 +248,7 @@ func sounding_house() -> void:
 		sign3(names[i], Vector3(x, 2.56, -3.91), 0, .0028)
 	rod(Vector3(1.5, 2.45, -3.9), Vector3(4.8, 2.45, -3.9), .06, "iron")
 	target("weights", "Work the counterweights", Vector3(3.0, 1.26, -3.77))
-	chalk_marks(Vector3(-.95, .62, -7.82))
-	sign3("SOUNDINGS   /   3", Vector3(-3.65, 2.5, -1.65), 0, .004)
+	chalk_marks(Vector3(-5.57, .66, .4))
 
 
 func night_office() -> void:
@@ -283,7 +275,6 @@ func night_office() -> void:
 	target("file", "Set the incident filing drum", Vector3(-3.4, 1.19, -3.53))
 	paper("manual", 3.9, -6.75)
 	binders(3.30, -6.91, .96, 4)
-	sign3("NIGHT OFFICE", Vector3(-3.85, 2.48, .34), 0, .004)
 	paper_star(Vector3(-3.55, .02, 4.55))
 
 
@@ -334,7 +325,6 @@ func recovery() -> void:
 	obstruction.position = Vector3(3.72, .48, -1.98)
 	obstruction.rotation.z = -.16
 	cot(-3.8, -2.25, true)
-	sign3("SERVICE TROLLEY", Vector3(-4, 1.72, -5.2), 0, .0026)
 
 
 func laboratory() -> void:
@@ -400,18 +390,20 @@ func refresh(state: Dictionary) -> void:
 
 
 ## Mara's trail across the island: what a child leaves for the one person she expects to
-## follow her. Chalk at her own height by the north gate: an arrow, a little boat, an M.
+## follow her. Chalk at her own height on the shelter wall: an arrow, a little boat, an M.
 func chalk_marks(p: Vector3) -> void:
-	var chalk := Label3D.new()
-	chalk.text = "→\n\\___/\nM"
-	chalk.font_size = 64
-	chalk.line_spacing = -18
-	chalk.pixel_size = .0026
-	chalk.modulate = Color(.93, .93, .88, .82)
-	chalk.outline_size = 0
-	chalk.shaded = true
-	chalk.double_sided = false
+	var chalk := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(.62, .31)
+	chalk.mesh = quad
+	var dust := StandardMaterial3D.new()
+	dust.albedo_texture = preload("res://assets/art/chalk_trail.png")
+	dust.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dust.roughness = 1.
+	chalk.material_override = dust
 	chalk.position = p
+	# Drawn on the shelter wall, facing the deck.
+	chalk.rotation.y = PI * .5
 	add_child(chalk)
 	target("chalk", GUIDE.records.chalk[0], p)
 
@@ -462,3 +454,4 @@ func small_passenger(p: Vector3) -> void:
 			oilskin.clearcoat = .6
 			mesh.set_surface_override_material(i, oilskin)
 	target("mara_boat", GUIDE.records.mara_boat[0], p + Vector3(0, .95, 0))
+
