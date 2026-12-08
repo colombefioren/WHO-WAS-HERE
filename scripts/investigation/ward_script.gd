@@ -42,6 +42,8 @@ static func questions(file) -> Array:
 		happened.append("Evan Price, the maintenance man, died in the relay with a spare fuse in his hand.")
 	if s.get("power"):
 		happened.append("I got the generator running. Bell reached the mainland: a boat is coming at first light.")
+	if s.get("speakers"):
+		happened.append("Then the ward speakers switched on by themselves and played Mara humming, and cut out mid-note.")
 	if "okafor" in e:
 		happened.append("Dr Okafor is dead in the walking gallery. The safety shutter came down on him.")
 	if "lund" in e:
@@ -139,6 +141,8 @@ static func people(file) -> Array:
 		if s.get("confessed"):
 			mara.append("Dr Okafor took her to the listening room in the north wing at 18:30. She never came back.")
 			where = "Missing · taken to the listening room"
+		if s.get("speakers"):
+			mara.append("When the power came back, the ward speakers played her humming for a moment, then went dead.")
 		if s.get("finished"):
 			mara.append("Her listening lesson is on the reel from drawer 04. It was copied into me.")
 		found.append(person("Mara V.", "Bed 06 · age 11", where, mara, "mara" if drawn or "mara_bed" in e else ""))
@@ -419,6 +423,19 @@ const TALKS := {
 				["BELL", "And the doors answer my desk again. I can open anything in the ward from here."]
 			],
 			"do": "power_call",
+			"then": "speakers"
+		},
+		# With the power back, the ward speakers play a moment of Mara's tape on their own.
+		# Nobody explains it yet; it is what makes Paloma ask where Mara is.
+		"speakers":
+		{
+			"say":
+			[
+				["", "Overhead, the ward speakers click on by themselves. A hiss of tape, then a child humming: four notes, a little off, then right."],
+				["BELL", "...That's Mara. That's Mara's tune. Where's that coming from?"],
+				["", "The humming stops in the middle of a note. The speakers hiss, then go dead."]
+			],
+			"do": "speakers",
 			"ask": [["June, where is Mara?", "mara"]]
 		},
 		"mara":

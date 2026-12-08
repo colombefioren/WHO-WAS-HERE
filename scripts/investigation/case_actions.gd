@@ -318,6 +318,9 @@ func effect(id: String) -> void:
 			game.ui.picked_up("dead_torch")
 		"power_call":
 			game.file.stages["power_call"] = true
+		"speakers":
+			game.file.stages["speakers"] = true
+			game.sound.play("room_tone", "Dialogue", -9)
 		"testimony_next":
 			game.file.stages["testimony"] = 1
 		"confess":
