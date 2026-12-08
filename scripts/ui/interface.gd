@@ -568,15 +568,49 @@ func slider(title_s: String, key: String, low: float, high: float, step: float, 
 	)
 
 
+## A setting that is on or off: a small switch, lit when on, and its name and state.
 func toggle(title_s: String, key: String) -> void:
 	var on: bool = game.file.settings[key]
-	button(
+	var b := button(
 		content,
-		("[x]   " if on else "[ ]   ") + title_s,
+		"",
 		func():
 			game.option(key, not on)
 			settings()
 	)
+	b.accessibility_name = title_s
+	b.custom_minimum_size.y = 46
+	var line := row(b, 16)
+	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	line.offset_left = 16
+	var track := PanelContainer.new()
+	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	track.custom_minimum_size = Vector2(44, 24)
+	track.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var groove := StyleBoxFlat.new()
+	groove.bg_color = Color("8ccbc0") if on else Color("26302f")
+	groove.border_color = Color("8ccbc0") if on else Color("4a5855")
+	groove.set_border_width_all(1)
+	groove.set_corner_radius_all(12)
+	groove.set_content_margin_all(3)
+	track.add_theme_stylebox_override("panel", groove)
+	line.add_child(track)
+	var slot := row(track, 0)
+	slot.alignment = BoxContainer.ALIGNMENT_END if on else BoxContainer.ALIGNMENT_BEGIN
+	var knob := Panel.new()
+	knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	knob.custom_minimum_size = Vector2(16, 16)
+	var round := StyleBoxFlat.new()
+	round.bg_color = Color("0c1313") if on else PALE
+	round.set_corner_radius_all(8)
+	knob.add_theme_stylebox_override("panel", round)
+	slot.add_child(knob)
+	var name_l := label(line, title_s, SANS, 21, Color("d5d8cf"))
+	name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var state := label(line, "On" if on else "Off", SANS_BOLD, 17, Color("8ccbc0") if on else DIM)
+	state.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	state.custom_minimum_size.x = 48
 
 
 func update_direction() -> void:
