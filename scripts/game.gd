@@ -4,6 +4,7 @@ const Ward = preload("res://scripts/world/listening_ward.gd")
 const Walker = preload("res://scripts/player/walker.gd")
 const Interface = preload("res://scripts/ui/interface.gd")
 const Soundscape = preload("res://scripts/audio/soundscape.gd")
+const Voices = preload("res://scripts/audio/voices.gd")
 const CaseFile = preload("res://scripts/saving/case_file.gd")
 const Exposure = preload("res://scripts/puzzles/exposure.gd")
 const chapter = preload("res://resources/listening_ward.tres")
@@ -23,6 +24,7 @@ const ACTION_NAMES = {
 var actions := preload("res://scripts/investigation/case_actions.gd").new()
 var file := CaseFile.new()
 var sound := Soundscape.new()
+var voices := Voices.new()
 var ui := Interface.new()
 var ward: Ward
 var player: Walker
@@ -46,6 +48,7 @@ func _ready() -> void:
 	file.preferences(false)
 	load_keys()
 	add_child(sound)
+	add_child(voices)
 	sound.mix(file.settings)
 	background = AudioStreamPlayer.new()
 	var surf: AudioStreamOggVorbis = Soundscape.TRACKS.sea.duplicate()
@@ -297,6 +300,10 @@ func _input(event: InputEvent) -> void:
 	if ui.mode == "awakening" and event.is_pressed() and not event.is_echo():
 		ui.hurry_awakening()
 	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if ui.mode in ["talk", "testimony", "present"] and ui.lines_running() and event.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
+		ui.hurry_lines()
+		get_viewport().set_input_as_handled()
 		return
 	if event.physical_keycode == KEY_F11:
 		option("fullscreen", not file.settings.fullscreen)
