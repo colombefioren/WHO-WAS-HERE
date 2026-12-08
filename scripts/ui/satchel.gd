@@ -30,21 +30,15 @@ func item_card(parent: Control, item: String, fn: Callable) -> Button:
 	var entry: Array = Story.ITEMS[item]
 	var card := PanelContainer.new()
 	parent.add_child(card)
-	var edge := style(Color("efe9dc0a"), EDGE)
-	edge.set_border_width_all(1)
-	edge.set_corner_radius_all(8)
-	edge.content_margin_left = 16
-	edge.content_margin_top = 10
-	edge.content_margin_bottom = 10
-	card.add_theme_stylebox_override("panel", edge)
+	card.add_theme_stylebox_override("panel", paper_sheet(14))
 	var line := row(card, 20)
 	picture(line, item, 88)
 	var words := stack(line, 2)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	label(words, entry[0], SERIF, 29, BONE)
-	label(words, entry[1], ITALIC, 21, PALE, true)
-	var b := button(card, "", fn, true)
+	label(words, entry[0], SERIF, 29, INK)
+	label(words, entry[1], ITALIC, 21, Color("4a4238"), true)
+	var b := card_button(card, fn)
 	b.accessibility_name = "Use " + entry[0]
 	return b
 

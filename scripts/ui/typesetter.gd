@@ -2,8 +2,9 @@ extends CanvasLayer
 ## The look every screen shares: typefaces, colours, panels, buttons and key caps.
 ##
 ## Words the player reads at length are set in Crimson Text, labels, buttons and prompts in
-## Barlow, and the ward's own typed records in Special Elite. Screens sit on solid dark
-## panels, and anything that can be chosen carries the one warm accent.
+## Barlow, and the ward's own typed records in Special Elite. Screens sit on worn steel
+## plates, records and cards are sheets of paper, and whatever the player points at gets a
+## stroke of amber ink behind it.
 const SERIF = preload("res://assets/fonts/CrimsonText-Regular.ttf")
 const ITALIC = preload("res://assets/fonts/CrimsonText-Italic.ttf")
 const SANS = preload("res://assets/fonts/Barlow-Medium.ttf")
@@ -13,6 +14,13 @@ const TYPEWRITER = preload("res://assets/fonts/SpecialElite-Regular.ttf")
 ## The game's name on the title screen, in old institutional print.
 const WORDMARK = preload("res://assets/fonts/IMFellEnglish-Regular.ttf")
 const VEIL = preload("res://shaders/veil.gdshader")
+## The materials screens are made of: worn steel plate, ward paper, a stroke of amber ink
+## behind whatever is pointed at, masking tape for names, and a fade to black.
+const PLATE = preload("res://assets/ui/panel.png")
+const SHEET = preload("res://assets/ui/paper.png")
+const BRUSH = preload("res://assets/ui/brush.png")
+const TAPE = preload("res://assets/ui/tape.png")
+const SHADE = preload("res://assets/ui/shade.png")
 const Graphic = preload("res://scripts/ui/print_graphic.gd")
 const BONE := Color("efe9dc")
 const PALE := Color("b8c0b8")
@@ -34,6 +42,8 @@ var mode := ""
 var game
 ## Small capitals with a little air between them, for the labels over headings.
 var kicker_font := tracked(DISPLAY, 2)
+## Buttons in condensed capitals' lower case, spaced a little, as game menus are set.
+var button_font := tracked(DISPLAY, 1)
 
 
 static func tracked(font: Font, spacing: int) -> FontVariation:
@@ -137,15 +147,42 @@ func style(bg: Color, edge: Color, left := 0) -> StyleBoxFlat:
 	return s
 
 
-## The solid panel a screen sits on, lifted off the world by a soft shadow.
-func panel_box(bg := PANEL, edge := EDGE, margin := 28) -> StyleBoxFlat:
-	var s := style(bg, edge)
-	s.set_border_width_all(1)
-	s.set_corner_radius_all(10)
+## A worn steel plate, the panel a screen sits on. Its edges stay crisp at any size.
+func plate(margin := 30) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = PLATE
+	s.set_texture_margin_all(24)
 	s.set_content_margin_all(margin)
-	s.shadow_color = Color(0, 0, 0, .5)
-	s.shadow_size = 28
 	return s
+
+
+## A sheet of ward paper, for cards, records and notes. Words on it are set in ink.
+func paper_sheet(margin := 18) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = SHEET
+	s.set_texture_margin_all(20)
+	s.set_content_margin_all(margin)
+	return s
+
+
+## A name written in marker on a strip of masking tape.
+func tape_label(parent: Control, words: String, size := 16) -> PanelContainer:
+	var strip := PanelContainer.new()
+	parent.add_child(strip)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var s := StyleBoxTexture.new()
+	s.texture = TAPE
+	s.texture_margin_left = 14
+	s.texture_margin_right = 14
+	s.content_margin_left = 16
+	s.content_margin_right = 18
+	s.content_margin_top = 2
+	s.content_margin_bottom = 3
+	strip.add_theme_stylebox_override("panel", s)
+	strip.rotation_degrees = randf_range(-1.2, 1.2)
+	label(strip, words.to_upper(), tracked(DISPLAY, 2), size, INK)
+	return strip
 
 
 ## A line of text that can be chosen. It rests quietly and, under the pointer or the
@@ -156,15 +193,24 @@ func button(parent: Control, value: String, fn: Callable, primary := false) -> B
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.custom_minimum_size.y = 42
-	b.add_theme_font_override("font", SANS)
-	b.add_theme_font_size_override("font_size", 21)
+	b.add_theme_font_override("font", button_font)
+	b.add_theme_font_size_override("font_size", 24)
 	for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		var lit: bool = state != "normal" and state != "disabled"
-		var box := style(Color("f2ead81a") if lit else Color.TRANSPARENT, GOLD, 3 if lit else 0)
-		box.content_margin_top = 5
-		box.content_margin_bottom = 5
-		if state == "focus":
-			box.bg_color = Color.TRANSPARENT
+		var box: StyleBox
+		if lit:
+			var ink := StyleBoxTexture.new()
+			ink.texture = BRUSH
+			ink.texture_margin_left = 60
+			ink.texture_margin_right = 60
+			ink.modulate_color = Color(1, 1, 1, .8 if state == "focus" else 1.)
+			box = ink
+		else:
+			box = StyleBoxEmpty.new()
+		box.content_margin_left = 18
+		box.content_margin_right = 18
+		box.content_margin_top = 4
+		box.content_margin_bottom = 4
 		b.add_theme_stylebox_override(state, box)
 	b.add_theme_color_override("font_color", GOLD if primary else Color("d5d8cf"))
 	b.add_theme_color_override("font_disabled_color", DIM)
@@ -173,6 +219,20 @@ func button(parent: Control, value: String, fn: Callable, primary := false) -> B
 	b.mouse_entered.connect(func(): b.grab_focus())
 	parent.add_child(b)
 	b.pressed.connect(fn)
+	return b
+
+
+## A clear button laid over a paper card so the whole card can be chosen. Pointed at, the
+## card is ringed in amber, the way a finger would rest on it.
+func card_button(card: Control, fn: Callable) -> Button:
+	var b := button(card, "", fn)
+	var ring := StyleBoxFlat.new()
+	ring.bg_color = Color("e3a85f1c")
+	ring.border_color = GOLD
+	ring.set_border_width_all(3)
+	ring.set_corner_radius_all(4)
+	for state in ["hover", "pressed", "hover_pressed", "focus"]:
+		b.add_theme_stylebox_override(state, ring)
 	return b
 
 
@@ -297,7 +357,7 @@ func frame(id: String, kicker_words: String, title: String, back: Callable) -> v
 	var panel := PanelContainer.new()
 	screen.add_child(panel)
 	bounds(panel, .15, .07, .85, .93)
-	panel.add_theme_stylebox_override("panel", panel_box())
+	panel.add_theme_stylebox_override("panel", plate(34))
 	page = stack(panel, 14)
 	var head := row(page, 18)
 	var titles := stack(head, 2)
@@ -342,7 +402,7 @@ func paper_entry(parent: Control, id: String) -> void:
 		parent.add_child(form)
 		var typed := PanelContainer.new()
 		parent.add_child(typed)
-		typed.add_theme_stylebox_override("panel", style(PAPER, Color("b3a184"), 3))
+		typed.add_theme_stylebox_override("panel", paper_sheet(24))
 		var transcript := label(typed, data[2], TYPEWRITER, 19, INK, true)
 		typed.hide()
 		var toggle := button(parent, "Read transcript", func(): typed.visible = not typed.visible)
@@ -351,9 +411,7 @@ func paper_entry(parent: Control, id: String) -> void:
 	else:
 		var panel := PanelContainer.new()
 		parent.add_child(panel)
-		var sheet := style(PAPER, Color("b3a184"), 3)
-		sheet.set_content_margin_all(22)
-		panel.add_theme_stylebox_override("panel", sheet)
+		panel.add_theme_stylebox_override("panel", paper_sheet(26))
 		var col := stack(panel, 10)
 		if RECORD_PICTURES.has(id):
 			var picture := TextureRect.new()

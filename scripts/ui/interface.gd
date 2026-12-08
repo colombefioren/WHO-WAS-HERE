@@ -312,20 +312,17 @@ func picked_up(id: String) -> void:
 	var card := PanelContainer.new()
 	pickups.add_child(card)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var box := panel_box(Color("0c1313f0"), Color("e3a85f70"), 14)
-	box.border_width_left = 3
-	box.border_color = GOLD
-	box.shadow_size = 16
-	card.add_theme_stylebox_override("panel", box)
+	card.add_theme_stylebox_override("panel", paper_sheet(18))
+	card.rotation_degrees = -1.
 	var line := row(card, 16)
 	picture(line, id, 88)
 	var words := stack(line, 2)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	kicker(words, "Picked up")
-	label(words, Story.ITEMS[id][0], SERIF, 29, BONE, true)
-	label(words, Story.ITEMS[id][2], ITALIC, 19, PALE, true)
+	kicker(words, "Picked up", RUST)
+	label(words, Story.ITEMS[id][0], SERIF, 29, INK, true)
+	label(words, Story.ITEMS[id][2], ITALIC, 19, Color("4a4238"), true)
 	space(words, 2)
-	key_hints(words, [["I", "See what I carry"]], DIM)
+	label(words, "I  ·  see what I carry", tracked(DISPLAY, 1), 15, Color("6b5d4a"))
 	card.modulate.a = 0.
 	var show := card.create_tween()
 	show.tween_property(card, "modulate:a", 1., .3)
@@ -386,11 +383,7 @@ func show_radio_line() -> void:
 	radio_who.add_theme_color_override("font_color", voice[1])
 	radio_words.text = line[1]
 	radio_words.add_theme_font_override("font", SERIF if line[0] == "BELL" else ITALIC)
-	var box := panel_box(Color("0c1313ec"), Color(voice[1], .35), 16)
-	box.border_width_left = 3
-	box.border_color = voice[1]
-	box.shadow_size = 14
-	radio_box.add_theme_stylebox_override("panel", box)
+	radio_box.add_theme_stylebox_override("panel", plate(18))
 	radio_box.show()
 	radio_time = clampf(1.6 + line[1].length() * .055, 3.2, 9.)
 	if line[0] == "BELL":
@@ -424,6 +417,7 @@ func saved() -> void:
 
 func pause_menu() -> void:
 	frame("pause", "Paused", "The Listening Ward", play)
+	content.add_theme_constant_override("separation", 2)
 	var goal := stack(content, 5)
 	kicker(goal, "Goal", DIM)
 	goal_block(goal, 26, 20)
@@ -653,7 +647,7 @@ func hint() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var panel := PanelContainer.new()
 	center.add_child(panel)
-	panel.add_theme_stylebox_override("panel", panel_box(PANEL, EDGE, 34))
+	panel.add_theme_stylebox_override("panel", plate(36))
 	panel.custom_minimum_size.x = 760
 	var col := stack(panel, 14)
 	kicker(col, "Hint   %d of 3" % level)
