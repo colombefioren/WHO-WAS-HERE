@@ -221,7 +221,6 @@ func hall_damage() -> void:
 	decal("crack", Vector3(-3.4, 2.6, 4.88), Vector2(2.2, 2.2), Vector3.FORWARD, .8)
 	decal("crack", Vector3(1.2, 5.0, -1.2), Vector2(3.4, 3.4), Vector3.DOWN, 0.)
 	scan("WetFloorSign_01", Vector3(1.9, 0, -.4), .5, 1., false)
-	scan("korean_fire_extinguisher_01", Vector3(-1.75, 0, 4.72), 0., 1., false)
 	scan("fire_alarm", Vector3(-1.4, 1.55, 4.9), PI, 1., false)
 	scan("wall_clock", Vector3(1.9, 3.35, 4.9), PI, 1., false)
 	scan("trashbag", Vector3(3.75, 0, 1.0), 1.4, 1., false)
