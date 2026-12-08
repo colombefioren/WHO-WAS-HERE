@@ -1,15 +1,24 @@
 {
+ "Lantern_01": [
+  "Rajil Jose Macatangay"
+ ],
  "SchoolChair_01": [
   "Ethan Place"
  ],
  "WetFloorSign_01": [
   "Fran Calvente"
  ],
+ "binder_notebook": [
+  "DaDrood"
+ ],
+ "bleach_bottle": [
+  "James Ray Cock"
+ ],
  "cardboard_box_01": [
   "Rahul Chaudhary"
  ],
  "chemistry_set": [
-  "Jiří Ptáček"
+  "Ji\u0159\u00ed Pt\u00e1\u010dek"
  ],
  "clipboard": [
   "ProgrammerOnCoffee"
@@ -27,11 +36,27 @@
  "decrepit_wallpaper": [
   "Rob Tuytel"
  ],
+ "desk_lamp_arm_01": [
+  "Yann Kervran",
+  "Kuutti Siitonen"
+ ],
+ "drawer_cabinet": [
+  "Ulan Cabanilla"
+ ],
  "fire_alarm": [
   "Slinc"
  ],
+ "hanging_industrial_lamp": [
+  "Kuutti Siitonen"
+ ],
+ "industrial_storage_cart": [
+  "Jule Bielitz"
+ ],
  "korean_fire_extinguisher_01": [
   "UM JOORIN"
+ ],
+ "lifebuoy": [
+  "Hank Kaamura"
  ],
  "long_white_tiles": [
   "Jenelle van Heerden",
@@ -39,6 +64,22 @@
  ],
  "medical_box": [
   "Ulan Cabanilla"
+ ],
+ "metal_stool_01": [
+  "Ulan Cabanilla"
+ ],
+ "metal_tool_chest": [
+  "Yann Kervran",
+  "John Hutcheson"
+ ],
+ "metal_toolbox": [
+  "Mateusz Sadek"
+ ],
+ "ocean_buoy": [
+  "Mateusz Sadek"
+ ],
+ "old_bed_frame": [
+  "Luca B"
  ],
  "old_linoleum_flooring_01": [
   "Charlotte Baglioni"
@@ -58,8 +99,14 @@
  "rubber_duck_toy": [
   "Plat251"
  ],
+ "side_table_01": [
+  "James Ray Cock"
+ ],
  "terrazzo_tiles": [
   "Amal Kumar"
+ ],
+ "tool_cart": [
+  "Savva Zakharov"
  ],
  "trashbag": [
   "Benny Weimer"
@@ -68,13 +115,25 @@
   "James Ray Cock"
  ],
  "vintage_microscope": [
-  "Luis José Fernández Rodríguez"
+  "Luis Jos\u00e9 Fern\u00e1ndez Rodr\u00edguez"
+ ],
+ "vintage_radio_transceiver": [
+  "Mateusz Sadek"
  ],
  "wall_clock": [
   "PierreB3D"
  ],
  "white_plaster_rough_01": [
   "Rob Tuytel"
+ ],
+ "wooden_bookshelf_worn": [
+  "Ulan Cabanilla"
+ ],
+ "wooden_bucket_01": [
+  "James Ray Cock"
+ ],
+ "wooden_crate_01": [
+  "James Ray Cock"
  ],
  "worn_plaster_wall": [
   "Dimitrios Savva"

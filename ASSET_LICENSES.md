@@ -78,6 +78,30 @@ The per-wing wall, floor and ceiling surfaces and the aftermath props were added
 
 Additional scans used in the ward and on the coast are [Painted Wooden Table](https://polyhaven.com/a/painted_wooden_table), [Portable Cassette Player](https://polyhaven.com/a/portable_cassette_player), [Rock Face 02](https://polyhaven.com/a/rock_face_02), [Security Camera 01](https://polyhaven.com/a/security_camera_01), [Television 02](https://polyhaven.com/a/television_02), [Watering Can Metal 01](https://polyhaven.com/a/watering_can_metal_01), [Worn Metal Rack](https://polyhaven.com/a/worn_metal_rack). All seven use the Poly Haven CC0 asset license.
 
+The island rooms are furnished with these Poly Haven models (CC0), fetched by tools/fetch_polyhaven.py:
+
+| Model | Author |
+| --- | --- |
+| [Lifebuoy](https://polyhaven.com/a/lifebuoy) | Hank Kaamura |
+| [Ocean Buoy](https://polyhaven.com/a/ocean_buoy) | Mateusz Sadek |
+| [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01) | James Ray Cock |
+| [Lantern 01](https://polyhaven.com/a/Lantern_01) | Rajil Jose Macatangay |
+| [Metal Toolbox](https://polyhaven.com/a/metal_toolbox) | Mateusz Sadek |
+| [Wooden Bucket 01](https://polyhaven.com/a/wooden_bucket_01) | James Ray Cock |
+| [Desk Lamp Arm 01](https://polyhaven.com/a/desk_lamp_arm_01) | Yann Kervran, Kuutti Siitonen |
+| [Vintage Radio Transceiver](https://polyhaven.com/a/vintage_radio_transceiver) | Mateusz Sadek |
+| [Wooden Bookshelf Worn](https://polyhaven.com/a/wooden_bookshelf_worn) | Ulan Cabanilla |
+| [Drawer Cabinet](https://polyhaven.com/a/drawer_cabinet) | Ulan Cabanilla |
+| [Binder Notebook](https://polyhaven.com/a/binder_notebook) | DaDrood |
+| [Old Bed Frame](https://polyhaven.com/a/old_bed_frame) | Luca B |
+| [Side Table 01](https://polyhaven.com/a/side_table_01) | James Ray Cock |
+| [Industrial Storage Cart](https://polyhaven.com/a/industrial_storage_cart) | Jule Bielitz |
+| [Bleach Bottle](https://polyhaven.com/a/bleach_bottle) | James Ray Cock |
+| [Metal Stool 01](https://polyhaven.com/a/metal_stool_01) | Ulan Cabanilla |
+| [Tool Cart](https://polyhaven.com/a/tool_cart) | Savva Zakharov |
+| [Metal Tool Chest](https://polyhaven.com/a/metal_tool_chest) | Yann Kervran, John Hutcheson |
+| [Hanging Industrial Lamp](https://polyhaven.com/a/hanging_industrial_lamp) | Kuutti Siitonen |
+
 ## Island crossing
 
 The visitor uses Microsoft's Rocketbox Female Adult 14 with a seated pose made for the recovery chair. The authoring script is tools/pose_visitor.py. The tide gauges, pen traces, filing drum, lift and changeover board were made for these chapters. The wheelchair, coast and interior furnishings reuse the credited scans above. [Rocketbox source at the revision used](https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Adults/Female_Adult_14) · [MIT notice](licenses/Rocketbox-MIT.txt)

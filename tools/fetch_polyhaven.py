@@ -41,6 +41,26 @@ MODELS = [
     "trashbag",
     "plastic_crate_01",
     "vintage_crutches_01",
+    # The island crossing: the harbour pier, the night office, recovery and the laboratory.
+    "lifebuoy",
+    "ocean_buoy",
+    "wooden_crate_01",
+    "Lantern_01",
+    "metal_toolbox",
+    "wooden_bucket_01",
+    "desk_lamp_arm_01",
+    "vintage_radio_transceiver",
+    "wooden_bookshelf_worn",
+    "drawer_cabinet",
+    "binder_notebook",
+    "old_bed_frame",
+    "side_table_01",
+    "industrial_storage_cart",
+    "bleach_bottle",
+    "metal_stool_01",
+    "tool_cart",
+    "metal_tool_chest",
+    "hanging_industrial_lamp",
 ]
 API = "https://api.polyhaven.com"
 AGENT = {"User-Agent": "who-was-here-asset-fetch"}
