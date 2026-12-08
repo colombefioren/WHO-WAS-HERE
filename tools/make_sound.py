@@ -122,3 +122,4 @@ def shore_reference(t,a,p,q):
     peaks = sum(math.exp(-((t-s)/.22)**2) for s in [1.0,1.8,2.85,4.6])
     return (p*2.2+q*2.8)*(.16+.75*peaks) + .035*sin(t*tau*54)
 render("duct", 7.5, shore_reference)
+

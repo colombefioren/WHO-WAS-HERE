@@ -31,6 +31,9 @@ var tray_items: Array = []
 ## The keys along the bottom left, rebuilt when the walkie-talkie adds one.
 var key_strip: HBoxContainer
 var strip_keys: Array = []
+## The keys last shown at the top right. The strip shows only when this set changes, then
+## fades away, so the room is clear of interface while Paloma explores.
+var announced_keys: Array = []
 ## The widest a caption grows before its words wrap.
 const CAPTION_WIDTH := 760.
 ## Words passing over the walkie-talkie while Paloma explores. The first line is the one on
@@ -173,7 +176,6 @@ func play() -> void:
 	# The aiming point. It opens into a ring over anything Paloma can handle, without
 	# saying what it is: the room has to be looked at to be understood.
 	reticle = Reticle.new()
-	reticle.font = tracked(DISPLAY, 1)
 	screen.add_child(reticle)
 	bounds(reticle, .5, .5, .5, .5)
 	reticle.offset_left = -40
@@ -260,15 +262,22 @@ func update_keys() -> void:
 	if game.file.carries("radio"):
 		keys.append(["R", "Radio"])
 	keys.append(["Esc", "Pause"])
-	if keys == strip_keys and is_instance_valid(key_strip):
+	if keys == strip_keys:
 		return
 	strip_keys = keys
 	if is_instance_valid(key_strip):
 		key_strip.queue_free()
+	if keys == announced_keys:
+		return
+	announced_keys = keys
 	key_strip = key_hints(screen, keys)
 	bounds(key_strip, .4, .04, .972, .085)
 	key_strip.alignment = BoxContainer.ALIGNMENT_END
-	key_strip.modulate.a = .78
+	key_strip.modulate.a = 0.
+	var fade := key_strip.create_tween()
+	fade.tween_property(key_strip, "modulate:a", .78, .6)
+	fade.tween_interval(9.)
+	fade.tween_property(key_strip, "modulate:a", 0., 1.2)
 	for n in key_strip.find_children("*", "Label", true, false):
 		n.add_theme_font_size_override("font_size", 15)
 		outline(n)

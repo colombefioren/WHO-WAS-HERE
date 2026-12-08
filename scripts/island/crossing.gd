@@ -87,6 +87,9 @@ func load_room(id: String, pos: Vector3, angle: float) -> void:
 	host.sound.located(
 		"sea" if place in ["tide", "dock"] else "vent", Vector3(-5, 1, -1), "Ambient", -15, true
 	)
+	# Somewhere past the north gate a child is humming: Mara, ahead on the way to the boat.
+	if place == "tide" and not has_note("chalk"):
+		host.sound.located("lullaby", Vector3(0, 1.2, -14), "Dialogue", -6, true)
 	if place == "recovery":
 		knock_time = 3.
 		second_knock = false

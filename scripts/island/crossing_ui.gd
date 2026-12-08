@@ -67,14 +67,12 @@ func play() -> void:
 	objective.add_theme_constant_override("outline_size", 5)
 	objective.add_theme_color_override("font_outline_color", Color("101919"))
 	reticle = Reticle.new()
-	reticle.font = tracked(DISPLAY, 1)
 	screen.add_child(reticle)
 	bounds(reticle, .5, .5, .5, .5)
 	reticle.offset_left = -40
 	reticle.offset_top = -40
 	reticle.offset_right = 40
 	reticle.offset_bottom = 40
-	key_hints(col, [["E", "Use"], ["H", "Hint"], ["Tab", "Notebook"], ["Esc", "Pause"]])
 	update_hud()
 
 
@@ -470,9 +468,9 @@ func finished() -> void:
 	prose(
 		{
 			"daughter":
-			"Paloma leans against her mother as the island falls behind them. “How did we get out?”\n\n“Someone helped us.”\n\n“Who?”\n\nHer mother holds the mooring rope in her lap until the harbour is out of sight.",
+			"Paloma leans against her mother as the island falls behind them. “How did we get out?”\n\n“Someone helped us.”\n\n“Who?”\n\nHer mother holds the mooring rope in her lap until the harbour is out of sight.\n\nAt the bow a small girl in a red oilskin hums four notes, perfectly, and keeps looking back at the island, as if somebody promised to come.",
 			"stranger":
-			"Her mother unfolds the harbour photograph and flattens its soft corner.\n\n“I'm sorry I can't be her.”\n\n“Then tell me about yourself.”\n\nI start with the lamp cord knocking against the glass. Then I tell her about the girl who drew the boat beneath the gutter.",
+			"Mara climbs off the bench at the bow and into my lap, oilskin and all. “You came,” she says. “You promised.” I don’t remember promising. I keep it anyway.\n\nHer mother unfolds the harbour photograph and flattens its soft corner.\n\n“I'm sorry I can't be her.”\n\n“Then tell me about yourself.”\n\nI start with the lamp cord knocking against the glass. Then I tell her about the girl who drew the boat beneath the gutter.",
 			"inheritance": "“Mom?”"
 		}[id]
 	)
