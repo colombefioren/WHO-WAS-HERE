@@ -27,7 +27,7 @@ func contact_frame(message := "") -> void:
 	var right := stack(views, 4)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	leaf_image(right, false, selected, flipped)
-	label(right, "Sheet " + ["A", "B", "C"][selected] + (" · glass side" if flipped else " · paper side"), MONO, 14, GOLD, true)
+	label(right, "Sheet " + ["A", "B", "C"][selected] + (" · glass side" if flipped else " · paper side"), SANS, 14, GOLD, true)
 	var tools := row(content)
 	button(
 		tools,

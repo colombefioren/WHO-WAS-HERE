@@ -28,7 +28,7 @@ func rinse_rack(note := "") -> void:
 			tile.accessibility_name = tile.tooltip_text
 			tile.draw.connect(draw_elbow.bind(tile, turn, wet, i))
 		label(grid, "→ Bath" if y == 1 else "", ITALIC, 21, GOLD)
-	label(content, "%d of 6 pockets running" % flow.wet.size(), MONO, 15, BONE)
+	label(content, "%d of 6 pockets running" % flow.wet.size(), SANS, 15, BONE)
 	if not note.is_empty():
 		label(content, note, ITALIC, 22, GOLD, true)
 	button(content, "Lift the linen", func(): lift_linen(flow.drains), true)
@@ -41,7 +41,7 @@ func draw_elbow(tile: Button, turn: int, wet: bool, index: int) -> void:
 	)
 	tile.draw_polyline(path, Color("918a79"), 10, true)
 	tile.draw_polyline(path, Color("b6e2da") if wet else Color("414644"), 5, true)
-	tile.draw_string(MONO, Vector2(7, 17), Rack.LETTERS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, BONE)
+	tile.draw_string(SANS, Vector2(7, 17), Rack.LETTERS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, BONE)
 
 
 func rotate_elbow(i: int) -> void:
@@ -84,12 +84,12 @@ func balance(note := "") -> void:
 		var place := int(pans[i])
 		var b := button(slips, "%s\n%s" % [Rack.LETTERS[i], ["Table", "Left", "Right"][place]], func(): move_sleeve(i), place != 0)
 		b.custom_minimum_size.x = 80
-	label(content, "Touch a sleeve to move it from table to left pan to right pan.", MONO, 14, PALE, true)
+	label(content, "Touch a sleeve to move it from table to left pan to right pan.", SANS, 14, PALE, true)
 	var use_beam := row(content)
 	button(use_beam, "Release the beam", weigh, true)
 	button(use_beam, "Clear the pans", clear_pans)
 	for line in s.get("weighings", []):
-		label(content, line, MONO, 15, BONE, true)
+		label(content, line, SANS, 15, BONE, true)
 	if not note.is_empty():
 		label(content, note, ITALIC, 22, GOLD, true)
 	if s.has("weighings"):

@@ -1,33 +1,38 @@
 extends "res://scripts/ui/satchel.gd"
 ## Talking with June Bell: through the intercom, the night desk hatch, or the walkie-talkie.
 ##
-## Conversations sit in a column on the right, so the room stays in view on the left. The
-## column reads like a transcript: every line is tagged with who said it, Paloma's own
-## choices included, and the newest exchange is bright while older lines fade back.
+## Conversations sit on a solid panel on the right, so the room stays in view on the left.
+## The panel reads like a transcript: every line is tagged with who said it, Paloma's own
+## choices included, and the newest exchange is bright while older lines step back.
 const CHANNELS := {
-	"intercom": "OBSERVATION 04    /    WALL INTERCOM",
-	"hatch": "RECORDS    /    NIGHT DESK HATCH",
-	"radio": "WALKIE-TALKIE    /    CHANNEL 2",
-	"power": "WALKIE-TALKIE    /    CHANNEL 2",
-	"testimony": "WALKIE-TALKIE    /    CHANNEL 2",
+	"intercom": "Observation 04    /    Wall intercom",
+	"hatch": "Records    /    Night desk hatch",
+	"radio": "Walkie-talkie    /    Channel 2",
+	"power": "Walkie-talkie    /    Channel 2",
+	"testimony": "Walkie-talkie    /    Channel 2",
 }
 ## Each speaker's name in the transcript, the colour of the name and mark, and of the words.
 const VOICES := {
-	"BELL": ["JUNE BELL", Color("d2af83"), Color("e8e4d5")],
-	"PALOMA": ["PALOMA", Color("8fbfb8"), Color("d4e2de")],
+	"BELL": ["JUNE BELL", Color("e8a77f"), Color("efe9dc")],
+	"PALOMA": ["PALOMA", Color("8ccbc0"), Color("dbe8e4")],
 }
-const ASIDE := Color("a7aea4")
+const ASIDE := Color("aeb7af")
+## Records with a picture of their own to show on their index card.
+const RECORD_PICTURES := {
+	"photo": "res://assets/art/breakfast.png",
+	"drawing": "res://assets/art/house-drawing.png",
+}
 var talk_id := ""
 var beat_id := ""
 var transcript: Array = []
 var visited: Array = []
 ## Where the newest exchange starts in the transcript.
 var fresh := 0
-## Which of Bell's statements is on screen while she gives her account.
+## Which of Bell's statements is chosen while she gives her account.
 var statement := 0
 var choices: VBoxContainer
 var choice_buttons: Array[Button] = []
-var footer: Label
+var footer: HBoxContainer
 ## The first line of the newest exchange, which the transcript scrolls to.
 var newest: Control
 
@@ -84,67 +89,64 @@ func show_talk(step: Dictionary) -> void:
 	elif step.has("testify"):
 		choice("Go on", func(): testify(0), true)
 	elif choice_buttons.is_empty():
-		choice("End  [Esc]", play, true)
-	keys_line("Esc  Leave")
+		choice("End the conversation", play, true)
+	keys_line([["Esc", "Leave"]])
 	settle()
 
 
-## The conversation screen: the room dimmed on the left, a transcript column on the right
-## with the speaker's name at the top and Paloma's choices pinned under the transcript.
-func column_frame(id: String, kicker: String, title: String, subtitle := "") -> void:
+## The conversation screen: the room dimmed on the left, and on the right a solid panel with
+## who is speaking at the top, the transcript, and Paloma's choices pinned under it.
+func column_frame(id: String, channel: String, title: String, subtitle := "") -> void:
 	clear(id)
 	choice_buttons.clear()
-	fill(screen, Color("04070730"))
-	var wash := Gradient.new()
-	wash.offsets = PackedFloat32Array([0., .3, 1.])
-	wash.colors = PackedColorArray([Color("06090900"), Color("060909d6"), Color("060909f2")])
-	var shade := GradientTexture2D.new()
-	shade.gradient = wash
-	shade.fill_to = Vector2(1, 0)
-	var side := TextureRect.new()
-	side.texture = shade
-	side.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(side)
-	bounds(side, .4, 0, 1, 1)
-	var column := stack(screen, 8)
-	bounds(column, .545, .05, .955, .955)
+	fill(screen, Color("04070738"))
+	var panel := PanelContainer.new()
+	screen.add_child(panel)
+	bounds(panel, .5, 0, 1, 1)
+	var sheet := StyleBoxFlat.new()
+	sheet.bg_color = Color(PANEL, 1.)
+	sheet.border_color = EDGE
+	sheet.border_width_left = 1
+	sheet.content_margin_left = 36
+	sheet.content_margin_right = 36
+	sheet.content_margin_top = 30
+	sheet.content_margin_bottom = 24
+	sheet.shadow_color = Color(0, 0, 0, .55)
+	sheet.shadow_size = 40
+	panel.add_theme_stylebox_override("panel", sheet)
+	var column := stack(panel, 12)
 	newest = null
 	var heading := row(column, 12)
-	var tag := label(heading, kicker.replace("    ", "  "), MONO, 13, DIM)
-	tag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if id in ["testimony", "present"]:
-		button(heading, "Hint  [H]", func(): game.ui.hint())
-	# A short note sits beside the name; a longer one gets its own line under it.
-	var beside := subtitle.length() <= 16 and title.length() <= 18
-	var top := row(column, 14)
-	var name_label := label(top, title, SERIF, 38, BONE, not beside)
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL if not beside else Control.SIZE_FILL
-	name_label.size_flags_vertical = Control.SIZE_SHRINK_END
+	var titles := stack(heading, 0)
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kicker(titles, channel, DIM)
+	label(titles, title, SERIF, 38, BONE, true)
 	if not subtitle.is_empty():
-		var note := label(top if beside else column, subtitle, ITALIC, 20, GOLD, true)
-		note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		note.size_flags_vertical = Control.SIZE_SHRINK_END
-	rule(column, RUST)
+		label(titles, subtitle, ITALIC, 22, GOLD, true)
+	if id in ["testimony", "present"]:
+		var tools := row(heading, 10)
+		tools.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		tool_button(tools, "H", "Hint", func(): game.ui.hint())
+	rule(column)
 	var scroll := ScrollContainer.new()
 	column.add_child(scroll)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	content = stack(scroll, 16)
+	content = stack(scroll, 18)
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	# Lines gather at the bottom of the column, next to the choices, like a conversation.
+	# Lines gather at the bottom of the panel, next to the choices, like a conversation.
 	var gap := Control.new()
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(gap)
-	rule(column, Color("4b3d33"))
+	rule(column)
 	choices = stack(column, 2)
-	footer = label(column, "", MONO, 13, DIM)
+	footer = row(column, 0)
 
 
 ## One line of the transcript. Spoken lines carry the speaker's name and a coloured mark;
-## what Paloma notices or thinks is set in italics without a name. Older lines fade back,
+## what Paloma notices or thinks is set in italics without a name. Older lines step back,
 ## and new ones come up one after another.
 func entry(line: Array, new := true, order := 0, big := false, tag := "") -> Control:
 	var who: String = line[0]
@@ -156,18 +158,18 @@ func entry(line: Array, new := true, order := 0, big := false, tag := "") -> Con
 	mark.content_margin_left = 18
 	mark.content_margin_top = 2
 	mark.content_margin_bottom = 2
-	var col := stack(box, 4)
+	var col := stack(box, 3)
 	if VOICES.has(who):
 		var voice: Array = VOICES[who]
 		mark.border_color = voice[1]
 		mark.border_width_left = 3
-		label(col, voice[0] if tag.is_empty() else tag, MONO, 14, voice[1])
-		label(col, line[1], SERIF, 29 if big else 25, voice[2], true)
+		label(col, voice[0] if tag.is_empty() else tag, kicker_font, 15, voice[1])
+		label(col, line[1], SERIF, 28 if big else 25, voice[2], true)
 	else:
-		label(col, line[1], ITALIC, 22, ASIDE, true)
+		label(col, line[1], ITALIC, 23, ASIDE, true)
 	box.add_theme_stylebox_override("panel", mark)
 	if not new:
-		box.modulate.a = .45
+		box.modulate.a = .55
 	else:
 		if newest == null:
 			newest = box
@@ -180,11 +182,12 @@ func entry(line: Array, new := true, order := 0, big := false, tag := "") -> Con
 
 ## A numbered choice under the transcript. Number keys pick it as well as the mouse.
 func choice(words: String, fn: Callable, primary := false, parent: Control = null) -> Button:
-	var line := row(choices if parent == null else parent, 10)
-	var number := label(line, str(choice_buttons.size() + 1) if choice_buttons.size() < 9 else "", MONO, 16, GOLD)
-	number.custom_minimum_size.x = 18
-	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var line := row(choices if parent == null else parent, 8)
+	if choice_buttons.size() < 9:
+		keycap(line, str(choice_buttons.size() + 1))
 	var b := button(line, words, fn, primary)
+	b.add_theme_font_override("font", SERIF)
+	b.add_theme_font_size_override("font_size", 23)
 	if parent == null:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -192,10 +195,11 @@ func choice(words: String, fn: Callable, primary := false, parent: Control = nul
 	return b
 
 
-## The keys that work on this screen, under the choices.
-func keys_line(rest: String) -> void:
+## The keys that work on this screen, under the choices: the number keys, then the rest.
+func keys_line(rest: Array) -> void:
 	var count := mini(choice_buttons.size(), 9)
-	footer.text = ("1   Choose" if count == 1 else "1–%d   Choose" % count) + "        " + rest
+	var pairs: Array = [["1" if count == 1 else "1–%d" % count, "Choose"]] if count > 0 else []
+	key_hints(footer, pairs + rest, DIM)
 
 
 ## Presses the numbered choice, if there is one. Returns whether a choice was made.
@@ -227,53 +231,101 @@ func settle() -> void:
 		first.grab_focus()
 
 
-## Bell's account of where Mara went, one statement at a time. Paloma can press her for more,
-## or hold a record from her notebook up against the statement on screen.
+## A statement of Bell's on a card. The chosen one is lit; any other can be clicked to choose it.
+func statement_card(index: int, count: int, words: String, chosen: bool) -> Control:
+	var card := PanelContainer.new()
+	content.add_child(card)
+	var face := style(Color("e8a77f14") if chosen else Color("efe9dc08"), Color("e8a77f") if chosen else EDGE, 3)
+	face.content_margin_left = 20
+	face.content_margin_top = 12
+	face.content_margin_bottom = 14
+	card.add_theme_stylebox_override("panel", face)
+	var col := stack(card, 4)
+	kicker(col, "Statement %d of %d" % [index + 1, count], Color("e8a77f") if chosen else DIM)
+	label(col, "“%s”" % words, SERIF, 27 if chosen else 23, BONE if chosen else PALE, true)
+	if not chosen:
+		var pick_me := button(card, "", func(): testify(index))
+		pick_me.accessibility_name = "Statement %d" % (index + 1)
+		pick_me.tooltip_text = "Choose this statement"
+	return card
+
+
+## Bell's account of where Mara went. Every statement is on show; Paloma chooses one, then
+## presses Bell on it or holds a record from her notebook up against it.
 func testify(index := statement, reply: Array = []) -> void:
 	var account: Dictionary = Story.TESTIMONY[int(game.file.stages.get("testimony", 0))]
 	var statements: Array = account.statements
 	statement = clampi(index, 0, statements.size() - 1)
 	var said: Dictionary = statements[statement]
-	column_frame("testimony", CHANNELS.radio, account.title, "June Bell’s account. Press her, or prove a statement wrong.")
+	column_frame("testimony", CHANNELS.radio, account.title, "June Bell’s account")
+	label(content, "Choose a statement. Press her on it, or prove it false with a record from my notebook.", ITALIC, 21, ASIDE, true)
 	for i in statements.size():
-		var current := i == statement
-		var line := ["BELL", ("“%s”" % statements[i].say) if current else statements[i].say]
-		var tag := "JUNE BELL    ·    STATEMENT %d OF %d" % [i + 1, statements.size()] if current else "STATEMENT %d" % (i + 1)
-		var shown := entry(line, current, 0, current, tag)
-		if not current:
-			shown.modulate.a = .38
-		if current:
+		var card := statement_card(i, statements.size(), statements[i].say, i == statement)
+		if i == statement:
+			newest = card
 			for r in reply.size():
 				entry(reply[r], true, r + 1)
-	choice("Press her: “Tell me more about that.”", func(): testify(statement, [["PALOMA", "Tell me more about that."], ["BELL", said.press]]), reply.is_empty())
-	choice("Present a record from my notebook", present_list, not reply.is_empty())
-	var steps := row(choices, 18)
-	if statement > 0:
-		choice("Previous statement", func(): testify(statement - 1), false, steps)
+	choice("Press her on this statement", func(): testify(statement, [["PALOMA", "Tell me more about that."], ["BELL", said.press]]), reply.is_empty())
+	choice("Present a record against it", present_list, not reply.is_empty())
 	if statement < statements.size() - 1:
-		choice("Next statement", func(): testify(statement + 1), false, steps)
-	choice("Stop for now  [Esc]", play)
-	keys_line("H   Hint        Esc   Stop")
+		choice("Next statement", func(): testify(statement + 1))
+	if statement > 0:
+		choice("Previous statement", func(): testify(statement - 1))
+	choice("Stop for now", play)
+	keys_line([["H", "Hint"], ["Esc", "Stop"]])
 	settle()
 
 
-## The records Paloma can hold up against the statement Bell has just made.
+## A record from the notebook as a small index card: its picture if it has one, what kind of
+## record it is and its title. Choosing the card holds the record up against Bell's words.
+func record_card(parent: Control, id: String) -> Button:
+	var record: Array = game.chapter.entries[id]
+	var card := PanelContainer.new()
+	parent.add_child(card)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sheet := style(PAPER, Color("b3a184"), 3)
+	sheet.content_margin_top = 12
+	sheet.content_margin_bottom = 14
+	card.add_theme_stylebox_override("panel", sheet)
+	var col := stack(card, 4)
+	var path: String = RECORD_PICTURES.get(id, "res://assets/art/records/%s.jpg" % id if id in FORM_KEYS else "")
+	if not path.is_empty():
+		var thumb := TextureRect.new()
+		thumb.texture = load(path)
+		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		thumb.custom_minimum_size.y = 84
+		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(thumb)
+	kicker(col, record[0], Color("8a5a3c"))
+	label(col, record[1], SERIF, 22, INK, true)
+	var hold := button(card, "", func(): present(id))
+	hold.accessibility_name = record[1]
+	var lit := style(Color("e3a85f2e"), Color("b5742f"), 4)
+	for state in ["hover", "focus", "pressed", "hover_pressed"]:
+		hold.add_theme_stylebox_override(state, lit)
+	return hold
+
+
+## The records Paloma can hold up against the statement she chose.
 func present_list() -> void:
 	var account: Dictionary = Story.TESTIMONY[int(game.file.stages.get("testimony", 0))]
-	column_frame("present", "PALOMA    /    NOTEBOOK", "Which record proves her wrong?")
-	entry(["BELL", "“" + account.statements[statement].say + "”"], true, 0, true, "JUNE BELL    ·    STATEMENT %d" % (statement + 1))
-	for id in game.file.evidence:
-		var record: Array = game.chapter.entries[id]
-		var b := button(content, record[1] + "    ·    " + record[0].capitalize(), func(): present(id))
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	choice("Back to her statement  [Esc]", func(): testify())
-	keys_line("Esc   Back")
-	var scroll := content.get_parent() as ScrollContainer
+	column_frame("present", "Paloma’s notebook", "Which record proves her wrong?")
+	statement_card(statement, account.statements.size(), account.statements[statement].say, true)
+	label(content, "Choose the record that shows this statement is false.", ITALIC, 21, ASIDE, true)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	content.add_child(grid)
 	var first: Button = null
-	for n in content.get_children():
-		if n is Button:
-			first = n
-			break
+	for id in game.file.evidence:
+		var card := record_card(grid, id)
+		if first == null:
+			first = card
+	choice("Back to her statements", func(): testify())
+	keys_line([["Esc", "Back"]])
+	var scroll := content.get_parent() as ScrollContainer
 	await get_tree().process_frame
 	if is_instance_valid(scroll) and scroll.is_inside_tree():
 		scroll.scroll_vertical = 0

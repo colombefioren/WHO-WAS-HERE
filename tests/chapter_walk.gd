@@ -78,10 +78,10 @@ func use(id: String) -> void:
 
 ## Holds up a notebook record against the statement Bell is making.
 func present(title: String) -> void:
-	click("Present a record from my notebook")
+	click("Present a record against it")
 	require(game.ui.mode == "present", "Record list open")
-	for node in game.ui.content.get_children():
-		if node is Button and node.text.begins_with(title + "    ·"):
+	for node in game.ui.screen.find_children("*", "Button", true, false):
+		if node.accessibility_name == title:
 			node.pressed.emit()
 			return
 	require(false, "Missing record " + title)
@@ -264,7 +264,7 @@ func run() -> void:
 	var marked: Array = game.ui.screen.find_children("*", "Button", true, false).filter(
 		func(b): return b.text == game.chapter.entries[game.file.evidence.back()][1]
 	)
-	require(marked.size() == 1 and marked[0].get_theme_font("font") == game.ui.ITALIC, "Notebook marks the open entry")
+	require(marked.size() == 1 and marked[0].button_pressed, "Notebook marks the open entry")
 	key(KEY_TAB)
 	require(game.lead() == "extinguisher", "Bell's plan starts with the fire point")
 	await walk(8.3, 2.0)
@@ -335,7 +335,7 @@ func run() -> void:
 	present("Q–12 shutter roll")
 	talk_through()
 	require(game.ui.mode == "testimony" and game.file.stages.get("testimony") == 1, "Bell changes her story")
-	click("Stop for now  [Esc]")
+	click("Stop for now")
 	await walk(0.4, -13.8)
 	use("gallery_door")
 	require(not game.file.stages.get("gallery_door", false), "Gallery stays shut while Bell lies")

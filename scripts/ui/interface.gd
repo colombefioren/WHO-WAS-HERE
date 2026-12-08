@@ -5,9 +5,14 @@ var tracking := false
 var next_goal: Label
 var trail_marker: Label
 var grade: ShaderMaterial
+## What the player can do with the thing in front of them, beside its key cap.
 var prompt: Label
+var prompt_pill: PanelContainer
+## Paloma's thoughts and short notes, in a dark box over the bottom of the screen.
 var caption: Label
+var caption_box: PanelContainer
 var feed: Label
+var feed_pill: PanelContainer
 var crosshair: Label
 var save_label: Label
 var message_time := 0.
@@ -20,6 +25,11 @@ var pending_items: Array = []
 var pickups: VBoxContainer
 var tray: HBoxContainer
 var tray_items: Array = []
+## The keys along the bottom left, rebuilt when the walkie-talkie adds one.
+var key_strip: HBoxContainer
+var strip_keys: Array = []
+## The widest a caption grows before its words wrap.
+const CAPTION_WIDTH := 760.
 
 
 func title() -> void:
@@ -30,7 +40,7 @@ func title() -> void:
 	plate.shader = preload("res://shaders/plate.gdshader")
 	lens.material = plate
 	var wash := Gradient.new()
-	wash.colors = PackedColorArray([Color("050808f0"), Color("05080800")])
+	wash.colors = PackedColorArray([Color("050808f2"), Color("05080800")])
 	var gradient := GradientTexture2D.new()
 	gradient.gradient = wash
 	gradient.fill_to = Vector2(.62, 0)
@@ -41,18 +51,14 @@ func title() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var column := stack(screen, 0)
 	bounds(column, .08, .2, .6, .96)
-	var spaced := FontVariation.new()
-	spaced.base_font = SERIF
-	spaced.spacing_glyph = 5
-	var word := label(column, "WHO WAS HERE", spaced, 92, BONE)
+	var word := label(column, "WHO WAS HERE", tracked(WORDMARK, 5), 92, BONE)
 	word.add_theme_color_override("font_shadow_color", Color("6b1d14a0"))
 	word.add_theme_constant_override("shadow_offset_x", 2)
 	word.add_theme_constant_override("shadow_offset_y", 0)
 	falter(word)
-	var under := label(column, "T H E   L I S T E N I N G   W A R D", MONO, 15, DIM)
-	under.add_theme_constant_override("outline_size", 0)
-	space(column, 54)
-	var menu := stack(column, 2)
+	label(column, "THE LISTENING WARD", tracked(DISPLAY, 7), 17, DIM)
+	space(column, 48)
+	var menu := stack(column, 4)
 	menu.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var has_file: bool = not game.file.read_save().is_empty()
 	var first: Button
@@ -77,9 +83,10 @@ func title() -> void:
 	)
 	button(menu, "Quit", game.quit_game)
 	for b: Button in menu.get_children():
-		b.add_theme_font_size_override("font_size", 30)
+		b.add_theme_font_size_override("font_size", 27)
+		b.custom_minimum_size = Vector2(320, 50)
 	first.grab_focus()
-	var note := label(screen, "Best heard with headphones, with the lights off.", ITALIC, 18, DIM)
+	var note := label(screen, "Best heard with headphones, with the lights off.", ITALIC, 19, DIM)
 	bounds(note, .08, .92, .7, .97)
 
 
@@ -91,10 +98,47 @@ func falter(n: CanvasItem) -> void:
 
 
 func new_game() -> void:
-	frame("confirm", "FIELD TAPE    /    REWIND", "Start a new investigation?", title)
-	label(content, "Starting again replaces the current ward checkpoint.", ITALIC, 25, PALE, true)
-	button(content, "Keep checkpoint", title, true)
-	button(content, "Start from the observation room", func(): game.begin(false))
+	frame("confirm", "New game", "Start a new investigation?", title)
+	label(content, "Starting again replaces the checkpoint you have now.", ITALIC, 25, PALE, true)
+	button(content, "Keep my checkpoint", title, true)
+	button(content, "Start again from the observation room", func(): game.begin(false))
+
+
+## A darkening laid over part of the screen so the words on it stay readable:
+## linear from one edge, or radial from a corner.
+func shade(l: float, t: float, r: float, b: float, from: Vector2, to: Vector2, depth: float, radial := false) -> void:
+	var fade := Gradient.new()
+	fade.colors = PackedColorArray([Color(0.02, .035, .035, depth), Color(0.02, .035, .035, 0)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = fade
+	texture.fill = GradientTexture2D.FILL_RADIAL if radial else GradientTexture2D.FILL_LINEAR
+	texture.fill_from = from
+	texture.fill_to = to
+	var n := TextureRect.new()
+	n.texture = texture
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(n)
+	bounds(n, l, t, r, b)
+
+
+## A rounded dark pill, centred in a band of the screen, that sizes itself to what it holds.
+func pill(l: float, t: float, r: float, b: float) -> PanelContainer:
+	var center := CenterContainer.new()
+	screen.add_child(center)
+	bounds(center, l, t, r, b)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var p := PanelContainer.new()
+	center.add_child(p)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var s := style(Color("0a1010e0"), Color("efe9dc30"))
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(24)
+	s.content_margin_left = 12
+	s.content_margin_right = 20
+	s.content_margin_top = 7
+	s.content_margin_bottom = 7
+	p.add_theme_stylebox_override("panel", s)
+	return p
 
 
 func play() -> void:
@@ -103,40 +147,59 @@ func play() -> void:
 	grade = ShaderMaterial.new()
 	grade.shader = preload("res://shaders/plate.gdshader")
 	plate.material = grade
-	prompt = label(screen, "", MONO, 17)
-	bounds(prompt, .12, .846, .88, .912)
-	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	caption = label(screen, "", ITALIC, 27, BONE, true)
-	bounds(caption, .15, .69, .85, .835)
-	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	feed = label(screen, "", MONO, 16, Color("dfca9c"))
-	bounds(feed, .045, .045, .96, .10)
-	crosshair = label(screen, "·", MONO, 23, BONE)
+	shade(0, 0, .62, .46, Vector2.ZERO, Vector2(1, 1), .62, true)
+	shade(0, .7, 1, 1, Vector2(0, 1), Vector2(0, 0), .58)
+	var goal := stack(screen, 2)
+	bounds(goal, .028, .045, .44, .4)
+	kicker(goal, "Goal")
+	next_goal = label(goal, game.objective(), SERIF, 26, BONE, true)
+	outline(next_goal)
+	feed_pill = pill(0, .035, 1, .1)
+	feed = label(feed_pill, "", SANS_BOLD, 17, Color("f1c48c"))
+	feed_pill.hide()
+	crosshair = label(screen, "·", SANS_BOLD, 26, BONE)
 	bounds(crosshair, .47, .46, .53, .54)
 	crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	crosshair.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	save_label = label(screen, "", MONO, 13, PALE)
-	bounds(save_label, .62, .846, .954, .89)
+	caption_box = PanelContainer.new()
+	var center := CenterContainer.new()
+	screen.add_child(center)
+	bounds(center, .1, .6, .9, .78)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(caption_box)
+	caption_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var words_box := style(Color("070c0cc4"), Color.TRANSPARENT)
+	words_box.set_corner_radius_all(8)
+	words_box.content_margin_left = 22
+	words_box.content_margin_right = 22
+	words_box.content_margin_top = 10
+	words_box.content_margin_bottom = 12
+	caption_box.add_theme_stylebox_override("panel", words_box)
+	caption = label(caption_box, "", ITALIC, 27, BONE, true)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption_box.hide()
+	prompt_pill = pill(0, .8, 1, .87)
+	var act := row(prompt_pill, 10)
+	keycap(act, "E")
+	prompt = label(act, "", SANS, 20, BONE)
+	prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	prompt_pill.hide()
+	save_label = label(screen, "", SANS, 15, PALE)
+	bounds(save_label, .6, .855, .972, .895)
 	save_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var strip := stack(screen, 1)
-	bounds(strip, .043, .878, .69, .995)
-	next_goal = label(strip, game.objective(), SERIF, 21, BONE, true)
-	var keys := label(strip, "H  Hint     Tab  Notebook     Esc  Pause", MONO, 14, PALE)
-	trail_marker = label(screen, "", MONO, 15, GOLD)
-	trail_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pickups = stack(screen, 10)
-	bounds(pickups, .64, .14, .955, .62)
+	strip_keys = []
+	key_strip = null
+	update_keys()
+	trail_marker = label(screen, "", SANS_BOLD, 17, GOLD)
+	pickups = stack(screen, 12)
+	bounds(pickups, .64, .12, .972, .64)
 	pickups.alignment = BoxContainer.ALIGNMENT_END
-	pickups.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tray = row(screen, 6)
-	bounds(tray, .5, .9, .955, .985)
+	bounds(tray, .45, .905, .972, .982)
 	tray.alignment = BoxContainer.ALIGNMENT_END
-	tray.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tray_items = []
 	fill_tray(false)
-	for l in [caption, prompt, feed, save_label, crosshair, next_goal, keys, trail_marker]:
+	for l in [caption, feed, save_label, crosshair, trail_marker]:
 		outline(l)
 	message_time = 0
 	game.refresh_targets()
@@ -150,8 +213,26 @@ func play() -> void:
 
 ## Keeps HUD words readable against a bright wall.
 func outline(l: Label) -> void:
-	l.add_theme_color_override("font_outline_color", Color("111919df"))
-	l.add_theme_constant_override("outline_size", 5)
+	l.add_theme_color_override("font_outline_color", Color("0b1212d0"))
+	l.add_theme_constant_override("outline_size", 4)
+
+
+## The keys that work while exploring, along the bottom left. The radio key joins them
+## once Bell has handed over her walkie-talkie.
+func update_keys() -> void:
+	var keys := [["H", "Hint"], ["Tab", "Notebook"], ["I", "Carried"]]
+	if game.file.carries("radio"):
+		keys.append(["R", "Radio"])
+	keys.append(["Esc", "Pause"])
+	if keys == strip_keys and is_instance_valid(key_strip):
+		return
+	strip_keys = keys
+	if is_instance_valid(key_strip):
+		key_strip.queue_free()
+	key_strip = key_hints(screen, keys)
+	bounds(key_strip, .028, .925, .6, .975)
+	for n in key_strip.find_children("*", "Label", true, false):
+		outline(n)
 
 
 ## The objects Paloma carries, drawn small at the bottom right while she explores.
@@ -167,18 +248,19 @@ func fill_tray(animate := true) -> void:
 		n.queue_free()
 	if carried.is_empty():
 		return
-	var key := label(tray, "I   Carried", MONO, 14, PALE)
+	keycap(tray, "I")
+	var key := label(tray, "Carried", SANS, 16, PALE)
 	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	outline(key)
 	for id in carried:
 		var slot := PanelContainer.new()
 		tray.add_child(slot)
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var edge := style(Color("0a0f0fbf"), Color("7d6b55"))
+		var edge := style(Color("0a1010cc"), Color("efe9dc38"))
 		edge.set_border_width_all(1)
-		edge.set_content_margin_all(3)
+		edge.set_content_margin_all(4)
 		slot.add_theme_stylebox_override("panel", edge)
-		picture(slot, id, 48)
+		picture(slot, id, 46)
 		if animate and id in fresh:
 			slot.pivot_offset = Vector2(27, 27)
 			slot.scale = Vector2(1.45, 1.45)
@@ -196,19 +278,20 @@ func picked_up(id: String) -> void:
 	var card := PanelContainer.new()
 	pickups.add_child(card)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var box := style(Color("0a0f0fec"), Color("b08a5a"), 3)
-	box.content_margin_top = 12
-	box.content_margin_bottom = 12
+	var box := panel_box(Color("0c1313f0"), Color("e3a85f70"), 14)
+	box.border_width_left = 3
+	box.border_color = GOLD
+	box.shadow_size = 16
 	card.add_theme_stylebox_override("panel", box)
-	var line := row(card, 14)
-	picture(line, id, 96)
+	var line := row(card, 16)
+	picture(line, id, 88)
 	var words := stack(line, 2)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label(words, "PICKED UP", MONO, 13, GOLD)
-	label(words, Story.ITEMS[id][0], SERIF, 30, BONE, true)
+	kicker(words, "Picked up")
+	label(words, Story.ITEMS[id][0], SERIF, 29, BONE, true)
 	label(words, Story.ITEMS[id][2], ITALIC, 19, PALE, true)
-	label(words, "I    See what I carry", MONO, 13, DIM)
+	space(words, 2)
+	key_hints(words, [["I", "See what I carry"]], DIM)
 	card.modulate.a = 0.
 	var show := card.create_tween()
 	show.tween_property(card, "modulate:a", 1., .3)
@@ -222,28 +305,37 @@ func hud(dt: float, id: String, status: String) -> void:
 		return
 	var assist: bool = game.file.settings.assist
 	fill_tray()
+	update_keys()
 	crosshair.visible = game.player.first
 	feed.text = status
+	feed_pill.visible = not status.is_empty()
 	next_goal.text = game.objective()
 	update_direction()
-	prompt.text = ""
+	prompt_pill.visible = not id.is_empty()
 	if not id.is_empty():
 		var act: String = game.ward.targets[id].name
 		if game.ward.targets[id].detail and not game.player.first:
-			act = act + "  ·  Look closer" if assist else "Inspect"
-		prompt.text = "[ E ]   " + act if assist else "[ E ]"
+			act = act + "  ·  look closer" if assist else "Inspect"
+		prompt.text = act if assist else ""
+		prompt.visible = assist
 	message_time -= dt
 	save_time -= dt
-	if message_time <= 0:
+	if message_time <= 0 and caption_box.visible:
 		caption.text = ""
+		caption_box.hide()
 	if save_time <= 0:
 		save_label.text = ""
 
 
+## Shows a caption: the box fits a short line, and long ones wrap at a comfortable width.
 func say(words: String, seconds := 5.5) -> void:
-	if mode == "play":
-		caption.text = words
-		message_time = seconds
+	if mode != "play":
+		return
+	caption.text = words
+	var wide: float = ITALIC.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x + 4
+	caption.custom_minimum_size.x = minf(wide, CAPTION_WIDTH)
+	caption_box.visible = not words.is_empty()
+	message_time = seconds
 
 
 ## A caption for the next time the player is back in the world, if a screen is open now.
@@ -256,15 +348,18 @@ func later(words: String, seconds := 5.5) -> void:
 
 func saved() -> void:
 	if mode == "play":
-		save_label.text = "●   Checkpoint recorded"
+		save_label.text = "●   Checkpoint saved"
 		save_time = 2.4
 
 
 func pause_menu() -> void:
-	frame("pause", "FIELD TAPE    /    PAUSED", "The Listening Ward", play)
-	label(content, game.objective(), ITALIC, 25, PALE, true)
+	frame("pause", "Paused", "The Listening Ward", play)
+	var goal := stack(content, 2)
+	kicker(goal, "Goal", DIM)
+	label(goal, game.objective(), SERIF, 26, BONE, true)
+	space(content, 6)
 	button(content, "Resume", play, true)
-	button(content, "Hint  [H]", hint)
+	button(content, "Hint", hint)
 	button(
 		content,
 		"Save checkpoint",
@@ -304,39 +399,40 @@ func back_origin() -> void:
 
 
 func credits() -> void:
-	frame("credits", "FIELD TAPE    /    CREDITS", "WHO WAS HERE", back_origin)
+	frame("credits", "Credits", "WHO WAS HERE", back_origin)
 	label(content, "The Listening Ward", ITALIC, 32, GOLD)
-	label(content, "A game by Colombe Fioren\nBuilt with Godot Engine 4.5.1", MONO, 19, BONE, true)
+	label(content, "A game by Colombe Fioren\nBuilt with Godot Engine 4.5.1", SANS, 20, BONE, true)
 	label(
 		content,
 		"Institution and soundscape by Colombe Fioren. Scanned objects, surfaces and sky from Poly Haven and its contributors (CC0). Paloma, her movement and the ward's fallen staff adapted from Microsoft Rocketbox (MIT).",
-		MONO,
-		16,
+		SANS,
+		17,
 		PALE,
 		true
 	)
 	label(
 		content,
-		"Typefaces    IM FELL English · Special Elite · Barlow Condensed\nFont licenses and engine notices accompany the download.",
-		MONO,
-		15,
+		"Typefaces    Crimson Text · Barlow · Barlow Condensed · IM FELL English · Special Elite\nFont licenses and engine notices accompany the download.",
+		SANS,
+		16,
 		PALE,
 		true
 	)
 
 
 func settings() -> void:
-	frame("settings", "FIELD TAPE    /    PREFERENCES", "Settings", back_origin)
-	var tabs := row(content)
+	frame("settings", "Preferences", "Settings", back_origin)
+	var tabs := row(content, 6)
 	for name_s in ["Display", "Sound", "Controls"]:
-		button(
+		var tab := button(
 			tabs,
 			name_s,
 			func():
 				settings_page = name_s
-				settings(),
-			settings_page == name_s
+				settings()
 		)
+		select(tab, settings_page == name_s)
+	rule(content)
 	match settings_page:
 		"Display":
 			slider("Brightness", "brightness", .6, 1.65, .05)
@@ -352,14 +448,14 @@ func settings() -> void:
 			slider("Walking speed", "walking_speed", 70, 140, 5, "%.0f%%")
 			slider("Mouse sensitivity", "sensitivity", .35, 2.5, .05)
 			toggle("Invert vertical look", "invert")
-			label(
-				content,
-				"WASD or arrows    Move     ·     Mouse    Look\nE    Interact     ·     V    Perspective     ·     F    Flashlight\nHold C    Crouch     ·     Shift    Sprint\nTab    Notebook     ·     I    Carried objects     ·     R    Radio\nH    Progressive hint     ·     Esc    Pause / back",
-				MONO,
-				16,
-				PALE,
-				true
-			)
+			space(content, 4)
+			for line in [
+				[["W A S D", "Move"], ["Mouse", "Look"], ["Shift", "Sprint"], ["C", "Crouch (hold)"]],
+				[["E", "Interact"], ["V", "Camera"], ["F", "Torch"], ["R", "Radio"]],
+				[["Tab", "Notebook"], ["I", "Carried"], ["H", "Hint"], ["1–9", "Choose a reply"], ["Esc", "Pause"]],
+			]:
+				key_hints(content, line)
+			space(content, 4)
 			for k in ["forward", "back", "left", "right"]:
 				button(
 					content,
@@ -371,16 +467,17 @@ func settings() -> void:
 
 
 func binding_screen(k: String, note := "") -> void:
-	frame("binding", "INPUT    /    MOVEMENT", "Rebind " + k, settings)
-	label(content, "Press an unused letter or arrow key. Escape cancels.", MONO, 17, PALE, true)
+	frame("binding", "Movement keys", "Rebind " + k, settings)
+	label(content, "Press an unused letter or arrow key. Escape cancels.", SANS, 19, PALE, true)
 	if not note.is_empty():
-		label(content, note, ITALIC, 22, GOLD, true)
+		label(content, note, ITALIC, 24, GOLD, true)
 
 
 func slider(title_s: String, key: String, low: float, high: float, step: float, value_format := "%.2f") -> void:
 	var line := row(content, 16)
-	var l := label(line, title_s, MONO, 16)
-	l.custom_minimum_size.x = 235
+	var l := label(line, title_s, SANS, 19)
+	l.custom_minimum_size.x = 250
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var bar := HSlider.new()
 	bar.accessibility_name = title_s
 	bar.min_value = low
@@ -390,7 +487,9 @@ func slider(title_s: String, key: String, low: float, high: float, step: float, 
 	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.custom_minimum_size.y = 36
 	line.add_child(bar)
-	var val := label(line, value_format % bar.value, MONO, 14, GOLD)
+	var val := label(line, value_format % bar.value, SANS_BOLD, 17, GOLD)
+	val.custom_minimum_size.x = 64
+	val.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bar.value_changed.connect(
 		func(v):
 			val.text = value_format % v
@@ -442,15 +541,23 @@ func hint() -> void:
 	game.file.hints[hint_key] = level
 	game.checkpoint()
 	clear("hint")
-	fill(screen, Color("121918df"))
-	var col := stack(screen, 12)
-	bounds(col, .15, .20, .85, .95)
-	label(col, "HINT   %d / 3" % level, MONO, 15, GOLD)
-	label(col, lead_data[0], SERIF, 38, BONE, true)
+	veil(screen, .82)
+	var center := CenterContainer.new()
+	screen.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var panel := PanelContainer.new()
+	center.add_child(panel)
+	panel.add_theme_stylebox_override("panel", panel_box(PANEL, EDGE, 34))
+	panel.custom_minimum_size.x = 760
+	var col := stack(panel, 14)
+	kicker(col, "Hint   %d of 3" % level)
+	label(col, lead_data[0], SERIF, 36, BONE, true)
 	var advice: String = lead_data[level]
 	if level == 3:
 		advice = game.Guide.direct_step(hint_key, game.file, advice)
-	label(col, advice, SERIF, 26, PALE, true)
+	label(col, advice, SERIF, 25, PALE, true)
+	rule(col)
 	if level < 3:
 		button(col, "Show next hint" if level == 1 else "Give me the next step", hint)
 	if hint_origin in ["play", "pause", "notebook", "evidence"] and (tracking or game.guide_point(hint_key).is_finite()):
@@ -461,7 +568,7 @@ func hint() -> void:
 				tracking = not tracking
 				play()
 		)
-	button(col, "Back  [Esc]", leave_hint, true)
+	button(col, "Back", leave_hint, true)
 
 
 func leave_hint() -> void:
@@ -490,20 +597,25 @@ func leave_hint() -> void:
 func awakening() -> void:
 	clear("awakening")
 	var tint := fill(screen, Color("060808fe"))
-	var thoughts := stack(screen, 16)
+	var thoughts := stack(screen, 18)
 	bounds(thoughts, .14, .17, .86, .62)
 	var lines: Array[Label] = []
 	for line in game.Story.WAKING:
-		var thought := label(thoughts, line, ITALIC, 31, BONE, true)
+		var thought := label(thoughts, line, ITALIC, 32, BONE, true)
 		thought.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		thought.modulate.a = 0.
 		lines.append(thought)
-	var col := stack(screen, 7)
-	bounds(col, .065, .66, .575, .965)
-	var place := label(col, "Observation room 04", SERIF, 36)
-	var keys := label(col, "WASD   Move     E   Examine / use     V   Perspective\nTab   Notebook     I   Carried     H   Hint     Esc   Pause", MONO, 15, PALE)
+	var col := stack(screen, 12)
+	bounds(col, .045, .64, .62, .965)
+	var place := stack(col, 0)
+	kicker(place, "The ECHO Institute   ·   Listening ward")
+	label(place, "Observation room 04", SERIF, 38)
+	var keys := stack(col, 8)
+	key_hints(keys, [["W A S D", "Move"], ["E", "Examine / use"], ["V", "Camera"]])
+	key_hints(keys, [["Tab", "Notebook"], ["I", "Carried"], ["H", "Hint"], ["Esc", "Pause"]])
 	var stand := button(col, "Stand up", game.stand_up, true)
 	stand.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	stand.add_theme_font_size_override("font_size", 24)
 	for n: Control in [place, keys, stand]:
 		n.modulate.a = 0.
 	var waking := create_tween()
@@ -517,7 +629,7 @@ func awakening() -> void:
 
 
 func finale() -> void:
-	frame("finale", "ACCESSION 06 → 04    /    END OF SIDE A", "Borrowed hearing", title)
+	frame("finale", "Accession 06 → 04    /    End of side A", "Borrowed hearing", title)
 	paper_entry(content, "echo")
 	label(
 		content,
