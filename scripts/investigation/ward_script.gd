@@ -839,7 +839,7 @@ const ADVICE := {
 	"case": "Break that glass, then. Turn your face away when you do.",
 	"crowbar": "Mind the broken glass when you take the bar out.",
 	"lever": "There's always a gap at the edge of those doors. Get the flat end in and lean.",
-	"batteries": "My torch takes two of the big round cells, pet. So do the children's tape players.",
+	"batteries": "My torch takes two of the big round cells, pet. I've none in the office. Think where you've seen anything that runs on them.",
 	"combine": "Well, put them in. The cap on the end unscrews.",
 	"fuse": "Evan went for a spare fuse when it all went dark, and he never came back up. Find Evan and you'll find the fuse.",
 	"board": "Evan labels everything. Look for the board that says MAIN FUSE.",

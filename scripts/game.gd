@@ -375,7 +375,7 @@ func _input(event: InputEvent) -> void:
 			if file.carries("torch"):
 				player.torch.visible = not player.torch.visible
 			elif file.carries("dead_torch"):
-				ui.say("Click. Nothing. The batteries are flat: two big round cells, the kind a tape player takes.", 4)
+				ui.say("Click. Nothing. The batteries are flat: two big round cells. I've seen cells like that somewhere.", 4)
 			else:
 				ui.say("I have nothing to see by.", 3)
 		elif event.is_action_pressed("hint"):

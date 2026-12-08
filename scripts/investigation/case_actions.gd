@@ -200,7 +200,11 @@ func tape_player() -> void:
 	if game.file.stages.get("took_batteries"):
 		game.ui.say("The tape player is empty. I took its batteries.")
 		return
+	if not (game.file.carries("dead_torch") or game.file.carries("torch")):
+		game.ui.say("Two fat round batteries in the back of it. It's Mara's. I leave it where she'll look for it.", 5)
+		return
 	take("batteries")
+	game.ui.say("Two big round cells, like the torch takes. I'm sorry, Mara. I'll bring them back.", 5)
 	label_tape()
 
 
