@@ -67,7 +67,6 @@ func play() -> void:
 	objective.add_theme_constant_override("outline_size", 5)
 	objective.add_theme_color_override("font_outline_color", Color("101919"))
 	reticle = Reticle.new()
-	reticle.font = tracked(DISPLAY, 1)
 	screen.add_child(reticle)
 	bounds(reticle, .5, .5, .5, .5)
 	reticle.offset_left = -40

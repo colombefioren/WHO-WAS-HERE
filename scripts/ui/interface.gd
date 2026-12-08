@@ -173,7 +173,6 @@ func play() -> void:
 	# The aiming point. It opens into a ring over anything Paloma can handle, without
 	# saying what it is: the room has to be looked at to be understood.
 	reticle = Reticle.new()
-	reticle.font = tracked(DISPLAY, 1)
 	screen.add_child(reticle)
 	bounds(reticle, .5, .5, .5, .5)
 	reticle.offset_left = -40
