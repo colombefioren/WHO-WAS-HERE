@@ -431,14 +431,32 @@ func night_desk() -> void:
 	frost_wall(Vector3(west, 0, hatch.y), Vector3(west, 0, south))
 	frost_wall(Vector3(west, 0, north), Vector3(door.x, 0, north))
 	frost_wall(Vector3(door.y, 0, north), Vector3(east, 0, north))
-	# The booth door, shut and dead like the rest, with a filing cabinet behind it.
+	# The booth door stands open a crack: it swings in a hand's width and stops dead against
+	# the filing cabinet Bell pushed across it, which shows grey through the gap.
 	var leaf_x := (door.x + door.y) * .5
-	box(Vector3(leaf_x, 1.05, north), Vector3(door.y - door.x, 2.1, .06), "wainscot", true)
-	box(Vector3(leaf_x, 1.45, north - .035), Vector3(.32, .4, .01), "frosted")
-	box(Vector3(leaf_x + .34, 1.0, north - .05), Vector3(.04, .12, .04), "rail")
-	box(Vector3(leaf_x, 2.3, north), Vector3(door.y - door.x, .4, .06), "frosted")
-	box(Vector3(leaf_x, 2.1, north), Vector3(door.y - door.x + .06, .06, .1), "iron")
-	box(Vector3(leaf_x, .7, north + .35), Vector3(.5, 1.4, .6), "iron", true)
+	var leaf := door.y - door.x
+	var swing := .55
+	var hinge := Vector3(door.x, 0, north)
+	var along := Vector3(cos(swing), 0, sin(swing))
+	var outward := Vector3(sin(swing), 0, -cos(swing))
+	var turn := Vector3(0, -swing, 0)
+	box(hinge + along * leaf * .5 + Vector3.UP * 1.05, Vector3(leaf, 2.1, .05), "wainscot", true, turn)
+	box(hinge + along * leaf * .5 + outward * .03 + Vector3.UP * 1.45, Vector3(.32, .4, .01), "pane", false, turn)
+	box(hinge + along * (leaf - .1) + outward * .05 + Vector3.UP * 1.0, Vector3(.04, .12, .04), "rail", false, turn)
+	box(Vector3(leaf_x, 2.3, north), Vector3(leaf, .4, .06), "frosted")
+	box(Vector3(leaf_x, 2.1, north), Vector3(leaf + .06, .06, .1), "iron")
+	var edge := hinge + along * leaf
+	var stop := Vector3(edge.x + .16, 0, edge.z + .345)
+	box(stop + Vector3.UP * .78, Vector3(.6, 1.56, .68), "enamel", true)
+	for i in 3:
+		var y := .27 + i * .5
+		box(stop + Vector3(0, y, -.355), Vector3(.52, .44, .03), "rail")
+		box(stop + Vector3(0, y + .05, -.38), Vector3(.18, .05, .025), "black")
+		box(stop + Vector3(0, y + .14, -.375), Vector3(.2, .06, .02), "paper")
+	# Spill from the desk lamp catches the cabinet's face in the gap.
+	var spill := light(stop + Vector3(-.2, 1.7, -.75), Color("ffbf7a"), .55, 1.6, false)
+	spill.distance_fade_enabled = false
+	target("night_door", "Try the night office door", hinge + along * (leaf - .12) + outward * .14 + Vector3.UP * 1.05)
 	# The hatch: a sliding pane over a steel counter, open only at the tray slot.
 	var mid := (hatch.x + hatch.y) * .5
 	var width := hatch.y - hatch.x

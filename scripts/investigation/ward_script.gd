@@ -85,18 +85,28 @@ const TALKS := {
 			"say":
 			[
 				["", "The intercom crackles. A woman's voice, hoarse, very close to the speaker."],
-				["BELL", "Hello? Obs Four? I heard your door go. Is somebody in there?"]
+				["BELL", "Hello? Obs Four? I heard your door rattle. Paloma, is that you, pet?"]
 			],
-			"ask": [["Yes. I'm here. Who is that?", "name"], ["Please help me. I can't get out.", "name"]]
+			"ask": [["Yes. I'm here. Who is that?", "name"], ["Please help me. I don't know where I am.", "name"]]
 		},
 		"name":
 		{
 			"say":
 			[
-				["BELL", "Paloma? Is that you, love? Oh, thank God. It's June. June Bell, the night nurse."],
-				["PALOMA", "I don't know who that is. I don't know who I am. The band on the bed says Paloma."],
-				["BELL", "...You don't remember me? Three weeks I've sat with you."],
-				["BELL", "Right. All right. One thing at a time, pet. Ask me what you need to."]
+				["BELL", "It's June. June Bell, the night nurse. I've sat with you every night for three weeks."],
+				["PALOMA", "I don't remember you. I don't remember anything. The band on the bed says my name is Paloma."],
+				["BELL", "...Oh, pet. All right. Don't panic. We'll sort it out together, one thing at a time."]
+			],
+			"do": "spoke_to_bell",
+			"then": "stuck"
+		},
+		"stuck":
+		{
+			"say":
+			[
+				["PALOMA", "Can you come and get me? The door's locked."],
+				["BELL", "I can't, love. I'm stuck in the night office, across the hall in Records."],
+				["BELL", "When the bang came at two, I panicked. I shoved a filing cabinet across my door, then I fell over it. My ankle's broken. I can't stand, and I can't move the cabinet back."]
 			],
 			"then": "hub"
 		},
@@ -105,28 +115,28 @@ const TALKS := {
 			"say": [],
 			"ask":
 			[
+				["What bang? What happened?", "what"],
 				["Where am I?", "where"],
-				["What happened here?", "what"],
-				["Is anyone else alive?", "alive"],
+				["Is anyone else here?", "alive"],
 				["Why can't I remember anything?", "memory"],
 				["How do I get out of this room?", "out"]
 			]
-		},
-		"where":
-		{
-			"say":
-			[
-				["BELL", "The ward. The ECHO Institute, on the island. They teach children here, with a machine that copies what one person has learned into somebody else."],
-				["BELL", "You came three weeks ago to help with the lessons. You signed up for it. You were proud of it."]
-			],
-			"then": "hub"
 		},
 		"what":
 		{
 			"say":
 			[
-				["BELL", "At two in the morning there was a bang from the north wing. The power died and every door in the place locked itself. Lockdown."],
-				["BELL", "I heard people shouting, then nothing. I'm shut in the night office in Records. I came down hard on my ankle. I think it's broken."]
+				["BELL", "Something in the north wing, where the doctors work. A bang like a door slamming, only huge. The power died, and every door in the ward locked itself."],
+				["BELL", "I heard shouting from up there. Then nothing at all."]
+			],
+			"then": "hub"
+		},
+		"where":
+		{
+			"say":
+			[
+				["BELL", "The ECHO Institute, on the island. A ward for children. They teach them here with a machine that copies what one person has learned into somebody else."],
+				["BELL", "You came three weeks ago to help with the lessons. You were proud of it."]
 			],
 			"then": "hub"
 		},
@@ -134,8 +144,13 @@ const TALKS := {
 		{
 			"say":
 			[
-				["BELL", "I don't know. The telephone's dead and the big radio needs the mains. You're the first voice I've heard since half past two."]
+				["BELL", "Dr Okafor and the Director were working late in the north wing. Tom Rook, the orderly, was on his rounds. Evan Price, the engineer, went to see to the fuses. Helen Lund was in the archive."],
+				["BELL", "Not one of them has answered me since two."],
+				["PALOMA", "And the children?"],
+				["BELL", "Safe. They were all moved to the quiet room before the storm. Q-12, in the middle of the island: no windows, one steel shutter."],
+				["BELL", "Mara too. She's the little one in bed six. Eleven, and never stops humming. She's taken a real shine to you, pet."]
 			],
+			"do": "named_people",
 			"then": "hub"
 		},
 		"memory":
@@ -153,7 +168,7 @@ const TALKS := {
 			"say":
 			[
 				["BELL", "Every door has a manual release beside it, behind a red cover. Four screws. Find something thin and flat to turn them, then pull the handle."],
-				["BELL", "Then come to me. The night office is in Records: across the hall, on the right. Come quick."]
+				["BELL", "Then come to me. Records is across the hall, the doorway on the right. Look for the lamp in the glass booth."]
 			],
 			"do": "heard_bell"
 		},
@@ -166,16 +181,17 @@ const TALKS := {
 			[
 				["", "Behind the frosted glass, a shadow leans toward the hatch. The pane slides up a hand's width. Lamp light, and the smell of antiseptic."],
 				["BELL", "Paloma! You got out. Let me look at you..."],
+				["", "A woman of sixty or so, in a navy cardigan over her uniform, grey hair coming loose from its pins. Her right foot is propped on a box, bound up in a pillowcase."],
 				["BELL", "Oh, pet. You've still got the tape on your temples."]
 			],
-			"ask": [["Open the door, June.", "door"], ["Are you badly hurt?", "door"]]
+			"ask": [["Let me get you out of there.", "door"], ["How bad is your ankle?", "door"]]
 		},
 		"door":
 		{
 			"say":
 			[
-				["BELL", "I can't open it. When the shouting started I pushed the filing cabinet across the door, and now I can't shift it back with this ankle."],
-				["BELL", "The lock's dead anyway, like all the others. Nothing opens properly until the power's back."]
+				["BELL", "Don't bother with the door, I've tried. The cabinet's jammed right across it, and I can't put any weight on this foot to shift it."],
+				["BELL", "The lock's dead anyway, like every lock in the ward. Nothing opens properly until the power's back."]
 			],
 			"then": "plan"
 		},

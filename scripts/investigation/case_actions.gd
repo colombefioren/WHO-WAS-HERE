@@ -50,6 +50,9 @@ func interact(id: String) -> void:
 	if id == "hatch":
 		game.ui.talk("hatch", "again" if game.file.stages.get("met_bell") else "open")
 		return
+	if id == "night_door":
+		night_door()
+		return
 	if id == "specimen" and not game.file.stages.get("rinsed"):
 		game.ui.say("The salt has glued the linen shut. The rainwater rinse is on the west table by the door.")
 		return
@@ -142,6 +145,15 @@ func call_bell() -> void:
 	s["bell_calling"] = true
 	game.ring_intercom(true)
 	game.ui.later("The intercom by the door is buzzing. Someone is calling.")
+
+
+## Bell's own door, open a crack and stopped dead by the cabinet she pushed across it.
+func night_door() -> void:
+	game.sound.located("latch", game.ward.targets["night_door"].pos, "Effects", -10)
+	if game.file.stages.get("met_bell"):
+		game.ui.say("I push again. Two inches, then the cabinet. June's right: from out here I can't shift it, and she can't stand.", 6)
+	else:
+		game.ui.say("The door gives two inches and stops dead. Through the gap: the grey side of a steel filing cabinet, jammed across it from inside.", 6)
 
 
 ## Whether Paloma can see in the relay: the generator lights it, or her torch is on.
@@ -277,8 +289,13 @@ func holds(condition: String) -> bool:
 ## What a conversation beat changes in the game.
 func effect(id: String) -> void:
 	match id:
+		"spoke_to_bell":
+			game.file.stages["spoke_to_bell"] = true
+		"named_people":
+			game.file.stages["named_people"] = true
 		"heard_bell":
 			game.file.stages["bell_heard"] = true
+			game.file.stages["spoke_to_bell"] = true
 			game.ring_intercom(false)
 		"give_radio":
 			game.file.carry("radio")
