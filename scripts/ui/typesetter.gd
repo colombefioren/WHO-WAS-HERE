@@ -3,8 +3,8 @@ extends CanvasLayer
 ##
 ## Words the player reads at length are set in Crimson Text, labels, buttons and prompts in
 ## Barlow, and the ward's own typed records in Special Elite. Screens sit on worn steel
-## plates, records and cards are sheets of paper, and whatever the player points at gets a
-## stroke of amber ink behind it.
+## plates, records and cards are sheets of paper, and whatever the player points at warms
+## to amber.
 const SERIF = preload("res://assets/fonts/CrimsonText-Regular.ttf")
 const ITALIC = preload("res://assets/fonts/CrimsonText-Italic.ttf")
 const SANS = preload("res://assets/fonts/Barlow-Medium.ttf")
@@ -14,11 +14,10 @@ const TYPEWRITER = preload("res://assets/fonts/SpecialElite-Regular.ttf")
 ## The game's name on the title screen, in old institutional print.
 const WORDMARK = preload("res://assets/fonts/IMFellEnglish-Regular.ttf")
 const VEIL = preload("res://shaders/veil.gdshader")
-## The materials screens are made of: worn steel plate, ward paper, a stroke of amber ink
-## behind whatever is pointed at, masking tape for names, and a fade to black.
+## The materials screens are made of: worn steel plate, ward paper, masking tape for names,
+## and a fade to black.
 const PLATE = preload("res://assets/ui/panel.png")
 const SHEET = preload("res://assets/ui/paper.png")
-const BRUSH = preload("res://assets/ui/brush.png")
 const TAPE = preload("res://assets/ui/tape.png")
 const SHADE = preload("res://assets/ui/shade.png")
 const Graphic = preload("res://scripts/ui/print_graphic.gd")
@@ -194,28 +193,29 @@ func button(parent: Control, value: String, fn: Callable, primary := false) -> B
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.custom_minimum_size.y = 42
 	b.add_theme_font_override("font", button_font)
-	b.add_theme_font_size_override("font_size", 24)
+	b.add_theme_font_size_override("font_size", 21)
+	# Nothing is drawn behind a button: pointed at, its words warm to amber, and the chosen
+	# one of a list, such as the open tab, is underlined.
 	for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
-		var lit: bool = state != "normal" and state != "disabled"
 		var box: StyleBox
-		if lit:
-			var ink := StyleBoxTexture.new()
-			ink.texture = BRUSH
-			ink.texture_margin_left = 60
-			ink.texture_margin_right = 60
-			ink.modulate_color = Color(1, 1, 1, .8 if state == "focus" else 1.)
-			box = ink
+		if state in ["pressed", "hover_pressed"]:
+			var line := StyleBoxFlat.new()
+			line.bg_color = Color.TRANSPARENT
+			line.border_color = Color(GOLD, .85)
+			line.border_width_bottom = 2
+			box = line
 		else:
 			box = StyleBoxEmpty.new()
-		box.content_margin_left = 18
-		box.content_margin_right = 18
+		box.content_margin_left = 12
+		box.content_margin_right = 12
 		box.content_margin_top = 4
 		box.content_margin_bottom = 4
 		b.add_theme_stylebox_override(state, box)
-	b.add_theme_color_override("font_color", GOLD if primary else Color("d5d8cf"))
+	b.add_theme_color_override("font_color", Color("e9c48f") if primary else Color("c9cdc2"))
 	b.add_theme_color_override("font_disabled_color", DIM)
-	for state in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		b.add_theme_color_override(state, BONE)
+	for state in ["font_hover_color", "font_focus_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(state, Color("ffcf8a"))
+	b.add_theme_color_override("font_pressed_color", BONE)
 	b.mouse_entered.connect(func(): b.grab_focus())
 	parent.add_child(b)
 	b.pressed.connect(fn)
@@ -227,9 +227,9 @@ func button(parent: Control, value: String, fn: Callable, primary := false) -> B
 func card_button(card: Control, fn: Callable) -> Button:
 	var b := button(card, "", fn)
 	var ring := StyleBoxFlat.new()
-	ring.bg_color = Color("e3a85f1c")
-	ring.border_color = GOLD
-	ring.set_border_width_all(3)
+	ring.bg_color = Color("e3a85f10")
+	ring.border_color = Color(GOLD, .7)
+	ring.set_border_width_all(2)
 	ring.set_corner_radius_all(4)
 	for state in ["hover", "pressed", "hover_pressed", "focus"]:
 		b.add_theme_stylebox_override(state, ring)
@@ -243,25 +243,24 @@ func select(b: Button, chosen: bool) -> void:
 	b.add_theme_color_override("font_pressed_color", BONE)
 
 
-## A keyboard key drawn as a little cap, as in the prompts of most games.
+## A keyboard key drawn as a small dark cap with a fine light rim.
 func keycap(parent: Control, key: String) -> PanelContainer:
 	var cap := PanelContainer.new()
 	parent.add_child(cap)
 	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color("efe9dc1f")
-	s.border_color = Color("efe9dc66")
+	s.bg_color = Color("0a1010d8")
+	s.border_color = Color("efe9dc4a")
 	s.set_border_width_all(1)
-	s.border_width_bottom = 2
-	s.set_corner_radius_all(5)
-	s.content_margin_left = 7
-	s.content_margin_right = 7
+	s.set_corner_radius_all(4)
+	s.content_margin_left = 6
+	s.content_margin_right = 6
 	s.content_margin_top = 0
-	s.content_margin_bottom = 1
+	s.content_margin_bottom = 0
 	cap.add_theme_stylebox_override("panel", s)
-	cap.custom_minimum_size = Vector2(27, 27)
+	cap.custom_minimum_size = Vector2(22, 22)
 	cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var letter := label(cap, key, SANS_BOLD, 14, BONE)
+	var letter := label(cap, key, tracked(DISPLAY, 1), 14, Color("dcd8cc"))
 	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return cap
@@ -277,7 +276,7 @@ func key_hints(parent: Control, pairs: Array, tint := PALE) -> HBoxContainer:
 			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			line.add_child(gap)
 		keycap(line, pairs[i][0])
-		var what := label(line, pairs[i][1], SANS, 16, tint)
+		var what := label(line, pairs[i][1], tracked(DISPLAY, 1), 16, tint)
 		what.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return line
 

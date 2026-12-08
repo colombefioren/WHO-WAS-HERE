@@ -2,7 +2,6 @@
 
     panel.png    a dark enamelled steel plate, grained and worn at the edges, for screens
     paper.png    a sheet of aged ward paper with fibres and foxing, for cards and records
-    brush.png    a dry stroke of amber ink, laid behind whatever the player points at
     tape.png     a torn strip of masking tape, for names written on it in marker
     shade.png    a soft black fade, for the strip dialogue sits on at the foot of the screen
 
@@ -91,25 +90,6 @@ def paper():
     save(np.dstack([rgb, alpha]), "paper.png", (256, 256))
 
 
-def brush():
-    w, h = 1024, 160
-    stroke = np.zeros((h, w), np.float32)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    t = xx / w
-    centre = h * .5 + np.sin(t * 5.2) * 6
-    thick = h * .47 * (1 - (2 * t - 1) ** 8) * (.9 + .1 * np.sin(t * 9))
-    body = np.clip(1 - (np.abs(yy - centre) / np.maximum(thick, 1)) ** 3, 0, 1)
-    # Bristles drag the ink into streaks, and the end of the stroke runs dry.
-    streaks = noise(w, h, 0, 21)
-    streaks = np.asarray(Image.fromarray(((streaks * 50) + 128).clip(0, 255).astype(np.uint8)).resize((w // 32, h), Image.BILINEAR).resize((w, h), Image.BICUBIC), np.float32)
-    streaks = (streaks - 128) / 50
-    dry = np.clip(1.25 - t * .9 + streaks * .35, 0, 1)
-    stroke = np.clip(body * 2.2, 0, 1) * np.clip(.75 + streaks * .3, 0, 1) * dry
-    stroke = np.clip((stroke - .2) * 1.6, 0, 1)
-    rgb = np.ones((h, w, 3), np.float32) * np.array([227, 168, 95], np.float32)
-    save(np.dstack([rgb, stroke * 105]), "brush.png", (512, 80))
-
-
 def tape():
     w, h = 512, 96
     rgb = np.ones((h, w, 3), np.float32) * np.array([222, 205, 160], np.float32)
@@ -135,6 +115,6 @@ def shade():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for draw in (panel, paper, brush, tape, shade):
+    for draw in (panel, paper, tape, shade):
         draw()
         print("drew", draw.__name__)
