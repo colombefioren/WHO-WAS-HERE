@@ -284,6 +284,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and running:
 		player.aim(event.relative)
 		return
+	if ui.mode == "awakening" and event.is_pressed() and not event.is_echo():
+		ui.hurry_awakening()
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	if event.is_action_pressed("pause"):

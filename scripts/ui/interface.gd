@@ -2,6 +2,8 @@ extends "res://scripts/ui/glass_benches.gd"
 var hint_origin := "play"
 var hint_key := "band"
 var tracking := false
+## The opening card and waking thoughts fading in, which any key or click hurries along.
+var waking: Tween
 ## The goal card at the top left, and the goal it last showed, so it is rebuilt only on a change.
 var goal_card: VBoxContainer
 var shown_goal := {}
@@ -694,7 +696,7 @@ func awakening() -> void:
 	stand.add_theme_font_size_override("font_size", 24)
 	for n: Control in [place, keys, stand]:
 		n.modulate.a = 0.
-	var waking := create_tween()
+	waking = create_tween()
 	waking.tween_property(opening, "modulate:a", 1., 1.)
 	waking.tween_interval(3.)
 	waking.tween_property(opening, "modulate:a", 0., .8)
@@ -706,6 +708,12 @@ func awakening() -> void:
 	for n: Control in [place, keys, stand]:
 		waking.parallel().tween_property(n, "modulate:a", 1., 1.2)
 	waking.tween_callback(stand.grab_focus)
+
+
+## Plays the rest of the waking quickly, for a player who has read it before.
+func hurry_awakening() -> void:
+	if is_instance_valid(waking) and waking.is_running():
+		waking.set_speed_scale(6.)
 
 
 func finale() -> void:
