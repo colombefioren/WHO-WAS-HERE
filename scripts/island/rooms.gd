@@ -381,6 +381,7 @@ func landing(state: Dictionary) -> void:
 	box(Vector3(0, .37, -3.92), Vector3(3.0, .14, .63), "wood", true)
 	prop(VISITOR, Vector3(.15, 0, -3.87), 0.)
 	target("passenger", "Reach for her hand", Vector3(.1, 1.23, -2.88))
+	small_passenger(Vector3(-1.35, .02, -4.9))
 	light(Vector3(.5, 2.4, -3), Color("e9c3a0"), 2., 6.)
 
 
@@ -431,33 +432,32 @@ func paper_star(p: Vector3) -> void:
 	target("star", GUIDE.records.star[0], p + Vector3(0, .05, 0))
 
 
-## Mara, waiting at the bow in the oilskin the woman put on her: a small seated figure
-## with the hood up, turned to watch the island.
+## Mara, waiting at the bow in the oilskin the woman put on her: a small figure standing at
+## the rail, turned to watch for whoever she is waiting for.
 func small_passenger(p: Vector3) -> void:
-	var child: Node3D = VISITOR.instantiate()
+	var child := preload("res://scripts/player/paloma_model.gd").new()
 	add_child(child)
 	child.position = p
-	child.scale = Vector3.ONE * .66
-	var red := StandardMaterial3D.new()
-	red.albedo_color = Color("8c1f16")
-	red.roughness = .32
-	red.clearcoat_enabled = true
-	red.clearcoat = .6
-	var coat := MeshInstance3D.new()
-	var cloth := CylinderMesh.new()
-	cloth.top_radius = .13
-	cloth.bottom_radius = .27
-	cloth.height = .62
-	coat.mesh = cloth
-	coat.material_override = red
-	coat.position = p + Vector3(0, .62, .02)
-	add_child(coat)
-	var hood := MeshInstance3D.new()
-	var dome := SphereMesh.new()
-	dome.radius = .115
-	dome.height = .25
-	hood.mesh = dome
-	hood.material_override = red
-	hood.position = p + Vector3(0, 1.0, .0)
-	add_child(hood)
-	target("mara_boat", GUIDE.records.mara_boat[0], p + Vector3(0, .95, .3))
+	child.scale = Vector3.ONE * .7
+	child.rotation.y = PI * .85
+	child.pose(.3, 0., false, true)
+	for mesh: MeshInstance3D in child.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.get_surface_override_material_count():
+			var worn := mesh.get_active_material(i) as StandardMaterial3D
+			if worn == null:
+				continue
+			var oilskin := worn.duplicate() as StandardMaterial3D
+			if worn.albedo_texture == preload("res://assets/models/paloma_ward_issue.jpg"):
+				# Red rain trousers painted on the body; skin and hair keep their colour.
+				oilskin.albedo_texture = preload("res://assets/models/mara_oilskin.jpg")
+			elif worn.resource_name == "Observation cotton":
+				# The tunic becomes the woman's oilskin coat, glossy with rain.
+				oilskin.albedo_texture = null
+				oilskin.albedo_color = Color("8f2318")
+			else:
+				continue
+			oilskin.roughness = .3
+			oilskin.clearcoat_enabled = true
+			oilskin.clearcoat = .6
+			mesh.set_surface_override_material(i, oilskin)
+	target("mara_boat", GUIDE.records.mara_boat[0], p + Vector3(0, .95, 0))
