@@ -254,6 +254,7 @@ func sounding_house() -> void:
 		sign3(names[i], Vector3(x, 2.56, -3.91), 0, .0028)
 	rod(Vector3(1.5, 2.45, -3.9), Vector3(4.8, 2.45, -3.9), .06, "iron")
 	target("weights", "Work the counterweights", Vector3(3.0, 1.26, -3.77))
+	chalk_marks(Vector3(-.95, .62, -7.82))
 	sign3("SOUNDINGS   /   3", Vector3(-3.65, 2.5, -1.65), 0, .004)
 
 
@@ -282,6 +283,7 @@ func night_office() -> void:
 	paper("manual", 3.9, -6.75)
 	binders(3.30, -6.91, .96, 4)
 	sign3("NIGHT OFFICE", Vector3(-3.85, 2.48, .34), 0, .004)
+	paper_star(Vector3(-3.55, .02, 4.55))
 
 
 func seated_mother(p: Vector3) -> void:
@@ -393,3 +395,69 @@ func refresh(state: Dictionary) -> void:
 			living_chair.position.y = .08
 	if is_instance_valid(feed_lamp):
 		feed_lamp.material_override = mats["go"] if state.get("lift") else mats["stop"]
+
+
+## Mara's trail across the island: what a child leaves for the one person she expects to
+## follow her. Chalk at her own height by the north gate: an arrow, a little boat, an M.
+func chalk_marks(p: Vector3) -> void:
+	var chalk := Label3D.new()
+	chalk.text = "→\n\\___/\nM"
+	chalk.font_size = 64
+	chalk.line_spacing = -18
+	chalk.pixel_size = .0026
+	chalk.modulate = Color(.93, .93, .88, .82)
+	chalk.outline_size = 0
+	chalk.shaded = true
+	chalk.double_sided = false
+	chalk.position = p
+	add_child(chalk)
+	target("chalk", GUIDE.records.chalk[0], p)
+
+
+## A paper star dropped where a child crawled under a desk to fold it.
+func paper_star(p: Vector3) -> void:
+	var star := MeshInstance3D.new()
+	var prism := PrismMesh.new()
+	prism.size = Vector3(.09, .035, .09)
+	star.mesh = prism
+	star.material_override = mats["paper"]
+	star.position = p
+	star.rotation = Vector3(PI * .5, .4, 0)
+	add_child(star)
+	var second := star.duplicate()
+	second.rotation = Vector3(PI * .5, .4 + PI, 0)
+	second.position = p + Vector3(0, .004, 0)
+	add_child(second)
+	target("star", GUIDE.records.star[0], p + Vector3(0, .05, 0))
+
+
+## Mara, waiting at the bow in the oilskin the woman put on her: a small seated figure
+## with the hood up, turned to watch the island.
+func small_passenger(p: Vector3) -> void:
+	var child: Node3D = VISITOR.instantiate()
+	add_child(child)
+	child.position = p
+	child.scale = Vector3.ONE * .66
+	var red := StandardMaterial3D.new()
+	red.albedo_color = Color("8c1f16")
+	red.roughness = .32
+	red.clearcoat_enabled = true
+	red.clearcoat = .6
+	var coat := MeshInstance3D.new()
+	var cloth := CylinderMesh.new()
+	cloth.top_radius = .13
+	cloth.bottom_radius = .27
+	cloth.height = .62
+	coat.mesh = cloth
+	coat.material_override = red
+	coat.position = p + Vector3(0, .62, .02)
+	add_child(coat)
+	var hood := MeshInstance3D.new()
+	var dome := SphereMesh.new()
+	dome.radius = .115
+	dome.height = .25
+	hood.mesh = dome
+	hood.material_override = red
+	hood.position = p + Vector3(0, 1.0, .0)
+	add_child(hood)
+	target("mara_boat", GUIDE.records.mara_boat[0], p + Vector3(0, .95, .3))

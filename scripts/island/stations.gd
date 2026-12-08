@@ -126,7 +126,7 @@ func mother() -> void:
 						ui
 						. message(
 							"One hand free",
-							"She loosens her grip one finger at a time. “You paid for that photograph yourself,” she says, nodding at the wet pocket of her coat. “You were so pleased with the change.” The lift under the chair has no power."
+							"She loosens her grip one finger at a time. “You paid for that photograph yourself,” she says, nodding at the wet pocket of her coat. “You were so pleased with the change.”\n\nThen, more quietly: “A little girl came through here before you. Humming. She sat with me so I wouldn’t sleep. I put my oilskin on her and sent her down to the launch to wait for the boat.” Mara.\n\nThe lift under the chair has no power."
 						)
 					)
 			)
