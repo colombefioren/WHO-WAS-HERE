@@ -270,8 +270,10 @@ func combine(first: String, second: String) -> void:
 
 
 ## A condition from a conversation: seen:<record>, has:<object> or stage:<flag>,
-## or any of them after "!" to mean the opposite.
+## or any of them after "!" to mean the opposite. Conditions joined by "&" must all hold.
 func holds(condition: String) -> bool:
+	if "&" in condition:
+		return Array(condition.split("&")).all(holds)
 	if condition.begins_with("!"):
 		return not holds(condition.substr(1))
 	var kind := condition.get_slice(":", 0)

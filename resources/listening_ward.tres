@@ -248,14 +248,14 @@ leads = {
   "testimony": [
     "Show Bell the record that breaks her story.",
     "Bell says she walked Mara into Q–12 at six o'clock. The shutter roll says Q–12 was sealed at 17:40 and never lifted again.",
-    "Press R to talk to Bell. Go to her statement about six o'clock, then present the record that proves it false.",
-    "Press R, then Go on. Choose Next statement until she says she walked Mara down at six. Choose Present a record, then Q–12 shutter roll."
+    "Press R and ask Bell to tell you again what happened to Mara. Go to her statement about six o'clock, then present the record that proves it false.",
+    "Press R, choose June, tell me again what happened to Mara, then Go on. Choose Next statement until she says she walked Mara down at six. Choose Present a record against it, then Q–12 shutter roll."
   ],
   "testimony_tape": [
     "Show Bell the record that proves Mara was awake.",
     "Bell now says Mara was fast asleep in her own bed by six. Mara's tape recorded her at a quarter past six.",
-    "Press R to talk to Bell. Go to her statement about Mara being asleep, then present the record that proves it false.",
-    "Press R, then Go on. Choose Next statement until she says Mara was fast asleep by six. Choose Present a record, then Mara’s tape · 18:15."
+    "Press R and ask Bell to tell you again what happened to Mara. Go to her statement about Mara being asleep, then present the record that proves it false.",
+    "Press R, choose June, tell me again what happened to Mara, then Go on. Choose Next statement until she says Mara was fast asleep by six. Choose Present a record against it, then Mara’s tape · 18:15."
   ],
   "okafor": [
     "Find a staff card for the archive door.",

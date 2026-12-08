@@ -115,6 +115,9 @@ static func people(file) -> Array:
 		var where := "Missing · June says she is safe in Q-12"
 		if named:
 			mara.append("June says she's the little one in bed six: eleven, always humming, and fond of me.")
+		if s.get("learned_mara"):
+			mara.append("Play her a tune once and she hums it back perfectly. June says that's why the Institute brought her here.")
+			mara.append("She followed me about from the day I arrived.")
 		if "mara_bed" in e:
 			mara.append("Hers is the only bed in Residence that was slept in. The blanket is thrown back, as if she got up in a hurry.")
 		if drawn:
@@ -154,7 +157,7 @@ static func people(file) -> Array:
 			tom.append("He carried the little ones to breakfast on his back, every morning.")
 			tom.append("June found him when the bang came and covered him, then ran back and barricaded her door.")
 		found.append(person("Tom Rook", "Orderly", "Dead · in the hall" if "rook" in e else "Not answering since two", tom, "tom" if drawn else ""))
-	if named or "price" in e or "price_note" in e:
+	if named or "price" in e or "price_note" in e or s.get("learned_price"):
 		var evan := []
 		if named:
 			evan.append("June says he went to see to the fuses when the power failed.")
@@ -162,6 +165,8 @@ static func people(file) -> Array:
 			evan.append("His note on the relay table says he went to fetch a spare fuse.")
 		if "price" in e:
 			evan.append("He died in the relay with the spare fuse still in his hand.")
+		if s.get("learned_price"):
+			evan.append("Forty years on boats before he came here. He told June he'd be ten minutes.")
 		if "shutter" in e:
 			evan.append("He checked the Q-12 seal at six, at handover. It was intact.")
 		found.append(person("Evan Price", "Maintenance engineer", "Dead · in the coastal relay" if "price" in e else "Not answering since two", evan, "price"))
@@ -171,24 +176,31 @@ static func people(file) -> Array:
 			okafor.append("June says he was working late in the north wing.")
 		if drawn:
 			okafor.append("Mara drew him as \"Dr O\": big headphones, black eyes, a storm cloud over his head.")
+		if s.get("learned_okafor"):
+			okafor.append("June says the children don't like him. She told Mara not to let him see her drawing.")
 		if s.get("confessed"):
 			okafor.append("He took Mara from her bed at 18:30 for a \"listening lesson\", and had June sign the slip blank.")
 		if "okafor" in e:
 			okafor.append("The gallery's safety shutter came down on him on his way back out.")
 		found.append(person("Dr S. Okafor", "Ran the listening studies", "Dead · in the walking gallery" if "okafor" in e else "In the north wing, June thinks", okafor, "okafor" if drawn else ""))
-	if named or "lund" in e:
+	if named or "lund" in e or s.get("learned_lund"):
 		var helen := []
 		if named:
 			helen.append("June says she was in the archive.")
 		if "lund" in e:
 			helen.append("She sat down against the archive wall and never got up. Her belt held the keys to the accession drawers.")
+		if s.get("learned_lund"):
+			helen.append("She kept every child's tapes in drawers filed by bed number, and brought June magazines from the mainland.")
 		found.append(person("Helen Lund", "Archivist", "Dead · in the archive" if "lund" in e else "Not answering since two", helen, "lund"))
-	if named or "chart" in e:
+	if named or "chart" in e or s.get("learned_director"):
 		var director := []
 		if named:
 			director.append("June says he was working late in the north wing with Dr Okafor.")
 		if "chart" in e:
 			director.append("My chart says I had a session with him at 02:00. Nothing was written after it.")
+		if s.get("learned_director"):
+			director.append("Nobody uses his name. He built the machine they teach the children with.")
+			director.append("He hardly ever came down to the ward. Last night he wrote me in for two o'clock, and then the bang came.")
 		found.append(person("The Director", "Runs the Institute", "Unknown · nobody has heard from him", director, "director"))
 	return found
 
@@ -448,15 +460,108 @@ const TALKS := {
 		"open":
 		{
 			"say": [["", "Static, then the click of her handset."], ["BELL", "I'm here, pet. What do you need?"]],
-			"ask": [["What should I do next?", "advice"], ["Over and out.", "bye"]]
+			"then": "hub"
+		},
+		# Each question about a person appears once Paloma has a reason to ask it, and goes
+		# away once Bell has answered: what she said is kept on that person's notebook page.
+		"hub":
+		{
+			"say": [],
+			"ask":
+			[
+				["June, tell me again what happened to Mara.", "mara", "stage:power_call&!stage:confessed"],
+				["Tell me about Mara.", "who_mara", "!stage:learned_mara&!stage:confessed"],
+				["Who is Inez?", "who_inez", "seen:inez_bed&!stage:learned_inez"],
+				["Who was the man under the sheet in the hall?", "who_tom", "seen:rook&!stage:learned_tom"],
+				["Who was the man in the relay?", "who_price", "seen:price&!stage:learned_price"],
+				["Who is Dr Okafor?", "who_okafor", "seen:drawings&!stage:learned_okafor"],
+				["Who is the Director?", "who_director", "seen:chart&!stage:learned_director"],
+				["Who was the woman in the archive?", "who_lund", "seen:lund&!stage:learned_lund"],
+				["What should I do next?", "advice"],
+				["Over and out.", "bye"]
+			]
 		},
 		"mara":
 		{
-			"say": [["", "Static, then the click of her handset."], ["BELL", "Mara again? ...Go on, then. Ask me whatever you want."]],
+			"say": [["BELL", "Mara again? ...Go on, then. Ask me whatever you want."]],
 			"testify": true
 		},
-		"advice": {"say": [["BELL", "{advice}"]], "then": "open_again"},
-		"open_again": {"say": [], "ask": [["Over and out.", "bye"]]},
+		"who_mara":
+		{
+			"say":
+			[
+				["BELL", "Mara Vance. Eleven years old, bed six, by the window. She came over from the mainland last spring."],
+				["BELL", "Play her a tune once and she'll hum it back to you perfect. That's why the Institute wanted her. She tapes the sea every night and hums along to the pipes knocking."],
+				["BELL", "She took to you the minute you arrived, pet. Followed you about like a duckling. She's safe in Q-12 with the others, don't you fret."]
+			],
+			"do": "learn:mara",
+			"then": "hub"
+		},
+		"who_inez":
+		{
+			"say":
+			[
+				["BELL", "Inez Ruiz. Ten. Bed nine. Serious as a judge, that one."],
+				["BELL", "She can tell two ferns apart at a glance when you or I would swear they were the same. She presses every one she finds and photographs it in the glasshouse."],
+				["BELL", "She went down to Q-12 with the others before the storm."]
+			],
+			"do": "learn:inez",
+			"then": "hub"
+		},
+		"who_tom":
+		{
+			"say":
+			[
+				["BELL", "Tom Rook. The orderly. He carried the little ones to breakfast on his back, every morning."],
+				["BELL", "When the bang came I ran out into the hall, and he was already lying there. I pulled the sheet over him. I couldn't leave him looking at the ceiling like that."],
+				["BELL", "Then I ran back in here and dragged the cabinet across the door. That's when I fell."]
+			],
+			"do": "learn:tom",
+			"then": "hub"
+		},
+		"who_price":
+		{
+			"say":
+			[
+				["BELL", "In the relay? That'll be Evan. Evan Price, our engineer. Forty years on boats before he came here."],
+				["BELL", "He went down for a spare fuse when the lights went. Said he'd be ten minutes."],
+				["", "The channel stays open. I can hear her breathing."],
+				["BELL", "...Oh, Evan."]
+			],
+			"do": "learn:price",
+			"then": "hub"
+		},
+		"who_okafor":
+		{
+			"say":
+			[
+				["BELL", "Dr Okafor runs the listening studies, up in the north wing. Always in those big headphones."],
+				["BELL", "The children don't much like him. Mara drew him with a storm cloud over his head. She showed me, and I told her not to let him see it."]
+			],
+			"do": "learn:okafor",
+			"then": "hub"
+		},
+		"who_director":
+		{
+			"say":
+			[
+				["BELL", "Nobody here uses his name, pet. He's just the Director. He built the machine they teach the children with."],
+				["BELL", "He hardly ever comes down to the ward. Last night he wrote you in for two o'clock. Then the bang came."]
+			],
+			"do": "learn:director",
+			"then": "hub"
+		},
+		"who_lund":
+		{
+			"say":
+			[
+				["BELL", "Helen. Helen Lund, the archivist. She keeps every child's tapes in her drawers, filed by bed number."],
+				["BELL", "She used to bring me magazines back from the mainland. ...Oh, Helen."]
+			],
+			"do": "learn:lund",
+			"then": "hub"
+		},
+		"advice": {"say": [["BELL", "{advice}"]], "then": "hub"},
 		"bye": {"say": [["BELL", "Mind how you go."]]},
 	},
 }
