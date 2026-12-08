@@ -30,6 +30,13 @@ var key_strip: HBoxContainer
 var strip_keys: Array = []
 ## The widest a caption grows before its words wrap.
 const CAPTION_WIDTH := 760.
+## Words passing over the walkie-talkie while Paloma explores. The first line is the one on
+## screen; it stays queued until its time is up, so opening a screen never loses it.
+var radio_queue: Array = []
+var radio_box: PanelContainer
+var radio_who: Label
+var radio_words: Label
+var radio_time := 0.
 
 
 func title() -> void:
@@ -178,6 +185,14 @@ func play() -> void:
 	caption = label(caption_box, "", ITALIC, 27, BONE, true)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption_box.hide()
+	radio_box = PanelContainer.new()
+	screen.add_child(radio_box)
+	bounds(radio_box, .028, .27, .4, .27)
+	radio_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var radio_lines := stack(radio_box, 4)
+	radio_who = kicker(radio_lines, "")
+	radio_words = label(radio_lines, "", SERIF, 24, BONE, true)
+	radio_box.hide()
 	prompt_pill = pill(0, .8, 1, .87)
 	var act := row(prompt_pill, 10)
 	keycap(act, "E")
@@ -318,6 +333,14 @@ func hud(dt: float, id: String, status: String) -> void:
 			act = act + "  ·  look closer" if assist else "Inspect"
 		prompt.text = act if assist else ""
 		prompt.visible = assist
+	if not radio_queue.is_empty():
+		if not radio_box.visible:
+			show_radio_line()
+		else:
+			radio_time -= dt
+			if radio_time <= 0:
+				radio_queue.pop_front()
+				show_radio_line()
 	message_time -= dt
 	save_time -= dt
 	if message_time <= 0 and caption_box.visible:
@@ -325,6 +348,34 @@ func hud(dt: float, id: String, status: String) -> void:
 		caption_box.hide()
 	if save_time <= 0:
 		save_label.text = ""
+
+
+## Queues an exchange over the walkie-talkie. It plays while Paloma keeps exploring.
+func radio(lines: Array) -> void:
+	radio_queue.append_array(lines)
+
+
+## Puts the next walkie-talkie line on screen, edged in the colour of whoever speaks, with
+## the click of the handset when Bell answers. Each line stays long enough to read.
+func show_radio_line() -> void:
+	if radio_queue.is_empty():
+		radio_box.hide()
+		return
+	var line: Array = radio_queue[0]
+	var voice: Array = VOICES[line[0]]
+	radio_who.text = (voice[0] + ("   ·   walkie-talkie" if line[0] == "BELL" else "   ·   into the walkie-talkie")).to_upper()
+	radio_who.add_theme_color_override("font_color", voice[1])
+	radio_words.text = line[1]
+	radio_words.add_theme_font_override("font", SERIF if line[0] == "BELL" else ITALIC)
+	var box := panel_box(Color("0c1313ec"), Color(voice[1], .35), 16)
+	box.border_width_left = 3
+	box.border_color = voice[1]
+	box.shadow_size = 14
+	radio_box.add_theme_stylebox_override("panel", box)
+	radio_box.show()
+	radio_time = clampf(1.6 + line[1].length() * .055, 3.2, 9.)
+	if line[0] == "BELL":
+		game.sound.play("squelch", "Dialogue", -9)
 
 
 ## Shows a caption: the box fits a short line, and long ones wrap at a comfortable width.

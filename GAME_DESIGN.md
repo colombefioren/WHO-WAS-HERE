@@ -32,6 +32,8 @@ Bell is a voice and a shadow behind frosted glass. She is warm, practical and fr
 
 Every person Paloma meets or hears of gets a page under **People** in her notebook: a picture, who they are, where they are now (alive, dead, missing or unknown) and the facts she has found out, each added the moment she learns it. Mara's crayon drawings serve as portraits once Paloma has seen them; adults Mara never drew are shown by their staff badge. Nobody named in a conversation is left as only a name.
 
+Once Paloma carries the walkie-talkie, Bell is with her all night. Paloma can ask her about anyone she has found, and when she comes across something that matters (Mara's empty bed, the drawings, the transfer slip, the shutter roll), she tells Bell and Bell answers in a box at the side of the screen while Paloma keeps walking. Some of those answers are warm and some are evasive, which is how the player first starts to doubt her.
+
 ## Agency and hints
 
 Paloma carries what she picks up. Each pickup appears on screen with a drawing of the object, and everything she carries stays in a tray at the bottom right. **I** opens her objects, and she can combine two of them. Using a fitting with **E** lists what she carries. A fitting with nothing that fits says what it needs. A wrong object gets a specific reason.

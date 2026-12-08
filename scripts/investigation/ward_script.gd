@@ -567,6 +567,48 @@ const TALKS := {
 }
 
 
+## What passes over the walkie-talkie when Paloma finds something while she carries it:
+## she tells Bell, and Bell answers. It plays in a corner of the screen without stopping
+## her, once for each find.
+const CHATTER := {
+	"mara_bed":
+	[
+		["PALOMA", "June, I'm at Mara's bed. It's been slept in. The blanket's thrown back."],
+		["BELL", "...She'll have got up before I came for her. She was always up and down, that one."]
+	],
+	"drawings":
+	[
+		["PALOMA", "Mara drew me, June. I'm holding her hand."],
+		["BELL", "She drew you the day you came, and pinned it up herself. Tom wasn't allowed to touch it."]
+	],
+	"surf":
+	[
+		["PALOMA", "I've found Mara's tape player. She's humming on the tape."],
+		["BELL", "She tapes the sea every night. Says she can hear tunes in it."]
+	],
+	"photo":
+	[
+		["PALOMA", "There's a photograph of the children at breakfast. Six of them, and seven cups."],
+		["BELL", "Sunday breakfast. You took that one, pet. That's your writing on the back."]
+	],
+	"transfer":
+	[
+		["PALOMA", "June, there's a transfer slip here for Mara. Your name's on it."],
+		["BELL", "I sign a hundred of those a week, pet. Don't fret over a bit of carbon paper."]
+	],
+	"shutter":
+	[
+		["PALOMA", "There's a drum in Records that marks every time the Q-12 shutter moves."],
+		["BELL", "Evan's contraption. It sticks half the time. Don't go reading tea leaves in it."]
+	],
+	"okafor":
+	[
+		["PALOMA", "June, Okafor's dead. The gallery shutter came down on him."],
+		["BELL", "...God forgive me, I can't be sorry. Is Mara with him? ...No. Keep going, pet."]
+	],
+}
+
+
 ## June Bell's account of where Mara went, in two rounds. Paloma can press her on each
 ## statement, or hold a record from her notebook up against it. "breaks" names the record
 ## that proves a statement false, and "broken" the beat in which Bell answers it.

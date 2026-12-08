@@ -61,9 +61,12 @@ func interact(id: String) -> void:
 			game.player.perspective(true)
 			game.ui.say("A closer look.   [ E ]  Examine", 3)
 			return
-		var found: bool = game.file.add_evidence(id) and FOUND_ON.has(id)
+		var first_look: bool = game.file.add_evidence(id)
+		var found: bool = first_look and FOUND_ON.has(id)
 		if found:
 			game.file.carry(FOUND_ON[id])
+		if first_look and game.file.carries("radio") and Story.CHATTER.has(id):
+			game.ui.radio(Story.CHATTER[id])
 		if "specimen" in game.file.evidence and "envelope" in game.file.evidence:
 			game.file.stages["glass_ready"] = true
 		if id == "band":
