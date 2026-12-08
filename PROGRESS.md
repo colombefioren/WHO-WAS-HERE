@@ -70,6 +70,21 @@ Playtest feedback said the ward had no people, no story at the start and puzzles
 
 The case-file checks and the complete input walkthrough passed after each change. The walkthrough covers wrong objects, the dark relay, the short circuit, a wrong testimony record, the red lamp and resumed playback. Inspected rendered frames of the booth, fire point, relay in the dark and lit, generator corner, gallery, drawers and each new screen. The release ZIPs were not rebuilt.
 
+## Who everyone is, less hand-holding and a readable interface
+
+The next playtest said the story was still vague: who June Bell was, why she never came out of her office, and who Mara and Inez were. Every step was handed over, so the chapter played like a walkthrough. It was dull, and the interface was hard to read.
+
+- **Bell.** Her first call says who she is and why she is stuck. When the bang came at two, she ran out, found Tom Rook dead in the hall and covered him. Then she barricaded her office with a filing cabinet, fell over it and broke her ankle. The night office door stands open a crack against that cabinet. Asked who else is here, she names the staff and Mara.
+- **Mara and Inez.** Residence has four numbered beds. Mara's, by the window, is the only one slept in. Over it hang her crayon drawings of Nurse June, Tom, Paloma holding her hand, herself and "Dr O". Inez left a drawing of herself holding a fern on her bed, next to a pressed frond. Bed cards give each girl's name, age and habits.
+- **People.** The notebook has a People page for everyone Paloma meets or hears of: a picture, who they are, whether they are alive, dead, missing or unaccounted for, and each fact as she learns it. Mara's drawings serve as portraits. Adults she never drew are shown by their staff badges.
+- **The walkie-talkie.** Paloma can ask Bell about anyone she has found. When she finds something that matters, she tells Bell, and Bell answers in a box at the side of the screen while Paloma keeps walking. Some answers are warm and some are evasive.
+- **No dictation.** Bell no longer tells Paloma where the crowbar or the batteries are. Asked what to do next, she points at the problem and leaves the solving to the player. While she is lying about Mara, she will not help Paloma check her story.
+- **Goals.** The top-left card names what Paloma is trying to do, not the next button to press. It ticks off what she has noticed the goal needs, so it never gives away a solution. The exact steps are in the hints.
+- **The opening and the power.** The game opens on a card naming the island school, the hour and the power cut. Any key hurries the waking along. When the generator starts, the ward speakers play a moment of Mara humming, then cut out, which is what makes Paloma ask where Mara is.
+- **Interface.** All screens share one look: Crimson Text for reading, Barlow for labels, solid panels and key caps. Conversations read as a transcript beside the room, and the testimony uses statement cards and record cards. Settings use switches. The game starts full screen, and F11 toggles a window.
+
+The case-file checks and the complete input walkthrough passed before every commit. Inspected rendered frames of Residence, the drawings, the night office door and cabinet, the People pages, the radio and chatter boxes, the goal card, the opening card and the settings. The release ZIPs were not rebuilt.
+
 ## Known limitations
 
 - This release contains the first chapter. The medical rescue, mother’s consent, full-body transfer and three campaign endings are specified in the story bible for later milestones.
