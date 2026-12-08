@@ -73,6 +73,129 @@ static func questions(file) -> Array:
 	return asked
 
 
+## Everyone Paloma meets or hears of, and what she knows about each of them so far. Each
+## person has a name, who they are, where they are now, the facts, and a picture: a drawing
+## of Mara's once Paloma has found them, a staff badge, or a blank until then.
+static func people(file) -> Array:
+	var s: Dictionary = file.stages
+	var e: Array = file.evidence
+	var named: bool = s.get("named_people", false)
+	var drawn: bool = "drawings" in e
+	var found: Array = []
+	var me := ["I woke in Observation 04 with tape on my temples, remembering nothing. Not even my name."]
+	if "band" in e:
+		me.append("The band by my pillow says PALOMA, 19, OBSERVATION 04.")
+	if s.get("spoke_to_bell"):
+		me.append("June says I came three weeks ago to help with the children's lessons.")
+	if drawn:
+		me.append("Mara drew me holding her hand. We must have been close.")
+	if "chart" in e:
+		me.append("My chart says I had a session with the Director at 02:00. Nothing was written after it.")
+	if s.get("finished"):
+		me.append("Mara's listening lesson was copied into me at 21:30. That's why I know her tune.")
+	if s.get("glass_done"):
+		me.append("Inez's way of looking at things was copied into me too.")
+	found.append(person("Paloma" if "band" in e else "Me", "19 · Observation 04" if "band" in e else "Name unknown", "Me", me, "paloma" if drawn else ""))
+	if s.get("spoke_to_bell") or s.get("met_bell"):
+		var june := [
+			"The night nurse. She says she has sat with me every night for three weeks.",
+			"She is shut in the night office in Records. When the bang came at two she pushed a filing cabinet across her door, fell, and broke her ankle. She can't stand, so she can't move it back.",
+		]
+		if s.get("met_bell"):
+			june.append("She gave me her walkie-talkie. I can call her with R.")
+		if s.get("power_call"):
+			june.append("Once the power was back she radioed the mainland. A boat is coming at first light.")
+		if int(s.get("testimony", 0)) > 0:
+			june.append("She lied to me about Mara. The Q-12 shutter roll proved it.")
+		if s.get("confessed"):
+			june.append("For years she signed blank slips whenever a doctor took a child at night. She wrote Q-12 on Mara's to cover for Dr Okafor.")
+		found.append(person("June Bell", "Night nurse", "Alive · trapped in the night office", june, "june" if drawn else ""))
+	if named or "mara_bed" in e or "surf" in e or "transfer" in e or drawn:
+		var mara := []
+		var where := "Missing · June says she is safe in Q-12"
+		if named:
+			mara.append("June says she's the little one in bed six: eleven, always humming, and fond of me.")
+		if "mara_bed" in e:
+			mara.append("Hers is the only bed in Residence that was slept in. The blanket is thrown back, as if she got up in a hurry.")
+		if drawn:
+			mara.append("She drew the people on the ward and pinned them over her bed: Nurse June, Tom, me, herself and Dr O.")
+		if "transfer" in e:
+			mara.append("Her transfer slip says June took her to Q-12 at six.")
+		if "surf" in e:
+			mara.append("Her tape player recorded her at 18:15, humming along to the sea knocking in the pipes.")
+		if int(s.get("testimony", 0)) > 0:
+			mara.append("Q-12 was sealed at 17:40 and never opened again. She never went in.")
+			where = "Missing · not in Q-12"
+		if s.get("confessed"):
+			mara.append("Dr Okafor took her to the listening room in the north wing at 18:30. She never came back.")
+			where = "Missing · taken to the listening room"
+		if s.get("finished"):
+			mara.append("Her listening lesson is on the reel from drawer 04. It was copied into me.")
+		found.append(person("Mara V.", "Bed 06 · age 11", where, mara, "mara" if drawn or "mara_bed" in e else ""))
+	if "inez_bed" in e or s.get("glass_started") or s.get("learned_inez"):
+		var inez := []
+		if "inez_bed" in e:
+			inez.append("Bed 09, made tight. She left a drawing of herself with a fern on her blanket, and a real frond pressed flat.")
+			inez.append("Her bed card says she has a glasshouse pass and presses ferns.")
+		if s.get("learned_inez"):
+			inez.append("June says she can tell any two ferns apart at a glance, and photographs every one she presses.")
+		if "specimen" in e or "envelope" in e:
+			inez.append("She pressed and printed the ferns in the glasshouse, and left notes for whoever handled them next.")
+		if s.get("glass_done"):
+			inez.append("Her way of looking was copied into me. I found her print of the fern without trying.")
+		found.append(person("Inez R.", "Bed 09 · age 10", "In Q-12 with the other children, June says", inez, "inez" if "inez_bed" in e else ""))
+	if named or "rook" in e:
+		var tom := []
+		if named:
+			tom.append("June says he was on his rounds when the power went.")
+		if "rook" in e:
+			tom.append("He is lying dead in the hall. Someone pulled a sheet over his face.")
+		if s.get("learned_tom"):
+			tom.append("He carried the little ones to breakfast on his back, every morning.")
+		found.append(person("Tom Rook", "Orderly", "Dead · in the hall" if "rook" in e else "Not answering since two", tom, "tom" if drawn else ""))
+	if named or "price" in e or "price_note" in e:
+		var evan := []
+		if named:
+			evan.append("June says he went to see to the fuses when the power failed.")
+		if "price_note" in e:
+			evan.append("His note on the relay table says he went to fetch a spare fuse.")
+		if "price" in e:
+			evan.append("He died in the relay with the spare fuse still in his hand.")
+		if "shutter" in e:
+			evan.append("He checked the Q-12 seal at six, at handover. It was intact.")
+		found.append(person("Evan Price", "Maintenance engineer", "Dead · in the coastal relay" if "price" in e else "Not answering since two", evan, "price"))
+	if named or "okafor" in e or s.get("confessed") or drawn:
+		var okafor := []
+		if named:
+			okafor.append("June says he was working late in the north wing.")
+		if drawn:
+			okafor.append("Mara drew him as \"Dr O\": big headphones, black eyes, a storm cloud over his head.")
+		if s.get("confessed"):
+			okafor.append("He took Mara from her bed at 18:30 for a \"listening lesson\", and had June sign the slip blank.")
+		if "okafor" in e:
+			okafor.append("The gallery's safety shutter came down on him on his way back out.")
+		found.append(person("Dr S. Okafor", "Ran the listening studies", "Dead · in the walking gallery" if "okafor" in e else "In the north wing, June thinks", okafor, "okafor" if drawn else ""))
+	if named or "lund" in e:
+		var helen := []
+		if named:
+			helen.append("June says she was in the archive.")
+		if "lund" in e:
+			helen.append("She sat down against the archive wall and never got up. Her belt held the keys to the accession drawers.")
+		found.append(person("Helen Lund", "Archivist", "Dead · in the archive" if "lund" in e else "Not answering since two", helen, "lund"))
+	if named or "chart" in e:
+		var director := []
+		if named:
+			director.append("June says he was working late in the north wing with Dr Okafor.")
+		if "chart" in e:
+			director.append("My chart says I had a session with him at 02:00. Nothing was written after it.")
+		found.append(person("The Director", "Runs the Institute", "Unknown · nobody has heard from him", director, "director"))
+	return found
+
+
+static func person(name: String, role: String, where: String, facts: Array, picture: String) -> Dictionary:
+	return {"name": name, "role": role, "where": where, "facts": facts, "picture": picture}
+
+
 ## Conversations with June Bell, the night nurse. Each beat has lines to say, then either
 ## choices or the next beat. A choice is [words, next beat] or [words, next beat, condition].
 ## A hub lists questions; a question already answered drops out of its list. "do" names an
@@ -227,6 +350,7 @@ const TALKS := {
 				["BELL", "Tom Rook. The orderly. He carried the little ones to breakfast on his back, every morning."],
 				["BELL", "I covered him. I couldn't leave him looking at the ceiling like that."]
 			],
+			"do": "learn:tom",
 			"then": "hub"
 		},
 		"children":

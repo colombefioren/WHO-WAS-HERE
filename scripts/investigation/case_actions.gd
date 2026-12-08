@@ -286,8 +286,13 @@ func holds(condition: String) -> bool:
 	return false
 
 
-## What a conversation beat changes in the game.
+## What a conversation beat changes in the game. "learn:<who>" records that Bell told
+## Paloma something about that person, for the notebook's people pages.
 func effect(id: String) -> void:
+	if id.begins_with("learn:"):
+		game.file.stages["learned_" + id.trim_prefix("learn:")] = true
+		game.checkpoint()
+		return
 	match id:
 		"spoke_to_bell":
 			game.file.stages["spoke_to_bell"] = true

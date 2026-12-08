@@ -5,8 +5,21 @@ var section := "questions"
 var open_item := ""
 var open_question := 0
 var inspected := ""
+var open_person := 0
 ## The notebook's tabs, in order: the section id and its name on the tab.
-const SECTIONS := [["questions", "Questions"], ["records", "Records"], ["items", "Carried"]]
+const SECTIONS := [["questions", "Questions"], ["people", "People"], ["records", "Records"], ["items", "Carried"]]
+## Each person's picture: one of Mara's drawings, or a staff badge.
+const PORTRAITS := {
+	"june": "res://assets/art/drawings/june.png",
+	"tom": "res://assets/art/drawings/tom.png",
+	"paloma": "res://assets/art/drawings/paloma.png",
+	"mara": "res://assets/art/drawings/mara.png",
+	"inez": "res://assets/art/drawings/inez.png",
+	"okafor": "res://assets/art/drawings/okafor.png",
+	"price": "res://assets/art/people/price.png",
+	"lund": "res://assets/art/people/lund.png",
+	"director": "res://assets/art/people/director.png",
+}
 
 
 func read_entry(id: String) -> void:
@@ -56,6 +69,8 @@ func notebook() -> void:
 			carried_pages(left, right)
 		"questions":
 			question_pages(left, right)
+		"people":
+			people_pages(left, right)
 		_:
 			record_pages(left, right)
 
@@ -125,12 +140,60 @@ func question_pages(left: VBoxContainer, right: VBoxContainer) -> void:
 		fact(right, line)
 
 
+## A person's picture, or a blank silhouette while Paloma has none.
+func portrait_texture(key: String) -> Texture2D:
+	return load(PORTRAITS.get(key, "res://assets/art/people/unknown.png"))
+
+
+## Everyone Paloma knows of: a list with small pictures, and the chosen person's page with
+## who they are, where they are now and what she has found out about them.
+func people_pages(left: VBoxContainer, right: VBoxContainer) -> void:
+	var known: Array = game.Story.people(game.file)
+	open_person = clampi(open_person, 0, known.size() - 1)
+	for i in known.size():
+		var entry := list_entry(
+			left,
+			known[i].name,
+			i == open_person,
+			func():
+				open_person = i
+				notebook()
+		)
+		entry.icon = portrait_texture(known[i].picture)
+		entry.expand_icon = true
+		entry.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		entry.custom_minimum_size.y = 50
+		entry.add_theme_constant_override("icon_max_width", 56)
+		entry.add_theme_constant_override("h_separation", 14)
+	var who: Dictionary = known[open_person]
+	var head := row(right, 22)
+	var picture := TextureRect.new()
+	picture.texture = portrait_texture(who.picture)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	picture.custom_minimum_size = Vector2(240, 180)
+	head.add_child(picture)
+	var names := stack(head, 6)
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	var where: String = who.where
+	var tint := RED if where.begins_with("Dead") else (Color("8ccbc0") if where.begins_with("Alive") else (GOLD if where.begins_with("Missing") else PALE))
+	kicker(names, where, tint).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label(names, who.name, SERIF, 38, BONE, true)
+	label(names, who.role, ITALIC, 24, GOLD, true)
+	space(right, 6)
+	for line in who.facts:
+		fact(right, line)
+
+
 ## One thing Paloma knows, set off by a small mark.
 func fact(parent: Control, words: String) -> void:
 	var line := row(parent, 14)
 	var dot := label(line, "•", SANS_BOLD, 22, GOLD)
 	dot.custom_minimum_size.y = 30
 	dot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	dot.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var said := label(line, words, SERIF, 24, BONE, true)
 	said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 

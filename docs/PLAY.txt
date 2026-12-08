@@ -19,7 +19,8 @@ Using a door, panel or machine with E lists what you could use on it.
 R talks to the night nurse on the walkie-talkie, once she has given it
 to you. F switches the torch on and off, once it has batteries.
 In a conversation, the number keys pick a reply.
-Tab opens your notebook: your questions, and the records you have found.
+Tab opens your notebook: your questions, the people you know of, and
+the records you have found.
 H opens hints for the current objective. The last hint names the exact
 keys to press, and Show me where marks the next doorway or object.
 Esc pauses or returns.
