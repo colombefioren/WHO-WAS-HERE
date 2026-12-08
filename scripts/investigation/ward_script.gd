@@ -2,6 +2,13 @@ extends RefCounted
 ## The chapter's words: Paloma's waking thoughts and questions, June Bell's conversations,
 ## what Paloma can carry, and the fittings in the ward that need one of those things.
 
+## The card before the story begins: where and when, and what kind of place this is.
+const OPENING := [
+	"The ECHO Institute",
+	"A school on an island off the north coast, for children with rare gifts.",
+	"03:40, the night of the storm. The power has been out since two.",
+]
+
 ## Paloma's first thoughts, in the dark, before she can see the room.
 const WAKING := [
 	"Rain. Somewhere close, water is dripping into water.",

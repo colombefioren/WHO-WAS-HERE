@@ -665,6 +665,14 @@ func leave_hint() -> void:
 func awakening() -> void:
 	clear("awakening")
 	var tint := fill(screen, Color("060808fe"))
+	var opening := stack(screen, 14)
+	bounds(opening, .12, .3, .88, .62)
+	opening.alignment = BoxContainer.ALIGNMENT_CENTER
+	var lines_in: Array = game.Story.OPENING
+	kicker(opening, lines_in[0]).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label(opening, lines_in[1], SERIF, 40, BONE, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label(opening, lines_in[2], ITALIC, 28, GOLD, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	opening.modulate.a = 0.
 	var thoughts := stack(screen, 18)
 	bounds(thoughts, .14, .17, .86, .62)
 	var lines: Array[Label] = []
@@ -687,9 +695,13 @@ func awakening() -> void:
 	for n: Control in [place, keys, stand]:
 		n.modulate.a = 0.
 	var waking := create_tween()
+	waking.tween_property(opening, "modulate:a", 1., 1.)
+	waking.tween_interval(3.)
+	waking.tween_property(opening, "modulate:a", 0., .8)
+	waking.tween_interval(.3)
 	for thought in lines:
-		waking.tween_property(thought, "modulate:a", 1., 1.1)
-		waking.tween_interval(1.25)
+		waking.tween_property(thought, "modulate:a", 1., .9)
+		waking.tween_interval(1.)
 	waking.tween_property(tint, "color", Color("0a10108c"), 1.6)
 	for n: Control in [place, keys, stand]:
 		waking.parallel().tween_property(n, "modulate:a", 1., 1.2)

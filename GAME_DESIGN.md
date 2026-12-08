@@ -14,7 +14,7 @@ Observation 04 opens onto a high hall. Residence is to the west, Records to the 
 
 | Beat | What the player does | What the player learns |
 | --- | --- | --- |
-| Waking | Reads the band by the pillow and the chart at the foot of the bed. Her questions appear in the notebook. | She is Paloma, 19, in Observation 04. Something was done to her at 02:00. |
+| Waking | Sees a card naming the place and the hour: the ECHO Institute, a school on an island for children with rare gifts, at 03:40 on the night of the storm, with the power out since two. Then reads the band by the pillow and the chart at the foot of the bed. Her questions appear in the notebook. | She is Paloma, 19, in Observation 04. Something was done to her at 02:00. |
 | The locked room | Takes the spoon from the supper tray, unscrews the release panel and pulls the handle. | Ordinary objects solve problems the way they would in life. |
 | June Bell | Answers the intercom. Bell says who she is and why she cannot come: she pushed a filing cabinet across her door when the bang came, fell, and broke her ankle. Asked who else is here, she names the staff and Mara. In Records her booth door stands open a crack, stopped by the cabinet. Through the hatch Bell passes a walkie-talkie and a flat torch. | Someone alive knows Paloma, and needs her help. |
 | Residence | Finds four numbered beds. Three are made tight; Mara's, bed 06 by the window, was slept in and left in a hurry. Over it hang her crayon drawings of Nurse June, Tom, Paloma, herself and "Dr O". Inez left a drawing of herself with a fern on bed 09. | Who Mara and Inez are, what they loved, and that Mara knew Paloma well. Her empty bed already doubts Bell's story. |
