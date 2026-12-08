@@ -30,6 +30,7 @@ var ward: Ward
 var player: Walker
 var scanner := Exposure.new()
 var target_id := ""
+const Aim = preload("res://scripts/player/aim.gd")
 var rebind := ""
 var running := false
 var proximity_clock := 0.
@@ -408,35 +409,13 @@ func _physics_process(dt: float) -> void:
 	ui.hud(dt, target_id, status)
 
 
+## What Paloma is pointing at, leaving out doors already open and things already taken.
 func refresh_targets() -> void:
 	target_id = ""
 	if not is_instance_valid(player):
 		return
-	var best := -INF
-	var eye := player.global_position + Vector3.UP * (1.12 if player.crouched else 1.42)
-	var look := -player.pivot.global_basis.z
-	for id in ward.targets:
-		if id in ward.doors and file.stages.get(id):
-			continue
-		if id in ward.pickups and file.stages.get("took_" + id):
-			continue
-		var item: Dictionary = ward.targets[id]
-		var delta: Vector3 = item.pos - eye
-		var distance := delta.length()
-		var limit := 2.5 if file.settings.assist else 2.0
-		if distance > limit:
-			continue
-		var dot := look.dot(delta.normalized())
-		if dot < (-.12 if distance < 1.35 else .18):
-			continue
-		var ray := PhysicsRayQueryParameters3D.create(eye, item.pos, 1)
-		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
-		if not hit.is_empty() and hit.position.distance_to(item.pos) > .58:
-			continue
-		var score := dot * .95 - distance * .59
-		if score > best:
-			target_id = id
-			best = score
+	target_id = Aim.pick(player, ward.targets, func(id):
+		return (id in ward.doors and file.stages.get(id)) or (id in ward.pickups and file.stages.get("took_" + id)))
 
 
 func in_gallery() -> bool:

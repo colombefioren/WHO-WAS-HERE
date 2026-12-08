@@ -60,11 +60,14 @@ func walk(x: float, z: float) -> void:
 
 
 func face(id: String) -> void:
+	# Points the centre of the view at the object, as a player does with the mouse. The
+	# camera sits behind her shoulder, so its aim is settled over a few passes.
 	var p: Vector3 = game.ward.targets[id].pos
-	var d: Vector3 = p - game.player.position - Vector3.UP * 1.42
-	game.player.yaw = atan2(-d.x, -d.z)
-	game.player.pitch = atan2(d.y, Vector2(d.x, d.z).length())
-	game.player.update_aim()
+	for pass_ in 6:
+		var d: Vector3 = p - game.player.camera.global_position
+		game.player.yaw = atan2(-d.x, -d.z)
+		game.player.pitch = atan2(d.y, Vector2(d.x, d.z).length())
+		game.player.update_aim()
 	game.refresh_targets()
 	require(game.target_id == id, "Expected " + id + " picked " + game.target_id + " at " + str(game.player.position))
 

@@ -7,7 +7,9 @@ const END_TITLES := {
 const WELL_NAMES := ["House", "Pier", "Sea"]
 const DIALS := ["Chair", "Bed", "Wall"]
 const DEFAULT_TIMES := [121, 117, 121]
-var prompt: Label
+const Reticle = preload("res://scripts/ui/reticle.gd")
+## The aiming point, open over anything Paloma can handle. It never names the thing.
+var reticle: Control
 var objective: Label
 var return_hint := ""
 var notes_from_ward := false
@@ -62,10 +64,16 @@ func play() -> void:
 	var col := stack(screen, 3)
 	bounds(col, .044, .765, .92, .97)
 	objective = label(col, "", SANS, 20, BONE, true)
-	prompt = label(col, "", SANS_BOLD, 25, GOLD)
-	for item in [objective, prompt]:
-		item.add_theme_constant_override("outline_size", 5)
-		item.add_theme_color_override("font_outline_color", Color("101919"))
+	objective.add_theme_constant_override("outline_size", 5)
+	objective.add_theme_color_override("font_outline_color", Color("101919"))
+	reticle = Reticle.new()
+	reticle.font = tracked(DISPLAY, 1)
+	screen.add_child(reticle)
+	bounds(reticle, .5, .5, .5, .5)
+	reticle.offset_left = -40
+	reticle.offset_top = -40
+	reticle.offset_right = 40
+	reticle.offset_bottom = 40
 	key_hints(col, [["E", "Use"], ["H", "Hint"], ["Tab", "Notebook"], ["Esc", "Pause"]])
 	update_hud()
 
@@ -78,8 +86,7 @@ func update_hud() -> void:
 		if game.saved_ok
 		else "The checkpoint could not be written. Check the save location."
 	)
-	var item: Dictionary = game.ward.targets.get(game.target_id, {})
-	prompt.text = item.get("words", "")
+	reticle.point(not game.target_id.is_empty())
 
 
 func diagram(id: String, values: Array = []) -> void:

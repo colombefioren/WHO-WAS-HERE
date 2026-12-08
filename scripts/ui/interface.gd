@@ -10,14 +10,13 @@ var shown_goal := {}
 var trail_marker: Label
 var grade: ShaderMaterial
 ## What the player can do with the thing in front of them, beside its key cap.
-var prompt: Label
-var prompt_pill: PanelContainer
 ## Paloma's thoughts and short notes, in a dark box over the bottom of the screen.
 var caption: Label
 var caption_box: PanelContainer
 var feed: Label
 var feed_pill: PanelContainer
-var crosshair: Label
+const Reticle = preload("res://scripts/ui/reticle.gd")
+var reticle: Control
 var save_label: Label
 var message_time := 0.
 var save_time := 0.
@@ -171,10 +170,16 @@ func play() -> void:
 	feed_pill = pill(0, .035, 1, .1)
 	feed = label(feed_pill, "", SANS_BOLD, 17, Color("f1c48c"))
 	feed_pill.hide()
-	crosshair = label(screen, "·", SANS_BOLD, 26, BONE)
-	bounds(crosshair, .47, .46, .53, .54)
-	crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	crosshair.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# The aiming point. It opens into a ring over anything Paloma can handle, without
+	# saying what it is: the room has to be looked at to be understood.
+	reticle = Reticle.new()
+	reticle.font = tracked(DISPLAY, 1)
+	screen.add_child(reticle)
+	bounds(reticle, .5, .5, .5, .5)
+	reticle.offset_left = -40
+	reticle.offset_top = -40
+	reticle.offset_right = 40
+	reticle.offset_bottom = 40
 	caption_box = PanelContainer.new()
 	var center := CenterContainer.new()
 	screen.add_child(center)
@@ -199,12 +204,6 @@ func play() -> void:
 	radio_who = kicker(radio_lines, "")
 	radio_words = label(radio_lines, "", SERIF, 24, BONE, true)
 	radio_box.hide()
-	prompt_pill = pill(0, .68, 1, .745)
-	var act := row(prompt_pill, 10)
-	keycap(act, "E")
-	prompt = label(act, "", SANS, 20, BONE)
-	prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	prompt_pill.hide()
 	save_label = label(screen, "", SANS, 15, PALE)
 	bounds(save_label, .6, .855, .972, .895)
 	save_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -220,7 +219,7 @@ func play() -> void:
 	tray.alignment = BoxContainer.ALIGNMENT_END
 	tray_items = []
 	fill_tray(false)
-	for l in [caption, feed, save_label, crosshair, trail_marker]:
+	for l in [caption, feed, save_label, trail_marker]:
 		outline(l)
 	message_time = 0
 	game.refresh_targets()
@@ -341,21 +340,13 @@ func picked_up(id: String) -> void:
 func hud(dt: float, id: String, status: String) -> void:
 	if mode != "play":
 		return
-	var assist: bool = game.file.settings.assist
 	fill_tray()
 	update_keys()
-	crosshair.visible = game.player.first
 	feed.text = status
 	feed_pill.visible = not status.is_empty()
 	show_goal()
 	update_direction()
-	prompt_pill.visible = not id.is_empty()
-	if not id.is_empty():
-		var act: String = game.ward.targets[id].name
-		if game.ward.targets[id].detail and not game.player.first:
-			act = act + "  ·  look closer" if assist else "Inspect"
-		prompt.text = act if assist else ""
-		prompt.visible = assist
+	reticle.point(not id.is_empty())
 	if not radio_queue.is_empty():
 		if not radio_box.visible:
 			show_radio_line()
@@ -514,7 +505,6 @@ func settings() -> void:
 			toggle("Camera movement effects", "motion")
 			toggle("Shutter camera shake", "shake")
 			toggle("Spoken and sound captions", "subtitles")
-			toggle("Detailed interaction prompts", "assist")
 		"Sound":
 			for k in ["master", "ambient", "effects", "dialogue", "music"]:
 				slider(k.capitalize(), k, 0, 1, .05)
