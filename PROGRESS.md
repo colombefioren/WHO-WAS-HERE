@@ -103,6 +103,14 @@ The source case-file and ward walkthroughs passed. The island walkthrough restor
 
 The case-file, ward and island walkthroughs passed before every commit. Inspected rendered frames of the waking, the dark relay with and without the torch, and the testimony screens.
 
+## A real place, in order
+
+- **No signposts.** Floating labels and named door plates are gone from the ward and the island. Paloma finds her way with the fire evacuation plan framed beside her door, which she takes and reads with M; a pencil ring marks where she stands. Mara's chalk marks are drawn on the pier shelter wall.
+- **The story keeps its order.** Paloma leaves the relay door, the fire point and the extinguisher alone until she has met Bell, the dryer switch until she has read Price's note, and the sealed sleeves until she has read Inez's note. On the island, the gate weights, the filing drum and the chair lift wait for what she needs to know. Each time she says why.
+- **A forgiving reticle.** The ring opens when the line of sight lands anywhere near something usable, not only on one exact point, and her reach is a little longer. The jump of the cursor as the mouse is captured no longer spins the camera at the start of a chapter.
+- **Quieter screens.** The goal card is one line and the next need, and fades back after a few seconds. Framed screens such as records and island stations are only as tall as what they hold. In conversations a speaker's name appears with their line, not before.
+- **Furnished island.** Nineteen CC0 Poly Haven models furnish the pier, the night office, recovery and the laboratory; anything standing on the floor is solid.
+
 ## Known limitations
 
 - The new chapters use written dialogue. The mother uses a static seated pose, and the rescue uses prop and power states. Their staging and the difficulty of the first blind playthrough still need human review.

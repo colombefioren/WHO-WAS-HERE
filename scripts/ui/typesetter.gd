@@ -355,7 +355,9 @@ func frame(id: String, kicker_words: String, title: String, back: Callable) -> v
 	veil(screen)
 	var panel := PanelContainer.new()
 	screen.add_child(panel)
-	bounds(panel, .15, .07, .85, .93)
+	# Centred and only as tall as what it holds, up to most of the screen; longer pages scroll.
+	bounds(panel, .18, .5, .82, .5)
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	panel.add_theme_stylebox_override("panel", plate(34))
 	page = stack(panel, 14)
 	var head := row(page, 18)
@@ -376,6 +378,17 @@ func frame(id: String, kicker_words: String, title: String, back: Callable) -> v
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	content = stack(scroll, 14)
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.resized.connect(fit_page.bind(scroll, head))
+	fit_page.call_deferred(scroll, head)
+
+
+## Gives a page's scrolling body the height of what it holds, so short pages stay compact,
+## capped so the whole panel fits on the screen.
+func fit_page(scroll: ScrollContainer, head: Control) -> void:
+	if not is_instance_valid(scroll) or not is_instance_valid(content) or content.get_parent() != scroll:
+		return
+	var room := screen.size.y * .86 - head.get_combined_minimum_size().y - 110.
+	scroll.custom_minimum_size.y = clampf(content.get_combined_minimum_size().y, 60., maxf(room, 120.))
 
 
 const FORM_KEYS := ["transfer", "shutter", "index", "surf", "echo", "second_donor", "reel"]

@@ -78,6 +78,7 @@ func build(place: String, state: Dictionary, quality: bool) -> void:
 				recovery()
 			"lab":
 				laboratory()
+		dress(place)
 		target(
 			"back",
 			"Return to the glasshouse" if place == "tide" else "Return through the south door",
@@ -194,7 +195,24 @@ func paper(id: String, x: float, z: float) -> void:
 
 
 func scan(id: String, p: Vector3, angle := 0., size := 1.) -> Node3D:
-	return prop(load("res://assets/props/%s/%s.gltf" % [id, id]), p, angle, Vector3.ONE * size)
+	var n := prop(load("res://assets/props/%s/%s.gltf" % [id, id]), p, angle, Vector3.ONE * size)
+	# Furniture standing on the floor is solid, so Paloma walks round it, not through it.
+	if p.y > .05:
+		return n
+	var bounds := AABB()
+	var first := true
+	for mesh: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var placed := Transform3D()
+		var node: Node = mesh
+		while node != n:
+			placed = (node as Node3D).transform * placed
+			node = node.get_parent()
+		var part := placed * mesh.get_aabb()
+		bounds = part if first else bounds.merge(part)
+		first = false
+	if not first and bounds.size.x * bounds.size.z * size * size > .09:
+		body_box(n.transform * bounds.get_center(), bounds.size * size).rotation.y = angle
+	return n
 
 
 func drum_reel(center: Vector3, radius: float) -> void:
@@ -455,3 +473,39 @@ func small_passenger(p: Vector3) -> void:
 			mesh.set_surface_override_material(i, oilskin)
 	target("mara_boat", GUIDE.records.mara_boat[0], p + Vector3(0, .95, 0))
 
+
+## What was left lying about in each place: the harbour's floats and crates, the director's
+## lamp, wireless and shelves, the spare beds in recovery and the tool carts in the
+## laboratory. Poly Haven models (CC0), placed clear of the walkway down the middle.
+func dress(place: String) -> void:
+	match place:
+		"tide":
+			scan("lifebuoy", Vector3(5.82, .95, 1.1), -PI * .5)
+			scan("ocean_buoy", Vector3(10.5, -2.05, -9.), .4)
+			scan("ocean_buoy", Vector3(-12., -2.1, 5.5), 1.9)
+			scan("wooden_crate_01", Vector3(4.6, 0, -6.7), .2)
+			scan("wooden_crate_01", Vector3(4.65, .35, -6.68), -.1)
+			scan("metal_toolbox", Vector3(3.4, 0, -6.95), .5)
+			scan("Lantern_01", Vector3(4.25, .97, 3.25), .3)
+			scan("wooden_bucket_01", Vector3(-1.55, 0, 6.7), .8)
+		"office":
+			scan("desk_lamp_arm_01", Vector3(-3.3, .97, 4.2), PI * .85)
+			scan("binder_notebook", Vector3(-4.35, .975, 3.75), .2)
+			scan("wooden_bookshelf_worn", Vector3(-5.6, 0, -1.6), PI * .5)
+			scan("drawer_cabinet", Vector3(5.6, 0, -4.6), -PI * .5)
+			scan("side_table_01", Vector3(5.4, 0, 1.2), -PI * .5)
+			scan("vintage_radio_transceiver", Vector3(5.4, .55, 1.2), -PI * .5)
+			scan("metal_stool_01", Vector3(2.9, 0, -2.1), .4)
+			scan("hanging_industrial_lamp", Vector3(-3.8, 3.84, 4.0))
+		"recovery":
+			scan("old_bed_frame", Vector3(5.3, 0, 6.2))
+			scan("side_table_01", Vector3(5.2, 0, -1.2), -PI * .5)
+			scan("bleach_bottle", Vector3(5.15, .55, -1.25), .4)
+			scan("industrial_storage_cart", Vector3(-5.3, 0, 6.3), PI * .5)
+			scan("hanging_industrial_lamp", Vector3(3.75, 3.84, -2.6))
+		"lab":
+			scan("tool_cart", Vector3(-5.3, 0, .3), PI * .5)
+			scan("metal_tool_chest", Vector3(-5.5, 0, -4.7), PI * .5)
+			scan("metal_stool_01", Vector3(1.6, 0, -2.5), .3)
+			scan("hanging_industrial_lamp", Vector3(3.74, 3.84, 3.02))
+			scan("hanging_industrial_lamp", Vector3(2.65, 3.84, -3.5))

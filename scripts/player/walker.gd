@@ -71,8 +71,25 @@ func _ready() -> void:
 	torch.visible = false
 
 
+## The frame the mouse was last seen captured from, so the jump that comes with capturing
+## it can be ignored; negative while it is free.
+var capture_frame := -1
+
+
 func aim(relative: Vector2) -> void:
 	if not enabled:
+		return
+	# Only a captured mouse turns her head. The cursor's jump to the centre of the window
+	# as it is captured arrives as one huge movement, and is not a look.
+	var held := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var since: int = Engine.get_process_frames() - capture_frame
+	if not held:
+		capture_frame = -1
+		return
+	if capture_frame < 0:
+		capture_frame = Engine.get_process_frames()
+		return
+	if since < 3 or relative.length() > 500.:
 		return
 	yaw -= relative.x * .0023 * sensitivity
 	pitch = clampf(pitch - relative.y * .0023 * sensitivity * (-1 if invert else 1), -1.27, .95)
