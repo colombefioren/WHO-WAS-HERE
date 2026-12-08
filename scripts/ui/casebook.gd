@@ -38,7 +38,7 @@ func notebook() -> void:
 	var panel := PanelContainer.new()
 	screen.add_child(panel)
 	bounds(panel, .045, .055, .955, .945)
-	panel.add_theme_stylebox_override("panel", panel_box(PANEL, EDGE, 26))
+	panel.add_theme_stylebox_override("panel", plate(30))
 	var col := stack(panel, 14)
 	var head := row(col, 18)
 	var titles := stack(head, 2)
