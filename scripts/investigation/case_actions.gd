@@ -14,6 +14,9 @@ func interact(id: String) -> void:
 	if id in RELAY and not lit():
 		game.ui.say("It's too dark in here to see what I'm doing. I need a light.", 4)
 		return
+	if Story.NOT_YET.has(id) and not holds(Story.NOT_YET[id][0]):
+		game.ui.say(Story.NOT_YET[id][1], 5)
+		return
 	if id in game.ward.pickups:
 		take(id)
 		return

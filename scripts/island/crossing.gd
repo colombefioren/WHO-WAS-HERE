@@ -209,9 +209,15 @@ func inspect(id: String) -> void:
 		"exit":
 			forward()
 		"weights":
-			ui.weights()
+			if has_note("soundings") and has_note("rubbing"):
+				ui.weights()
+			else:
+				ui.message("The gate chain", "Three wells of iron weights hold the chain. I don't know yet how the gate wants them set.")
 		"file":
-			ui.drum()
+			if has_note("clock") and has_note("strips") and has_note("order"):
+				ui.drum()
+			else:
+				ui.message("Incident filing drum", "Brass wheels for the time of each strip. I haven't read what goes in it yet.")
 		"birth":
 			stories.accident()
 		"mother":
@@ -219,7 +225,10 @@ func inspect(id: String) -> void:
 		"trolley":
 			stories.trolley()
 		"power":
-			ui.lift()
+			if state.get("freed"):
+				ui.lift()
+			else:
+				ui.message("Evacuation service", "This feed runs the evacuation chair. There's nobody in the chair to lift yet.")
 		"bridge":
 			ui.bridge()
 		"passenger":
