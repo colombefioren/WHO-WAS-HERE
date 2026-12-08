@@ -126,6 +126,7 @@ func sky_and_sea() -> void:
 	sea.extra_cull_margin = 3.
 	add_child(sea)
 	sea.position = Vector3(0, -1.85, -23)
+	preload("res://scripts/world/storm.gd").far_sea(self, -1.85)
 	# Low skerries give the swell an intermittent waterline through the ward windows.
 	var reefs := [
 		Vector3(18, -3.1, 4),
@@ -272,7 +273,6 @@ func door(id: String, title: String, z: float) -> void:
 	lamp.position = Vector3(-.78, 3.2, z + .12)
 	door_lamps[id] = lamp
 	target(id, title, Vector3(0, 1.45, z + .18))
-	plate("door_" + id, Vector3(0, 3.42, z + .1), Vector3.BACK, .3, .012 * sin(z * 3.1))
 
 
 func set_door(id: String, opened: bool, animate := false) -> void:
@@ -315,14 +315,15 @@ func observation() -> void:
 	# Left of the door, clear of the leaf as it slides right into its pocket.
 	release_panel(Vector3(-1.66, 1.3, 5.115))
 	intercom(Vector3(-2.95, 1.42, 5.11))
+	# The ward's evacuation plan hangs on the hall side of the wall, beside her door.
+	keepsake("plan", Vector3(2.4, 1.5, 4.885), PI)
+	target("plan", "Take down the plan", Vector3(2.4, 1.5, 4.8))
 	fixture(-1., 8.3, 3.72, true)
 	stencil("stencil_observation", Vector3(-2.28, 2.3, 5.1), Vector3.BACK, 1.5)
 	door("ward_door", "Observation release", 5)
 	# Someone pulled a sheet over the orderly in the hall; his badge is still clipped on.
 	target("rook", "Lift the corner of the sheet", Vector3(-2.4, .42, -3.4), true)
 	fire_point(Vector3(-1.85, 1.35, -4.885))
-	plate("way_residence", Vector3(-2.68, 2.55, -4.9), Vector3.BACK, .26, .01)
-	plate("way_records", Vector3(2.7, 2.55, -4.9), Vector3.BACK, .26, -.006)
 	fixture(1.5, .8, 4.7, false, true)
 	cabinet(3.9, -3.85, 2)
 	chair(-3.4, 3.8, .24)
@@ -534,7 +535,6 @@ func records_and_residence() -> void:
 	target("transfer", "Examine the transfer slip", Vector3(-10.45, 1.0, 3.8), true)
 	sheet(-9.34, 3.8, .11, preload("res://assets/art/house-drawing.png"))
 	target("drawing", "Unfold the drawing", Vector3(-9.32, 1, 3.8), true)
-	stencil("stencil_residence", Vector3(-10, 2.45, -4.9), Vector3.BACK, 1.8)
 	for i in 5:
 		cabinet(6.8 + i * 1.43, -4.35, 4 if i % 2 == 0 else 3)
 	table(10, 1.05, 2.6)
@@ -546,7 +546,6 @@ func records_and_residence() -> void:
 	chair(11.6, 1.5, .7)
 	extinguisher(Vector3(7.2, .42, 4.785))
 	fixture(10, .5, 4.18)
-	stencil("stencil_records", Vector3(10, 2.95, -4.9), Vector3.BACK, 1.9)
 	door("relay_door", "Coastal relay", -5)
 
 
@@ -606,7 +605,6 @@ func archive() -> void:
 	folded.rotation.z = PI
 	target("note", "Unfold the paper boat", Vector3(3.3, 1, -28.32), true)
 	chair(.65, -32.5, -.5)
-	stencil("stencil_archive", Vector3(-4.7, 2.6, -31), Vector3.RIGHT, 2.3)
 
 
 func set_dressing() -> void:

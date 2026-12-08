@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfl5kdvf1qy3k"
-path="res://.godot/imported/stencil_archive_orm.png-365abe503cd4193edf0abf0370c1e3ae.ctex"
+uid="uid://dog1qx3t6xun6"
+path="res://.godot/imported/plan.png-034da21297a85ca186b17e723a545f68.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/signs/stencil_archive_orm.png"
-dest_files=["res://.godot/imported/stencil_archive_orm.png-365abe503cd4193edf0abf0370c1e3ae.ctex"]
+source_file="res://assets/art/items/plan.png"
+dest_files=["res://.godot/imported/plan.png-034da21297a85ca186b17e723a545f68.ctex"]
 
 [params]
 

@@ -41,7 +41,7 @@ The Controls tab saves normal walking pace from 70% to 140%. At 100%, Paloma cro
 
 ## Ward surfaces, casualties and title
 
-The screen no longer carries film grain or lens fringing. Door and wayfinding signs are enamel plates fixed to the walls, and room names are stencilled paint, so the ward reads as a working facility. Paloma wears worn black lace-ups over charcoal socks.
+The screen no longer carries film grain or lens fringing. The ward has no signposts: words appear only where a real building puts them, on fittings, equipment and hazard plates, and they take the room's light rather than glowing. Paloma finds her way with the fire evacuation plan framed beside her door, which she can take and read with M. Paloma wears worn black lace-ups over charcoal socks.
 
 Every fabricated wall, beam, sill and cabinet has chamfered edges. One world-space shader ages the scanned surfaces with rising damp, water streaks, soot and standing water, and blends in a second sampling scale so the tiles do not visibly repeat. Indoor floors no longer reflect the sky's sun, and the ceiling lights no longer leave hard glints on glass and wet floors.
 

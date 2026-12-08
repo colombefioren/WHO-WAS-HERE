@@ -116,6 +116,7 @@ func shore() -> void:
 	water.position.y = -2.20
 	water.extra_cull_margin = 3.
 	add_child(water)
+	preload("res://scripts/world/storm.gd").far_sea(self, -2.20)
 	for p in [Vector3(-16, -3, -13), Vector3(21, -2.9, 2), Vector3(-29, -3, 9)]:
 		prop(
 			preload("res://assets/models/coast_rocks_02.glb"), p, p.x * .16, Vector3(.28, .53, .25)
@@ -149,7 +150,6 @@ func pier() -> void:
 		for x in [-5.65, -1.7]:
 			rod(Vector3(x, 0, z), Vector3(x, 3.14, z), .08, "iron")
 	box(Vector3(-5.65, 1.48, 2.2), Vector3(.13, 2.96, 8), "service_wall", true)
-	sign3("NORTH GATE", Vector3(0, 1.56, -7.85), 0, .003)
 	fixture(-3.5, 1.5, 3.0, true)
 	light(Vector3(0, 2.5, -7), Color("edba80"), 2.2, 7.)
 
@@ -183,12 +183,6 @@ func interior(place: String) -> void:
 			rack(x, -6.6)
 	fixture(-2, 3, 3.70, place == "office")
 	fixture(2, -4, 3.70, place == "recovery")
-	sign3(
-		{"office": "RECOVERY", "recovery": "THEATRE", "lab": "WRITER"}[place],
-		Vector3(0, 2.62, -7.81),
-		0,
-		.003
-	)
 
 
 func paper(id: String, x: float, z: float) -> void:
@@ -254,8 +248,7 @@ func sounding_house() -> void:
 		sign3(names[i], Vector3(x, 2.56, -3.91), 0, .0028)
 	rod(Vector3(1.5, 2.45, -3.9), Vector3(4.8, 2.45, -3.9), .06, "iron")
 	target("weights", "Work the counterweights", Vector3(3.0, 1.26, -3.77))
-	chalk_marks(Vector3(-.95, .62, -7.82))
-	sign3("SOUNDINGS   /   3", Vector3(-3.65, 2.5, -1.65), 0, .004)
+	chalk_marks(Vector3(-5.57, .66, .4))
 
 
 func night_office() -> void:
@@ -282,7 +275,6 @@ func night_office() -> void:
 	target("file", "Set the incident filing drum", Vector3(-3.4, 1.19, -3.53))
 	paper("manual", 3.9, -6.75)
 	binders(3.30, -6.91, .96, 4)
-	sign3("NIGHT OFFICE", Vector3(-3.85, 2.48, .34), 0, .004)
 	paper_star(Vector3(-3.55, .02, 4.55))
 
 
@@ -333,7 +325,6 @@ func recovery() -> void:
 	obstruction.position = Vector3(3.72, .48, -1.98)
 	obstruction.rotation.z = -.16
 	cot(-3.8, -2.25, true)
-	sign3("SERVICE TROLLEY", Vector3(-4, 1.72, -5.2), 0, .0026)
 
 
 func laboratory() -> void:
@@ -381,6 +372,7 @@ func landing(state: Dictionary) -> void:
 	box(Vector3(0, .37, -3.92), Vector3(3.0, .14, .63), "wood", true)
 	prop(VISITOR, Vector3(.15, 0, -3.87), 0.)
 	target("passenger", "Reach for her hand", Vector3(.1, 1.23, -2.88))
+	small_passenger(Vector3(-1.35, .02, -4.9))
 	light(Vector3(.5, 2.4, -3), Color("e9c3a0"), 2., 6.)
 
 
@@ -398,18 +390,20 @@ func refresh(state: Dictionary) -> void:
 
 
 ## Mara's trail across the island: what a child leaves for the one person she expects to
-## follow her. Chalk at her own height by the north gate: an arrow, a little boat, an M.
+## follow her. Chalk at her own height on the shelter wall: an arrow, a little boat, an M.
 func chalk_marks(p: Vector3) -> void:
-	var chalk := Label3D.new()
-	chalk.text = "→\n\\___/\nM"
-	chalk.font_size = 64
-	chalk.line_spacing = -18
-	chalk.pixel_size = .0026
-	chalk.modulate = Color(.93, .93, .88, .82)
-	chalk.outline_size = 0
-	chalk.shaded = true
-	chalk.double_sided = false
+	var chalk := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(.62, .31)
+	chalk.mesh = quad
+	var dust := StandardMaterial3D.new()
+	dust.albedo_texture = preload("res://assets/art/chalk_trail.png")
+	dust.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dust.roughness = 1.
+	chalk.material_override = dust
 	chalk.position = p
+	# Drawn on the shelter wall, facing the deck.
+	chalk.rotation.y = PI * .5
 	add_child(chalk)
 	target("chalk", GUIDE.records.chalk[0], p)
 
@@ -431,33 +425,33 @@ func paper_star(p: Vector3) -> void:
 	target("star", GUIDE.records.star[0], p + Vector3(0, .05, 0))
 
 
-## Mara, waiting at the bow in the oilskin the woman put on her: a small seated figure
-## with the hood up, turned to watch the island.
+## Mara, waiting at the bow in the oilskin the woman put on her: a small figure standing at
+## the rail, turned to watch for whoever she is waiting for.
 func small_passenger(p: Vector3) -> void:
-	var child: Node3D = VISITOR.instantiate()
+	var child := preload("res://scripts/player/paloma_model.gd").new()
 	add_child(child)
 	child.position = p
-	child.scale = Vector3.ONE * .66
-	var red := StandardMaterial3D.new()
-	red.albedo_color = Color("8c1f16")
-	red.roughness = .32
-	red.clearcoat_enabled = true
-	red.clearcoat = .6
-	var coat := MeshInstance3D.new()
-	var cloth := CylinderMesh.new()
-	cloth.top_radius = .13
-	cloth.bottom_radius = .27
-	cloth.height = .62
-	coat.mesh = cloth
-	coat.material_override = red
-	coat.position = p + Vector3(0, .62, .02)
-	add_child(coat)
-	var hood := MeshInstance3D.new()
-	var dome := SphereMesh.new()
-	dome.radius = .115
-	dome.height = .25
-	hood.mesh = dome
-	hood.material_override = red
-	hood.position = p + Vector3(0, 1.0, .0)
-	add_child(hood)
-	target("mara_boat", GUIDE.records.mara_boat[0], p + Vector3(0, .95, .3))
+	child.scale = Vector3.ONE * .7
+	child.rotation.y = PI * .85
+	child.pose(.3, 0., false, true)
+	for mesh: MeshInstance3D in child.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.get_surface_override_material_count():
+			var worn := mesh.get_active_material(i) as StandardMaterial3D
+			if worn == null:
+				continue
+			var oilskin := worn.duplicate() as StandardMaterial3D
+			if worn.albedo_texture == preload("res://assets/models/paloma_ward_issue.jpg"):
+				# Red rain trousers painted on the body; skin and hair keep their colour.
+				oilskin.albedo_texture = preload("res://assets/models/mara_oilskin.jpg")
+			elif worn.resource_name == "Observation cotton":
+				# The tunic becomes the woman's oilskin coat, glossy with rain.
+				oilskin.albedo_texture = null
+				oilskin.albedo_color = Color("8f2318")
+			else:
+				continue
+			oilskin.roughness = .3
+			oilskin.clearcoat_enabled = true
+			oilskin.clearcoat = .6
+			mesh.set_surface_override_material(i, oilskin)
+	target("mara_boat", GUIDE.records.mara_boat[0], p + Vector3(0, .95, 0))
+

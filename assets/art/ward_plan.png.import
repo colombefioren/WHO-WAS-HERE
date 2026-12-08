@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c3ibpr67qw3y5"
-path="res://.godot/imported/way_residence_rough.png-efed979fdb9a67c5f2cf5823709097ec.ctex"
+uid="uid://b7gbnjsv3imve"
+path="res://.godot/imported/ward_plan.png-346b533c1bedabc2dc7445f47c37a044.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/signs/way_residence_rough.png"
-dest_files=["res://.godot/imported/way_residence_rough.png-efed979fdb9a67c5f2cf5823709097ec.ctex"]
+source_file="res://assets/art/ward_plan.png"
+dest_files=["res://.godot/imported/ward_plan.png-346b533c1bedabc2dc7445f47c37a044.ctex"]
 
 [params]
 

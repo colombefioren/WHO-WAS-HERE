@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ncy7dwwdhqev"
-path="res://.godot/imported/door_glass_door_rough.png-0d9c79ec4120de7cb5b66242b16ea9f9.ctex"
+uid="uid://cglp12eucivhv"
+path="res://.godot/imported/mara_oilskin.jpg-354d9da930c8190fbaede297a59f90c9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/signs/door_glass_door_rough.png"
-dest_files=["res://.godot/imported/door_glass_door_rough.png-0d9c79ec4120de7cb5b66242b16ea9f9.ctex"]
+source_file="res://assets/models/mara_oilskin.jpg"
+dest_files=["res://.godot/imported/mara_oilskin.jpg-354d9da930c8190fbaede297a59f90c9.ctex"]
 
 [params]
 
