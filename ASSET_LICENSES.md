@@ -74,3 +74,7 @@ The per-wing wall, floor and ceiling surfaces and the aftermath props were added
 | [Worn Plaster Wall](https://polyhaven.com/a/worn_plaster_wall) | Dimitrios Savva |
 
 Additional scans used in the ward and on the coast are [Painted Wooden Table](https://polyhaven.com/a/painted_wooden_table), [Portable Cassette Player](https://polyhaven.com/a/portable_cassette_player), [Rock Face 02](https://polyhaven.com/a/rock_face_02), [Security Camera 01](https://polyhaven.com/a/security_camera_01), [Television 02](https://polyhaven.com/a/television_02), [Watering Can Metal 01](https://polyhaven.com/a/watering_can_metal_01), [Worn Metal Rack](https://polyhaven.com/a/worn_metal_rack). All seven use the Poly Haven CC0 asset license.
+
+## Island crossing
+
+The visitor uses Microsoft's Rocketbox Female Adult 14 with a seated pose made for the recovery chair. The authoring script is tools/pose_visitor.py. The tide gauges, pen traces, filing drum, lift and changeover board were made for these chapters. The wheelchair, coast and interior furnishings reuse the credited scans above. [Rocketbox source at the revision used](https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Adults/Female_Adult_14) · [MIT notice](licenses/Rocketbox-MIT.txt)

@@ -28,3 +28,9 @@ The world builder's `lockdown.gd` layer holds the props that a carried object ca
 Conversations are beats of lines with choices, an optional next beat and an optional effect on the game. Bell's testimony shows one statement at a time. Pressing a statement adds her answer. Presenting a record either breaks the statement, which plays a beat and moves her to the next account, or draws an in-character reply.
 
 The paper facsimiles share their transcripts with the notebook. Regenerate them with `python tools/make_ward_records.py`. The sea shader displaces a grid with four crossing swells. Grid spacing increases past the near shore.
+
+## Island chapters
+
+The main scene runs campaign_game.gd, which extends the ward controller. Its interface extends the ward interface for the contact-frame exit and shares the settings screens. Each crossing loads one room and releases the previous room's geometry and positional audio. The ward and island use the same player, input map, preferences and case file.
+
+Under scripts/island, rooms.gd builds the pier, office, recovery, laboratory and landing. Crossing.gd owns travel and interaction. Stations.gd handles the rescue and conversations. Crossing_ui.gd presents the mechanisms and notebook. The field_guide.tres resource carries the documents and progressive hints. Version-two saves without a crossing still enter through Inez's file. New progress lives under stages.crossing. The two desk mechanisms save their individual detents. Committing an ending saves the choice immediately and Continue restores the epilogue.

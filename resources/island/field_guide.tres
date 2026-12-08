@@ -1,0 +1,44 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/island/field_guide.gd" id="1"]
+[resource]
+script = ExtResource("1")
+places = {
+"tide": ["II", "The sounding house", "A chalk arrow on the greenhouse gutter points down to a pier. Someone has drawn a little boat underneath it."],
+"office": ["III", "The night office", "My hand goes straight to the light switch, inside the doorframe. A man used to do that in the dark so he would never wake his wife."],
+"recovery": ["IV", "The first minute", "A reel is still turning on the accident recorder. Behind the recovery partition something taps twice, waits, and taps twice again."],
+"lab": ["V", "The last crossing", "The launch is knocking against the landing below. The woman lets go of my sleeve so I can reach the doors."],
+"dock": ["", "The landing", ""]
+}
+records = {
+"rubbing": ["Inez’s tide rubbing", "Three upright scales, rubbed through the paper in blue pencil. Inez has put a shell beside the highest mark and a little house beside the lowest. Between them she has drawn Mara, holding the paper down with both elbows."],
+"soundings": ["Harbour master’s tally", "Three counterweights shared between the wells. At the night setting the HOUSE well stands empty. The SEA well carries one more weight than the PIER. Move one weight per stroke between neighbouring wells. Never lift a loaded gate."],
+"dispatch": ["The night launch", "01:37. A woman came across without a ticket. Would not give her name. Had a red oilskin wrapped round something she kept dry all the way over. Sent her up to the night office. — Harbour watch"],
+"order": ["Carbon from the director’s pad", "My last lung films are in the top drawer. There will be no further course of treatment. At two, connect my chair to the writer. Under no circumstances wake Four while the write head is down. I have signed both spaces myself."],
+"clock": ["Clockmaker’s service card", "To whoever takes over evenings. The wall clock keeps harbour time. The chair recorder runs two minutes FAST. The bed recorder runs three minutes SLOW. When you file a strip, enter the harbour time. — Evan"],
+"strips": ["The three torn strips", "CHAIR · 02:01 · donor microphone live.\nBED 04 · 01:57 · erase head armed.\nWALL · 02:01 · incoming supply interrupted.\nAll three rolls carry the same night stamp. The carbon drawer opens on a correctly filed incident."],
+"manual": ["Relief circuit, service copy", "A second occupied chair can receive the CURRENT pattern while the first receives a stored one. Bring the spare supply up before closing the bridge. Once the bridge takes the load, disconnect the local supply. The second occupant is lost. Consent must be given in person."],
+"carbon": ["The intended recipient", "DONOR · Director, cognition entire. RECIPIENT · Paloma, bed 04. Prior occupant to be erased. Beneath his signature he tried a different pen three times. I remember the feel of the nib catching. I can’t remember being the girl in the bed."],
+"trace": ["Continuity strip", "02:01 carrier lost. Neither incoming pattern reached its end mark. The receiving bed was silent until a third trace began. Its first response was to the observation lamp coming on, hours after the staff left."],
+"lamp_note": ["Lamp attendant’s chit", "Replaced bulb in Observation 04 before leaving. Pull cord left against glass. When I opened my eyes it was hitting the window. I remember getting up to stop it. Nobody wrote that part down."],
+"birth": ["The first minute", "The director’s line stopped. The girl’s line stopped. This one begins with the lamp. Everything before the light happened to somebody. Everything since the light happened to me."],
+"backup": ["Paloma, before the procedure", "Baseline, verified complete. Paloma, nineteen. Recorded before preparation. One complete pattern per receiving body. Writing to an occupied body permanently replaces its occupant. In the sample she asks if she can take her socks off."],
+"photograph": ["Photograph with a soft corner", "A girl ankle-deep in the harbour, shoes in one hand. On the back, in her mother’s writing: She stayed until her toes went blue."]
+}
+leads = {
+"soundings": ["Find the night setting for the harbour gate.", "Those three wells have names.", "Inez marked the extremes. The harbour master counted the weights.", "Read the tally at the harbour desk and Inez’s rubbing on the workbench."],
+"weights": ["Balance the gate counterweights.", "I can move a weight without adding a new one.", "House, pier, sea. Empty, then one, then two.", "At the wheel bank move one weight from House to Pier, then move Pier to Sea twice from the original setting."],
+"to_office": ["Take the pier gate to the night office.", "The chain has gone slack.", "There is a door under the harbour lamp.", "Use the north gate at the end of the pier."],
+"strips": ["Find out what happened at two.", "The director kept two clocks in addition to the wall clock.", "The mounting card should say how far each clock drifts.", "In the office read the carbon on the desk, the clock service card and the three torn strips."],
+"file": ["File the three strips in harbour time.", "A fast clock shows a later time than the wall.", "Correct each recorder separately. The wall strip already tells harbour time.", "On the filing drum set Chair to 01:59, Bed to 02:00, Wall to 02:01. File the incident."],
+"to_recovery": ["Follow the interruption to the accident recorder.", "They kept the fault log in recovery.", "The drawer released the recovery door.", "Use the north door beside the night-office clock."],
+"birth": ["Identify the first response after the failure.", "The recorder has an empty stretch that neither signature crosses.", "The lamp came on after the transfer stopped.", "Read the continuity strip and the lamp chit. At the recorder choose the observation lamp."],
+"mother": ["Find who is tapping behind the partition.", "Someone answers when I move.", "The sound comes from the occupied bed.", "Approach the woman by the north-east bed and speak to her."],
+"jack": ["Free the woman from beneath the bed rail.", "The frame needs lifting, just a little.", "The red crank on the service trolley fits the floor jack.", "Collect the crank from the red trolley, then use it at the occupied bed."],
+"power": ["Get the evacuation chair moving.", "She can sit up if the chair will take her weight.", "The chair lift and the linen dryer share one feed.", "At the recovery switchboard turn the dryer off, supply the chair lift, then return to her."],
+"truth": ["Tell her what the recorder showed.", "She has been watching me since the chair started.", "She is waiting for an answer about the harbour photograph.", "Talk to her again at the chair. After she has heard you, take the north door to the laboratory."],
+"to_lab": ["Take her through to the laboratory.", "The near door is open.", "The battery on the service trolley can steady the chair for the longer journey.", "For optional stabilization, fetch the reserve cell from the trolley and fit it at her chair. Use the north door to continue."],
+"backup": ["Identify the reel in the cold cabinet.", "One drawer is still cold.", "The label carries my name and an earlier date.", "Read the baseline reel in the laboratory cold cabinet, west of the chairs."],
+"decision": ["Decide what to do with the baseline.", "There is time to go back before I turn the writer on.", "The spare chair needs its own supply, instructions, and her permission.", "Use the writer at the north wall for the two single-body choices. For transfer, stabilize her, read the office relief manual, restore the bridge and ask her at the chair."],
+"reunion": ["Go to the girl beside the transfer bed.", "I can feel the chair moving under my hands.", "She is waiting for me by the empty bed.", "Use the movement keys to wheel across the laboratory. Press E beside her."],
+"dock": ["Go to the person waiting on the launch.", "The tide is carrying the bow away from the wall.", "Someone is waiting across the deck.", "Walk along the deck and use E beside the passenger."]
+}

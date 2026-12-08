@@ -1,5 +1,5 @@
 WHO WAS HERE
-Chapter 01 — The Listening Ward
+From the Listening Ward to the Last Crossing
 I remember a life I never lived.
 
 Extract the whole ZIP into one folder. Start WHO WAS HERE.x86_64 on Linux
@@ -43,3 +43,8 @@ Colombe Fioren · Godot Engine 4.5.1
 The archive ending opens into Inez’s glasshouse. Each bench saves your
 work. Press H at a bench for a thought; Esc takes you back to the same
 setup.
+
+After Inez’s contact print, follow the sea wall. Existing glasshouse checkpoints
+open at that choice. H offers progressively more specific help in each new wing.
+The south gate returns to the ward. You can step away from the final switch
+until you explicitly commit a choice. Continue then restores that ending.

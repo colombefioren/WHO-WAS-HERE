@@ -8,11 +8,15 @@
 
 ## Play
 
-Download the Linux or Windows x86-64 ZIP from the [private milestone release](https://github.com/colombefioren/WHO-WAS-HERE/releases/tag/v0.3.0). Extract the whole archive and launch the executable beside its PCK. Each download also includes an OpenGL Compatibility launcher.
+The v0.4.0 project continues beyond the glasshouse. Run it in Godot or build the Linux and Windows ZIPs with the packaging command below. The [earlier v0.3.0 download](https://github.com/colombefioren/WHO-WAS-HERE/releases/tag/v0.3.0) contains the opening milestone. Extract the whole archive and launch the executable beside its PCK. Each download also includes an OpenGL Compatibility launcher.
 
 Move with WASD or arrows. Look with the mouse, use **E** to interact or to use a carried object on something, and **V** to change perspective. **I** opens what Paloma carries, where two objects can be combined. Everything she picks up appears on screen with its picture, then stays in a tray at the bottom right. **R** talks to June Bell on the walkie-talkie once she has given it to you; ask her about anyone you find, and her answer is kept on their notebook page, and **F** switches the torch on once it works. In a conversation, the number keys pick a reply. Hold **C** to crouch or **Shift** to sprint. **Tab** opens the notebook with Paloma's questions, the people she knows of, with their pictures, and her records. The goal at the top left says what Paloma is trying to do and ticks off what she has noticed it needs. **H** opens hints for the next step. Its final level names the exact keys, and **Show me where** marks the route through the ward. **Esc** closes hints or pauses. The game starts full screen; **F11** or the Display settings switch to a window. Movement keys can be rebound in Settings.
 
 Paloma restores the ward's power with tools she finds, breaks the nurse's account of the night with the records, and follows Mara's trail through the walking gallery to the archive. Beyond it, the archive shutter opens into Inez’s glasshouse, with a rinse rack, a two-pan balance and a photographic contact frame. The balance has six possible setups. A fresh investigation draws one and keeps it across checkpoints. Saves stay on the player's machine.
+
+After filing Inez’s print, choose **Follow the sea wall to the sounding house**. A completed glasshouse checkpoint opens on that choice. The next four chapters take Paloma through the tide station, night office, recovery wing and transfer lab. The notebook and H hints travel with her. The south gate leads back to the original ward before the final choice.
+
+![The tide gauges below the glasshouse](docs/screenshots/sounding-house.jpg)
 
 ![Paloma in the glasshouse, rendered by Godot](docs/screenshots/paloma.jpg)
 
@@ -26,6 +30,7 @@ Use Godot **4.5.1 stable**, standard GDScript edition. Import [project.godot](pr
 godot --headless --editor --import
 godot --headless --script tests/case_file_test.gd
 godot --headless --fixed-fps 60 --script tests/chapter_walk.gd
+godot --headless --fixed-fps 60 --script tests/island_walk.gd
 godot
 ```
 
@@ -39,7 +44,7 @@ Install the matching Godot 4.5.1 export templates, then run the following on a m
 tools/package.sh
 ```
 
-The two uploadable archives appear in `dist/`. Choose a **Downloadable** project in itch.io, attach the ZIPs, mark their respective platforms and identify them as demo downloads. The screenshot folder contains frames captured from the game. The release remains private on GitHub until the owner publishes it elsewhere. [itch.io creator guide](https://itch.io/docs/creators/getting-started)
+The two uploadable archives appear in `dist/`. Choose a **Downloadable** project in itch.io, attach the ZIPs, mark their respective platforms and identify them as demo downloads. The screenshot folder contains frames captured from the game. [itch.io creator guide](https://itch.io/docs/creators/getting-started)
 
 ## Project notes
 

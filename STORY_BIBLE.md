@@ -47,3 +47,11 @@ Where Mara and the children in Q–12 are now is left for later chapters.
 ## Glasshouse continuity
 
 Inez of Bed 09 pressed ferns and compared the photographs she made of them. Her note about the mirror image was written for the next person who handled the specimens. The accession sheet records that Paloma retained Mara’s auditory learning when she acquired specimen recognition from Inez. The player learns what those two children contributed. The director’s procedure and Paloma’s first moment of consciousness are still unknown to her.
+
+## The north crossing
+
+Inez and Mara made a rubbing of the float scales below the glasshouse. The gate log records a visitor arriving by launch at 01:37. Only in recovery does the player learn who made that crossing. June remains in the ward.
+
+The independent clocks in the night office place the director at the transmitting chair at 01:59, Paloma's erase head at 02:00 and the breaker's interruption at 02:01. The order establishes his intention. The carbon cannot establish that he succeeded. His memory of the light switch feels as intimate as the children's skills.
+
+The recovery trace records two interrupted signals, then silence and a new response when the observation lamp came on. Paloma dates her own first memory before meeting her mother. Her mother interrupted the circuit. She recognizes her daughter's body, needs time after hearing the truth and can choose to give up her own life only after reading the actual cost. The jack and lift free her for the journey in every ending. The reserve cell, service copy, isolated supply and her explicit consent make the second-chair transfer possible. The landing in the first two endings and the return of player control in the mother's chair in the third are the last playable moments.

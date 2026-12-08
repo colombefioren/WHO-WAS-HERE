@@ -56,3 +56,7 @@ An archivist kept the prints dry while seawater got into the specimen cloth. The
 The reward is a specific observation Paloma can attribute to someone else. The player has just had the same experience of learning how Inez looked at plants.
 
 [Research notes](docs/RESEARCH.md) record what this chapter takes from other detective and adventure games.
+
+## Beyond the glasshouse
+
+The sounding house teaches how a shared counterweight changes two gauges with one stroke. The night office asks players to reconcile three clocks and distinguish an intended transfer from a successful one. The clerk's carbon opens recovery. In the medical wing the player works through the accident trace, frees the trapped visitor, restores the chair feed and chooses how far to prepare the reserve system. The path between the medical wing, office, pier and original ward stays open until the final choice. Every ending has an explicit commitment and a playable final approach.

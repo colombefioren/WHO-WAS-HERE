@@ -85,9 +85,15 @@ The next playtest said the story was still vague: who June Bell was, why she nev
 
 The case-file checks and the complete input walkthrough passed before every commit. Inspected rendered frames of Residence, the drawings, the night office door and cabinet, the People pages, the radio and chatter boxes, the goal card, the opening card and the settings. The release ZIPs were not rebuilt.
 
+## The island crossing · v0.4.0
+
+Four playable chapters follow the second accession. The route includes the pier counterweights, the three-clock incident, the fault recorder, the chair rescue and optional reserve transfer. The player can backtrack to the glasshouse or the office for missing evidence. A completed choice persists across Continue. The recovered daughter, the stranger and the mother’s chair each lead to their canonical ending.
+
+The source case-file and ward walkthroughs passed. The island walkthrough restored a legacy glasshouse coda, returned on foot to the ward, reopened settings, restored partial puzzle positions, rejected incorrect answers and walked all three endings. It also passed from freshly extracted Linux and Windows ZIPs (Windows under Wine) and in a scratch checkout combined with the concurrent ward polish. Forward+ and OpenGL frames were inspected. The Linux title’s Quit button exited cleanly. A forced three-frame engine exit reported resources still in use during shutdown.
+
 ## Known limitations
 
-- This release contains the first chapter. The medical rescue, mother’s consent, full-body transfer and three campaign endings are specified in the story bible for later milestones.
+- The new chapters use written dialogue. The mother uses a static seated pose, and the rescue uses prop and power states. Their staging and the difficulty of the first blind playthrough still need human review.
 - Paloma uses a customized Microsoft Rocketbox avatar and six baked locomotion clips. The face has no dialogue performance. Spoken dialogue is still transcribed.
 - The 15–25 minute duration is a design target. A blind human playtest and a native Windows hardware session remain outstanding.
 - Keyboard and mouse are supported. The input actions can support a later controller pass. The current release provides movement rebinding.

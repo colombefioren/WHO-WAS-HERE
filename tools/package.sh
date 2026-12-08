@@ -2,7 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 editor="${GODOT:-godot}"
-version=0.3.0
+version=$(sed -n 's/^config\/version="\([^"]*\)"/\1/p' project.godot)
+: "${version:?Missing project version}"
 mkdir -p build dist
 touch build/.gdignore dist/.gdignore
 "$editor" --headless --editor --import
