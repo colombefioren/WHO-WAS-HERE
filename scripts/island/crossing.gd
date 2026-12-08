@@ -228,29 +228,7 @@ func inspect(id: String) -> void:
 
 
 func refresh_target() -> void:
-	target_id = ""
-	var best := -INF
-	var eye := player.global_position + Vector3.UP * 1.42
-	var look := -player.pivot.global_basis.z
-	for id in ward.targets:
-		var pos: Vector3 = ward.targets[id].pos
-		var delta := pos - eye
-		var distance := delta.length()
-		var dot := look.dot(delta.normalized())
-		if (
-			distance > (2.65 if file.settings.assist else 2.0)
-			or dot < (-.12 if distance < 1.2 else .22)
-		):
-			continue
-		var hit := get_world_3d().direct_space_state.intersect_ray(
-			PhysicsRayQueryParameters3D.create(eye, pos, 1)
-		)
-		if not hit.is_empty() and hit.position.distance_to(pos) > .60:
-			continue
-		var score := dot - distance * .47
-		if score > best:
-			target_id = id
-			best = score
+	target_id = preload("res://scripts/player/aim.gd").pick(player, ward.targets)
 
 
 func move_chair(dt: float) -> void:

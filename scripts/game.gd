@@ -30,6 +30,11 @@ var ward: Ward
 var player: Walker
 var scanner := Exposure.new()
 var target_id := ""
+## How deep into the unlit relay Paloma stands, eased, from 0 outside to 1 inside.
+var darkness := 0.
+## The ward's ambient light, put out inside the unlit relay.
+const AMBIENT := .15
+const Aim = preload("res://scripts/player/aim.gd")
 var rebind := ""
 var running := false
 var proximity_clock := 0.
@@ -40,6 +45,8 @@ var quitting := false
 var background: AudioStreamPlayer
 ## Seconds until Bell calls back once the generator is running; negative when no call is due.
 var call_clock := -1.
+## Counts down to Bell ringing round to Observation 04, once Paloma is up.
+var ring_clock := -1.
 
 
 func _ready() -> void:
@@ -123,6 +130,7 @@ func begin(resume: bool) -> void:
 		ward.pickups[id].visible = not file.stages.get("took_" + id, false)
 	ward.set_release(file.stages.get("panel_open", false), file.stages.get("ward_door", false))
 	ring_intercom(file.stages.get("bell_calling", false) and not file.stages.get("bell_heard", false))
+	ring_clock = 18. if file.stages.get("stood") and not file.stages.get("bell_calling") else -1.
 	ward.set_lockdown(file.stages)
 	actions.label_tape()
 	if file.stages.get("power"):
@@ -367,7 +375,7 @@ func _input(event: InputEvent) -> void:
 			if file.carries("torch"):
 				player.torch.visible = not player.torch.visible
 			elif file.carries("dead_torch"):
-				ui.say("Click. Nothing. The batteries are flat: two big round cells, the kind a tape player takes.", 4)
+				ui.say("Click. Nothing. The batteries are flat: two big round cells. I've seen cells like that somewhere.", 4)
 			else:
 				ui.say("I have nothing to see by.", 3)
 		elif event.is_action_pressed("hint"):
@@ -390,11 +398,16 @@ func _physics_process(dt: float) -> void:
 		if call_clock <= 0:
 			ui.talk("power")
 			return
+	if ring_clock > 0:
+		ring_clock -= dt
+		if ring_clock <= 0:
+			actions.call_bell()
 	proximity_clock -= dt
 	if proximity_clock <= 0:
 		refresh_targets()
 		proximity_clock = .085
 		actions.room_memory()
+		actions.notice_doubts()
 	var status := ""
 	if in_gallery() and file.stages.get("power") and not file.stages.get("gallery"):
 		status = tick_gallery(dt)
@@ -402,41 +415,34 @@ func _physics_process(dt: float) -> void:
 		scanner.reset()
 		ward.exposure_lamp.visible = false
 		ward.scan_light.visible = false
+	update_darkness(dt)
 	if shake_clock > 0:
 		shake_clock = maxf(0, shake_clock - dt)
 		player.camera.h_offset = sin(shake_clock * 68) * shake_clock * .035
 	ui.hud(dt, target_id, status)
 
 
+## What Paloma is pointing at, leaving out doors already open and things already taken.
 func refresh_targets() -> void:
 	target_id = ""
 	if not is_instance_valid(player):
 		return
-	var best := -INF
-	var eye := player.global_position + Vector3.UP * (1.12 if player.crouched else 1.42)
-	var look := -player.pivot.global_basis.z
-	for id in ward.targets:
-		if id in ward.doors and file.stages.get(id):
-			continue
-		if id in ward.pickups and file.stages.get("took_" + id):
-			continue
-		var item: Dictionary = ward.targets[id]
-		var delta: Vector3 = item.pos - eye
-		var distance := delta.length()
-		var limit := 2.5 if file.settings.assist else 2.0
-		if distance > limit:
-			continue
-		var dot := look.dot(delta.normalized())
-		if dot < (-.12 if distance < 1.35 else .18):
-			continue
-		var ray := PhysicsRayQueryParameters3D.create(eye, item.pos, 1)
-		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
-		if not hit.is_empty() and hit.position.distance_to(item.pos) > .58:
-			continue
-		var score := dot * .95 - distance * .59
-		if score > best:
-			target_id = id
-			best = score
+	target_id = Aim.pick(player, ward.targets, func(id):
+		return (id in ward.doors and file.stages.get(id)) or (id in ward.pickups and file.stages.get("took_" + id)))
+
+
+## The relay has no windows. Until the generator runs, no light reaches inside: walking in
+## without a torch, Paloma's eyes find nothing at all, and with the torch only its beam
+## shows anything.
+func update_darkness(dt: float) -> void:
+	var p := player.position
+	var depth := clampf((-5.2 - p.z) / 1.6, 0., 1.) * clampf((p.z + 14.9) / .6, 0., 1.)
+	var unlit: bool = not file.stages.get("power", false)
+	var black := depth if unlit else 0.
+	darkness = move_toward(darkness, black, dt * 1.4)
+	var blind := darkness if not player.torch.visible else 0.
+	ward.environment.ambient_light_energy = lerpf(AMBIENT, 0., darkness)
+	ward.environment.tonemap_exposure = file.settings.brightness * lerpf(1., .03, blind)
 
 
 func in_gallery() -> bool:
@@ -474,6 +480,8 @@ func audition(track: String) -> void:
 
 
 func stand_up() -> void:
+	file.stages["stood"] = true
+	ring_clock = 18.
 	ui.play()
 	ui.say("Hello? ...Is anyone there?  Nobody answers. My name must be written down somewhere.", 6.5)
 

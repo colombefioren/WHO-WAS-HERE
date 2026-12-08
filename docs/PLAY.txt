@@ -7,7 +7,9 @@ or WHO WAS HERE.exe on Windows. Keep the .pck beside the executable.
 For an older graphics card, use Compatibility.sh or Compatibility.cmd.
 
 Move with WASD or the arrow keys. Move the mouse to look around.
-E examines or operates the object in front of you. Some evidence needs
+The dot in the middle of the screen opens into a ring, with E under it,
+when it rests on something you can handle. It never says what the thing
+is. E examines or operates the object in front of you. Some evidence needs
 a closer look. Press E again to read it, or use V to change perspective.
 Set your walking speed in Settings > Controls (70% to 140%).
 Hold Shift to hurry and C to crouch.
@@ -31,9 +33,11 @@ keys to press, and Show me where marks the next doorway or object.
 Esc pauses or returns. The game fills the screen; F11 switches between
 full screen and a window.
 
-When the nurse tells you what happened, choose one of her statements.
-Press her on it, or hold up a record from your notebook that proves it
-false.
+When the nurse tells you what happened, one of her statements is a lie.
+Click a statement to look at it, ask her more about it, or show her the
+record from your notebook that proves it false. Each record card shows
+what it says, and the ones you have already found at odds with her story
+come first.
 In the walking gallery the exposure lamp warns in amber before it turns
 red. Under red, stand still or crouch. You can take your time.
 

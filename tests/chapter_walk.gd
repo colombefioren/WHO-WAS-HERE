@@ -60,11 +60,14 @@ func walk(x: float, z: float) -> void:
 
 
 func face(id: String) -> void:
+	# Points the centre of the view at the object, as a player does with the mouse. The
+	# camera sits behind her shoulder, so its aim is settled over a few passes.
 	var p: Vector3 = game.ward.targets[id].pos
-	var d: Vector3 = p - game.player.position - Vector3.UP * 1.42
-	game.player.yaw = atan2(-d.x, -d.z)
-	game.player.pitch = atan2(d.y, Vector2(d.x, d.z).length())
-	game.player.update_aim()
+	for pass_ in 6:
+		var d: Vector3 = p - game.player.camera.global_position
+		game.player.yaw = atan2(-d.x, -d.z)
+		game.player.pitch = atan2(d.y, Vector2(d.x, d.z).length())
+		game.player.update_aim()
 	game.refresh_targets()
 	require(game.target_id == id, "Expected " + id + " picked " + game.target_id + " at " + str(game.player.position))
 
@@ -78,7 +81,7 @@ func use(id: String) -> void:
 
 ## Holds up a notebook record against the statement Bell is making.
 func present(title: String) -> void:
-	click("Present a record against it")
+	click("Show her a record that proves it false")
 	require(game.ui.mode == "present", "Record list open")
 	for node in game.ui.screen.find_children("*", "Button", true, false):
 		if node.accessibility_name == title:
@@ -174,7 +177,7 @@ func run() -> void:
 	key(KEY_TAB)
 	await walk(-1.45, 10.9)
 	collect("chart")
-	require(game.Story.questions(game.file).size() == 4, "The chart raises the 02:00 question")
+	require(game.Story.questions(game.file).size() == 5, "The chart raises the 02:00 question beside Who is M")
 	await walk(-1, 9.45)
 	for i in 30:
 		await physics_frame
@@ -229,7 +232,7 @@ func run() -> void:
 	await walk(-10.50, -2.7)
 	collect("surf")
 	use("surf")
-	require(game.file.carries("batteries"), "Batteries from Mara's tape player")
+	require(not game.file.carries("batteries"), "Mara's batteries stay put until there is a torch")
 	await walk(-9.8, 0)
 	await walk(0, 0)
 	await walk(8.55, 0)
@@ -241,6 +244,17 @@ func run() -> void:
 	key(KEY_R)
 	talk_through()
 	require(game.ui.mode == "play", "Radio call ends")
+	await walk(8.3, 2.6)
+	await walk(8.55, 0)
+	await walk(0, 0)
+	await walk(-9.8, 0)
+	await walk(-10.50, -2.7)
+	use("surf")
+	require(game.file.carries("batteries"), "Back for the batteries in Mara's tape player")
+	await walk(-9.8, 0)
+	await walk(0, 0)
+	await walk(8.55, 0)
+	await walk(8.3, 2.6)
 	key(KEY_F)
 	require(not game.player.torch.visible, "A dead torch gives no light")
 	key(KEY_I)

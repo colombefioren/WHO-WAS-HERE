@@ -67,10 +67,15 @@ func use(id: String) -> void:
 	await walk(0, island.player.position.z)
 	await walk(0, approach)
 	await walk(pos.x, approach)
-	var look: Vector3 = pos - island.player.position - Vector3.UP * 1.42
-	island.player.yaw = atan2(-look.x, -look.z)
-	island.player.pitch = atan2(look.y, Vector2(look.x, look.z).length())
-	island.player.update_aim()
+	# Points the centre of the view at it, as a player does with the mouse.
+	# The camera arm settles against walls over a frame, so the aim is checked again after.
+	for pass_ in 8:
+		var look: Vector3 = pos - island.player.camera.global_position
+		island.player.yaw = atan2(-look.x, -look.z)
+		island.player.pitch = atan2(look.y, Vector2(look.x, look.z).length())
+		island.player.update_aim()
+		if pass_ % 2:
+			await physics_frame
 	island.refresh_target()
 	check(
 		island.target_id == id,

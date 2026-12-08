@@ -142,14 +142,39 @@ func interact(id: String) -> void:
 				offer("recorder")
 
 
-## The first time Paloma stirs, Bell hears her and calls the observation intercom.
+## Bell rings the observation intercom: soon after Paloma gets up, as she rings round every
+## room, or at once if Paloma makes a noise she can hear across the hall. It buzzes until
+## it is answered or Paloma finds her.
 func call_bell() -> void:
 	var s: Dictionary = game.file.stages
-	if s.get("bell_calling") or s.get("bell_heard") or s.get("ward_door"):
+	if s.get("bell_calling") or s.get("bell_heard"):
 		return
 	s["bell_calling"] = true
 	game.ring_intercom(true)
-	game.ui.later("The intercom by the door is buzzing. Someone is calling.")
+	game.ui.later("A buzzer, right by the door. Someone is calling this room.")
+
+
+## Once Paloma holds both halves of a contradiction in Bell's story, she says so, one at a
+## time between other thoughts, and her notebook keeps it under "Where is Mara?".
+func notice_doubts() -> void:
+	if game.ui.message_time > 0 or game.ui.mode != "play":
+		return
+	if not game.file.stages.get("m_is_mara") and holds(Story.M_IS_MARA):
+		game.file.stages["m_is_mara"] = true
+		game.sound.play("memory", "Effects", -14)
+		game.ui.say(Story.M_THOUGHT, 7.)
+		game.checkpoint()
+		return
+	if game.file.stages.get("confessed"):
+		return
+	for id in Story.DOUBTS:
+		if game.file.stages.get("doubt_" + id) or not holds(Story.DOUBTS[id][0]):
+			continue
+		game.file.stages["doubt_" + id] = true
+		game.sound.play("memory", "Effects", -14)
+		game.ui.say(Story.DOUBTS[id][1], 8.)
+		game.checkpoint()
+		return
 
 
 ## Bell's own door, open a crack and stopped dead by the cabinet she pushed across it.
@@ -178,12 +203,17 @@ func fire_case() -> void:
 		offer("fire_case")
 
 
-## Mara's tape player: once her tape has been heard, its batteries can come out.
+## Mara's tape player: its batteries stay in it until Paloma has a torch that needs them,
+## so a player who found it early comes back for them.
 func tape_player() -> void:
 	if game.file.stages.get("took_batteries"):
 		game.ui.say("The tape player is empty. I took its batteries.")
 		return
+	if not (game.file.carries("dead_torch") or game.file.carries("torch")):
+		game.ui.say("Two fat round batteries in the back of it. It's Mara's. I leave it where she'll look for it.", 5)
+		return
 	take("batteries")
+	game.ui.say("Two big round cells, like the torch takes. I'm sorry, Mara. I'll bring them back.", 5)
 	label_tape()
 
 
@@ -277,6 +307,8 @@ func combine(first: String, second: String) -> void:
 ## A condition from a conversation: seen:<record>, has:<object> or stage:<flag>,
 ## or any of them after "!" to mean the opposite. Conditions joined by "&" must all hold.
 func holds(condition: String) -> bool:
+	if "|" in condition:
+		return Array(condition.split("|")).any(holds)
 	if "&" in condition:
 		return Array(condition.split("&")).all(holds)
 	if condition.begins_with("!"):
@@ -301,6 +333,9 @@ func effect(id: String) -> void:
 		game.checkpoint()
 		return
 	match id:
+		"star":
+			game.file.stages["asked_star"] = true
+			game.file.stages["learned_mara"] = true
 		"spoke_to_bell":
 			game.file.stages["spoke_to_bell"] = true
 		"named_people":
