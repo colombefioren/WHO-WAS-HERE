@@ -126,6 +126,7 @@ func sky_and_sea() -> void:
 	sea.extra_cull_margin = 3.
 	add_child(sea)
 	sea.position = Vector3(0, -1.85, -23)
+	preload("res://scripts/world/storm.gd").far_sea(self, -1.85)
 	# Low skerries give the swell an intermittent waterline through the ward windows.
 	var reefs := [
 		Vector3(18, -3.1, 4),

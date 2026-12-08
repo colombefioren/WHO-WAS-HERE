@@ -116,6 +116,7 @@ func shore() -> void:
 	water.position.y = -2.20
 	water.extra_cull_margin = 3.
 	add_child(water)
+	preload("res://scripts/world/storm.gd").far_sea(self, -2.20)
 	for p in [Vector3(-16, -3, -13), Vector3(21, -2.9, 2), Vector3(-29, -3, 9)]:
 		prop(
 			preload("res://assets/models/coast_rocks_02.glb"), p, p.x * .16, Vector3(.28, .53, .25)

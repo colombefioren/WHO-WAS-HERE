@@ -76,3 +76,21 @@ func begin_strike() -> void:
 	material.set_shader_parameter("flash_dir", Vector3(sin(yaw), rng.randf_range(.12, .4), cos(yaw)).normalized())
 	thunder_in = .6 + distance * 4.5
 	clock = rng.randf_range(14., 38.)
+
+
+## The open sea out to the horizon, beyond the near water's moving waves: a flat, glossy
+## plane far wider than the near water, so the sea never ends in an edge before the sky.
+static func far_sea(parent: Node3D, height: float) -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(6000, 6000)
+	var sea := MeshInstance3D.new()
+	sea.mesh = plane
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("0b1416")
+	mat.roughness = .18
+	mat.metallic_specular = .6
+	sea.material_override = mat
+	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Below the deepest trough of the near waves, so it only shows past their edge.
+	sea.position.y = height - 1.4
+	parent.add_child(sea)
