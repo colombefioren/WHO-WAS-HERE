@@ -261,6 +261,8 @@ func update_keys() -> void:
 	var keys := [["H", "Hint"], ["Tab", "Notebook"], ["I", "Carried"]]
 	if game.file.carries("radio"):
 		keys.append(["R", "Radio"])
+	if game.file.carries("plan"):
+		keys.append(["M", "Plan"])
 	keys.append(["Esc", "Pause"])
 	if keys == strip_keys:
 		return
@@ -767,6 +769,22 @@ func finale() -> void:
 		label(content, "My own tape is still in the corridor. “" + game.file.stages.own_record + "”", ITALIC, 22, PALE, true)
 	button(content, "Follow the shutter into the glasshouse", game.actions.continue_to_glass, true)
 	button(content, "Return to title", title)
+
+
+## The evacuation plan Paloma took from the hall wall, with her pencil ring where she stands.
+func ward_map() -> void:
+	clear("map")
+	veil(screen, .86)
+	var sheet := preload("res://scripts/ui/ward_map.gd").new()
+	screen.add_child(sheet)
+	bounds(sheet, .3, .05, .7, .95)
+	sheet.at = Vector2(game.player.position.x, game.player.position.z)
+	sheet.yaw = game.player.yaw
+	var side := stack(screen, 8)
+	bounds(side, .05, .08, .28, .5)
+	kicker(side, "Carried   ·   Evacuation plan")
+	label(side, "The ward, north at the top. The ring is where I'm standing.", ITALIC, 20, PALE, true)
+	key_hints(side, [["M", "Close"], ["Esc", "Back"]])
 
 
 func escape() -> void:

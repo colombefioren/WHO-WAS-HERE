@@ -330,6 +330,13 @@ func _input(event: InputEvent) -> void:
 			ui.notebook()
 		else:
 			ui.play()
+	elif event.is_action_pressed("map") and ui.mode in ["play", "map"]:
+		if ui.mode == "map":
+			ui.play()
+		elif file.carries("plan"):
+			ui.ward_map()
+		else:
+			ui.say("I don't know my way round here. Places like this keep a plan of the floor on a wall somewhere.", 4.5)
 	elif event.is_action_pressed("items") and ui.mode in ["play", "notebook"]:
 		if running or ui.section != "items":
 			ui.section = "items"

@@ -52,6 +52,14 @@ func keepsake(id: String, p: Vector3, yaw := 0.) -> Node3D:
 	n.position = p
 	n.rotation.y = yaw
 	match id:
+		"plan":
+			# The printed plan in a thin black frame, hung on the hall wall.
+			var sheet := StandardMaterial3D.new()
+			sheet.albedo_texture = preload("res://assets/art/ward_plan.png")
+			sheet.roughness = .55
+			piece(n, box_mesh, mats["black"], Vector3(0, 0, -.008), Vector3(.37, .64, .014))
+			var face := piece(n, QuadMesh.new(), sheet, Vector3(0, 0, .001), Vector3(.33, .6, 1))
+			face.material_override = sheet
 		"spoon":
 			# A full-sized tablespoon, big and bright enough to notice on the tray.
 			piece(n, box_mesh, mats["polished"], Vector3(-.045, .004, 0), Vector3(.12, .005, .016))

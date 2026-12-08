@@ -315,6 +315,9 @@ func observation() -> void:
 	# Left of the door, clear of the leaf as it slides right into its pocket.
 	release_panel(Vector3(-1.66, 1.3, 5.115))
 	intercom(Vector3(-2.95, 1.42, 5.11))
+	# The ward's evacuation plan hangs on the hall side of the wall, beside her door.
+	keepsake("plan", Vector3(2.4, 1.5, 4.885), PI)
+	target("plan", "Take down the plan", Vector3(2.4, 1.5, 4.8))
 	fixture(-1., 8.3, 3.72, true)
 	stencil("stencil_observation", Vector3(-2.28, 2.3, 5.1), Vector3.BACK, 1.5)
 	door("ward_door", "Observation release", 5)

@@ -910,6 +910,12 @@ const ADVICE := {
 
 ## Each object: its name, what Paloma notices about it, and what she thinks as she takes it.
 const ITEMS := {
+	"plan":
+	[
+		"Evacuation plan",
+		"The ward's fire evacuation plan, out of its frame by my door. Every room, north at the top. Press M to read it.",
+		"A plan of the whole ward. Now I know where the rooms are."
+	],
 	"spoon":
 	[
 		"Spoon",
