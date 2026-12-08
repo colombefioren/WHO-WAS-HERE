@@ -157,7 +157,15 @@ func call_bell() -> void:
 ## Once Paloma holds both halves of a contradiction in Bell's story, she says so, one at a
 ## time between other thoughts, and her notebook keeps it under "Where is Mara?".
 func notice_doubts() -> void:
-	if game.ui.message_time > 0 or game.ui.mode != "play" or game.file.stages.get("confessed"):
+	if game.ui.message_time > 0 or game.ui.mode != "play":
+		return
+	if not game.file.stages.get("m_is_mara") and holds(Story.M_IS_MARA):
+		game.file.stages["m_is_mara"] = true
+		game.sound.play("memory", "Effects", -14)
+		game.ui.say(Story.M_THOUGHT, 7.)
+		game.checkpoint()
+		return
+	if game.file.stages.get("confessed"):
 		return
 	for id in Story.DOUBTS:
 		if game.file.stages.get("doubt_" + id) or not holds(Story.DOUBTS[id][0]):
@@ -195,7 +203,8 @@ func fire_case() -> void:
 		offer("fire_case")
 
 
-## Mara's tape player: once her tape has been heard, its batteries can come out.
+## Mara's tape player: its batteries stay in it until Paloma has a torch that needs them,
+## so a player who found it early comes back for them.
 func tape_player() -> void:
 	if game.file.stages.get("took_batteries"):
 		game.ui.say("The tape player is empty. I took its batteries.")
@@ -298,6 +307,8 @@ func combine(first: String, second: String) -> void:
 ## A condition from a conversation: seen:<record>, has:<object> or stage:<flag>,
 ## or any of them after "!" to mean the opposite. Conditions joined by "&" must all hold.
 func holds(condition: String) -> bool:
+	if "|" in condition:
+		return Array(condition.split("|")).any(holds)
 	if "&" in condition:
 		return Array(condition.split("&")).all(holds)
 	if condition.begins_with("!"):
@@ -322,6 +333,9 @@ func effect(id: String) -> void:
 		game.checkpoint()
 		return
 	match id:
+		"star":
+			game.file.stages["asked_star"] = true
+			game.file.stages["learned_mara"] = true
 		"spoke_to_bell":
 			game.file.stages["spoke_to_bell"] = true
 		"named_people":

@@ -9,14 +9,18 @@ const OPENING := [
 	"03:40, the night of the storm. The power has been out since two.",
 ]
 
-## Paloma's first thoughts, in the dark, before she can see the room.
+## Paloma's first thoughts, in the dark, before she can see the room. A child's humming
+## comes with the first, and the paper star in her fist gives her someone to find.
 const WAKING := [
-	"Rain. Somewhere close, water is dripping into water.",
+	"Somewhere, a child is humming. Four notes, a little off, then right. Then only rain.",
 	"There is tape on my temples. Wires, cut short.",
-	"I don't know this room.",
-	"I reach for my own name, and there is nothing there. No face. No name. Nothing at all.",
-	"Breathe. Get up. Find someone who knows.",
+	"Something is crushed in my fist. A paper star. Inside, in crayon: DON'T LET THEM TAKE ME. — M",
+	"I reach for my own name, and there is nothing there. Not my name. Not M's.",
+	"But I promised. I have to find M.",
 ]
+## Once Paloma can put a name to M: the condition, any of whose parts will do, and her thought.
+const M_IS_MARA := "seen:drawings|stage:named_people|stage:learned_mara"
+const M_THOUGHT := "M. Mara. The same crayon as the star in my pocket. She was asking me not to let them take her."
 
 
 ## The questions Paloma keeps asking herself, each with what she has found out so far.
@@ -51,8 +55,17 @@ static func questions(file) -> Array:
 	if s.get("own_record"):
 		who.append("On the corridor recorder I said: “%s”" % s.own_record)
 	var asked := [["Who am I?", who], ["Where am I?", where], ["What happened here?", happened]]
+	if not s.get("m_is_mara"):
+		asked.insert(1, ["Who is M?", [
+			"When I woke I was holding a paper star. Inside, in a child's crayon: DON'T LET THEM TAKE ME. — M",
+			"I promised M something. I have to find out who M is, and find them."
+		]])
+	if s.get("m_is_mara") and not (s.get("power_call") or s.get("named_people")):
+		asked.insert(1, ["Where is Mara?", ["M is Mara, the girl in bed 06. The star in my pocket is in her crayon: DON'T LET THEM TAKE ME."]])
 	if s.get("power_call") or s.get("named_people"):
 		var mara := ["June says Mara, the girl in bed 06, is safe in Q-12. She says she walked her down herself at six, tape player and all."]
+		if s.get("m_is_mara"):
+			mara.push_front("M is Mara. The star in my pocket is in her crayon: DON'T LET THEM TAKE ME.")
 		for id in DOUBTS:
 			if s.get("doubt_" + id):
 				mara.append("Doesn't fit: " + DOUBTS[id][2])
@@ -69,7 +82,7 @@ static func questions(file) -> Array:
 			]
 		if s.get("finished"):
 			mara.append("Her lesson is on the reel in drawer 04: the sea, then Mara copying it, then my voice copying her.")
-		asked.append(["Where is Mara?", mara])
+		asked.insert(1, ["Where is Mara?", mara])
 	if s.get("glass_started"):
 		var ferns := ["I can name every fern in the glasshouse. I never learned them."]
 		if "specimen" in e or "envelope" in e:
@@ -392,12 +405,29 @@ const TALKS := {
 				["What happened here?", "what", "!stage:learned_bang"],
 				["Where am I?", "where", "!stage:learned_place"],
 				["Is anyone else here?", "alive", "!stage:named_people"],
+				["I woke up holding a paper star signed M. Who is M?", "star", "!stage:asked_star"],
 				["Who is the man under the sheet in the hall?", "tom", "seen:rook"],
 				["Where are the children?", "children", "!stage:confessed"],
 				["Why did you lie to me about Mara?", "lied", "stage:confessed"],
 				["What did they do to me last night?", "session"],
 				["I'll get the power back.", "bye"]
 			]
+		},
+		# Bell knows the star at once, and that it means Mara was frightened. She shuts the
+		# question down with the same story she will tell about Q-12: the first sign she lies.
+		"star":
+		{
+			"say":
+			[
+				["", "I hold the paper star up to the glass. She looks at it a long moment."],
+				["BELL", "...That's Mara's. She folds those for anyone she's taken a shine to."],
+				["PALOMA", "It says don't let them take me. Take her where, June?"],
+				["BELL", "Oh, she's eleven, pet. Everything's the end of the world at eleven. A storm, a new lesson, a bad dream."],
+				["BELL", "She's safe in Q-12 with the others. I walked her down myself at six. Put it away now."],
+				["", "She didn't ask what the star said. She already knew."]
+			],
+			"do": "star",
+			"then": "hub"
 		},
 		"what":
 		{
@@ -577,6 +607,7 @@ const TALKS := {
 			[
 				["June, tell me again what happened to Mara.", "mara", "stage:power_call&!stage:confessed"],
 				["Tell me about Mara.", "who_mara", "!stage:learned_mara&!stage:confessed"],
+				["Who is M, June? The star I woke up holding.", "star", "!stage:asked_star&!stage:confessed"],
 				["Who is Inez?", "who_inez", "seen:inez_bed&!stage:learned_inez"],
 				["Who was the man under the sheet in the hall?", "who_tom", "seen:rook&!stage:learned_tom"],
 				["Who was the man in the relay?", "who_price", "seen:price&!stage:learned_price"],
@@ -591,6 +622,19 @@ const TALKS := {
 		{
 			"say": [["BELL", "Mara again? ...Go on, then. Ask me whatever you want."]],
 			"testify": true
+		},
+		"star":
+		{
+			"say":
+			[
+				["PALOMA", "I woke up holding a paper star, June. Signed M. It says don't let them take me."],
+				["", "The channel goes quiet for a moment too long."],
+				["BELL", "...That's Mara's. She folds those for anyone she's taken a shine to."],
+				["BELL", "Oh, she's eleven, pet. Everything's the end of the world at eleven. She's safe in Q-12 with the others. I walked her down myself at six."],
+				["", "She didn't ask what else the star said. She already knew."]
+			],
+			"do": "star",
+			"then": "hub"
 		},
 		"who_mara":
 		{

@@ -2,6 +2,7 @@ extends Node
 const TRACKS = {
 	"duct": preload("res://assets/audio/duct.ogg"),
 	"recall": preload("res://assets/audio/recall.ogg"),
+	"lullaby": preload("res://assets/audio/lullaby.ogg"),
 	"sea": preload("res://assets/audio/sea.ogg"),
 	"rain": preload("res://assets/audio/rain.ogg"),
 	"vent": preload("res://assets/audio/vent.ogg"),

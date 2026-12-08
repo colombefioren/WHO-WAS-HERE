@@ -177,7 +177,7 @@ func run() -> void:
 	key(KEY_TAB)
 	await walk(-1.45, 10.9)
 	collect("chart")
-	require(game.Story.questions(game.file).size() == 4, "The chart raises the 02:00 question")
+	require(game.Story.questions(game.file).size() == 5, "The chart raises the 02:00 question beside Who is M")
 	await walk(-1, 9.45)
 	for i in 30:
 		await physics_frame

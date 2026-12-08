@@ -93,18 +93,16 @@ static func goal(file) -> Dictionary:
 			notes.append(["Match the fern to its print on the light frame.", s.get("glass_done", false)])
 	else:
 		match key:
-			"band":
-				title = "Find out who I am."
-			"intercom":
-				title = "Find out who I am."
+			"band", "intercom":
+				title = "Find out who I am, and who M is."
 			"spoon", "panel", "release":
-				title = "Get out of Observation 04."
+				title = "Get out of Observation 04 and find M."
 				if s.get("noticed_ward_door") or s.get("noticed_release_panel") or s.get("panel_open"):
 					notes.append(["The door is locked. The release panel beside it should let the lock go.", s.get("ward_door", false)])
 				if s.get("noticed_release_panel") or s.get("panel_open"):
 					notes.append(["The panel's cover is held on by four slotted screws.", s.get("panel_open", false)])
 			"bell":
-				title = "Find June Bell's night office in Records."
+				title = "Find June Bell's night office in Records. She'll know who M is." if not s.get("m_is_mara") else "Find June Bell's night office in Records. She'll know where Mara is."
 			"radio_call":
 				title = "Wait for June to reach the mainland."
 			"shutter", "testimony", "testimony_tape":

@@ -109,6 +109,9 @@ def mara_tape(t,a,p,q):
     peaks = sum(math.exp(-((t-.35-s)/.2)**2) for s in KNOCKS)
     return tape(t,a,p,q) + (p*2.2+q*2.8)*.6*peaks + MARA[min(len(MARA)-1, int(t*RATE))]
 render("room_tone", TAPE_LENGTH, mara_tape)
+# What Paloma hears as she wakes: the same child, a little off, then right, far away.
+FAR = hum([.4, 4.3], [FIRST_TRY, TUNE], 8.6, seed=8)
+render("lullaby", 8.6, lambda t,a,p,q: a*.006 + FAR[min(len(FAR)-1, int(t*RATE))]*.7)
 render("coda", 12, lambda t,a,p,q: sum(.065*sin(t*tau*f+.07*sin(t*.8)) for f in [146.83,220.0,261.63])*math.exp(-t*.2))
 
 

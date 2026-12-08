@@ -726,9 +726,11 @@ func awakening() -> void:
 	waking.tween_interval(3.)
 	waking.tween_property(opening, "modulate:a", 0., .8)
 	waking.tween_interval(.3)
+	# The humming comes with her first thought, from nowhere she can see.
+	waking.tween_callback(func(): game.sound.play("lullaby", "Dialogue", -3))
 	for thought in lines:
 		waking.tween_property(thought, "modulate:a", 1., .9)
-		waking.tween_interval(1.)
+		waking.tween_interval(1.4)
 	waking.tween_property(tint, "color", Color("0a10108c"), 1.6)
 	for n: Control in [place, keys, stand]:
 		waking.parallel().tween_property(n, "modulate:a", 1., 1.2)
