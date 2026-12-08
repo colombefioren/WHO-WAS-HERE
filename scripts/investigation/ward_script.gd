@@ -36,7 +36,7 @@ static func questions(file) -> Array:
 	if s.get("learned_place"):
 		where = ["The ECHO Institute, a ward on an island. They teach children here with a machine that copies one person's learning into another."]
 	if s.get("ward_door"):
-		where.append("Outside my room is a hall with signs: Residence, Records, Coastal relay.")
+		where.append("Outside my room is a high hall. The fire plan by my door shows Residence to the west, Records to the east, and the relay plant room to the north.")
 	var happened := ["The lights are dim and nobody answers. The door was locked from outside."]
 	if s.get("learned_bang"):
 		happened = ["Bell says there was a bang from the north wing at two in the morning. The power died and every door locked itself."]
