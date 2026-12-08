@@ -272,6 +272,9 @@ func apply_settings() -> void:
 	sound.mix(file.settings)
 	apply_window()
 	get_viewport().scaling_3d_scale = 1.0 if file.settings.quality else .72
+	# Multisampling keeps tile edges and thin lit details from crawling as the view moves.
+	get_viewport().msaa_3d = Viewport.MSAA_4X if file.settings.quality else Viewport.MSAA_2X
+	get_viewport().use_debanding = true
 	if not is_instance_valid(ward):
 		return
 	# The title backdrop previews brightness and fog as soon as they change.
