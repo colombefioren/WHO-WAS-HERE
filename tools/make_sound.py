@@ -1,4 +1,8 @@
-"""Synthesize original mono textures. Run from the project root with Python and ffmpeg."""
+"""Synthesize the story's own recordings: the tape tones, Mara's humming, the recall and the coda.
+
+Run from the project root with Python and ffmpeg. The weather, the building and the
+footsteps are real recordings now, fetched by tools/fetch_recorded_sounds.py.
+"""
 import math
 import random
 import subprocess
@@ -31,13 +35,6 @@ def render(name, duration, fn):
 
 sin = math.sin
 tau = math.tau
-render("sea", 22, lambda t,a,p,q: (p*1.5+q*3.8) * (.53+.37*sin(t*tau/11+.7*sin(t*tau/22))) + .025*sin(t*tau*44))
-render("rain", 18, lambda t,a,p,q: (a*.105+p*.75)*(.8+.15*sin(t*tau/6)) + .012*sin(t*tau*83))
-render("vent", 12, lambda t,a,p,q: .11*sin(t*tau*49+.07*sin(t*2)) + .05*sin(t*tau*98) + q*2.2)
-render("step", .38, lambda t,a,p,q: (.9*p+.28*sin(t*(480-410*t)))*math.exp(-15*t))
-render("relay", .85, lambda t,a,p,q: (.9*p+.2*sin(t*347))*math.exp(-8*t) + .18*a*math.exp(-40*abs(t-.30)))
-render("shutter", 1.6, lambda t,a,p,q: (p+.12*sin(t*tau*(45+4*t)))*sin(math.pi*t/1.6)**2 + .28*p*math.exp(-35*abs(t-1.32)))
-render("breath", 3.8, lambda t,a,p,q: p*.47*(max(0,sin(t*1.65))**2)+q*.5)
 def tape(t,a,p,q):
     phrase = 0.0
     for start,freq,length in [(1.5,220,.52),(2.3,261.6,.48),(3.35,246.9,.67),(5.1,196,1.5)]:
