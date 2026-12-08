@@ -9,10 +9,13 @@ Sounds made for the story itself (the four knocks in the duct, Mara's humming, P
 recall, the undertone and the music) are not here: tools/make_sound.py and
 tools/make_dread.py still make those.
 
-    python tools/fetch_recorded_sounds.py
+    python tools/fetch_recorded_sounds.py [name ...]
+
+Naming sounds fetches only those; the credit list always covers every source.
 """
 
 import subprocess
+import sys
 import tempfile
 import urllib.request
 from pathlib import Path
@@ -50,6 +53,7 @@ SOURCES = {
     "drawer": (643502, "The_Isot_is_Back", "Steel Drawer Open & Close", "643/643502_10689518", None, 1.3, False, -17),
     "alarm": (832414, "qubodup", "Factory Warning Buzzer", "832/832414_71257", None, 2.6, False, -10),
     "knocks": (104370, "RutgerMuller", "Metal Radiator Tapped", "104/104370_179538", None, 2.4, False, -24),
+    "thunder": (570334, "freemanwalking", "distant rumble of thunder", "570/570334_6339769", None, 12, False, -20),
 }
 
 
@@ -105,7 +109,11 @@ def main():
              "Creative Commons 0 (public domain); no attribution is required, but the recordists are listed with thanks.", "",
              "| Sound | Recording | Recordist |", "| --- | --- | --- |"]
     with tempfile.TemporaryDirectory() as tmp:
+        wanted = sys.argv[1:] or list(SOURCES)
         for name, (sid, author, title, preview, start, seconds, looped, target) in SOURCES.items():
+            lines.append(f"| {name} | [{title}](https://freesound.org/s/{sid}/) | {author} |")
+            if name not in wanted:
+                continue
             src = Path(tmp) / f"{name}.mp3"
             urllib.request.urlretrieve(f"https://cdn.freesound.org/previews/{preview}-hq.mp3", src)
             audio = decode(src)
@@ -121,7 +129,6 @@ def main():
                            input=pcm, check=True)
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-c:a", "libvorbis", "-q:a", "5", str(OUT / f"{name}.ogg")],
                            check=True)
-            lines.append(f"| {name} | [{title}](https://freesound.org/s/{sid}/) | {author} |")
             print("cut", name, f"{len(cut) / RATE:.2f}s")
     (OUT / "RECORDED_SOUNDS.md").write_text("\n".join(lines) + "\n")
 

@@ -21,29 +21,41 @@ func build(place: String, state: Dictionary, quality: bool) -> void:
 	var outdoor: bool = (
 		place == "tide" or (place == "dock" and state.get("ending") != "inheritance")
 	)
-	var sky_mat := PanoramaSkyMaterial.new()
-	sky_mat.panorama = preload("res://assets/coast/kloofendal_28d_misty_puresky.hdr")
-	environment.sky = Sky.new()
-	environment.sky.sky_material = sky_mat
-	environment.background_mode = Environment.BG_SKY
-	environment.background_energy_multiplier = .48 if outdoor else .25
+	# The crossing is made at night in the storm; only the landing comes at first light.
+	var dawn: bool = place == "dock" and state.get("ending") != "inheritance"
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("a7b7bb")
-	environment.ambient_light_energy = .75 if outdoor else .48
+	environment.ambient_light_color = Color("c9b8ae") if dawn else Color("8796a6")
+	environment.ambient_light_energy = (.55 if dawn else .32) if outdoor else .3
 	environment.fog_enabled = true
-	environment.fog_sky_affect = .32
+	environment.fog_sky_affect = .55
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.fog_density = .019 if outdoor else .010
-	environment.fog_light_color = Color("849897")
+	environment.tonemap_exposure = 1.15
+	environment.fog_density = .024 if outdoor else .010
+	environment.fog_light_color = Color("7d7470") if dawn else Color("2e3a44")
+	environment.volumetric_fog_enabled = quality and outdoor
+	environment.volumetric_fog_density = .012
+	environment.volumetric_fog_albedo = Color("9aa8b2")
+	environment.volumetric_fog_length = 48
+	environment.glow_enabled = true
+	environment.glow_intensity = .5
+	environment.glow_bloom = .03
+	environment.ssao_enabled = quality
+	environment.adjustment_enabled = true
+	environment.adjustment_saturation = .8
+	environment.adjustment_contrast = 1.06
 	var atmosphere := WorldEnvironment.new()
 	atmosphere.environment = environment
 	add_child(atmosphere)
 	var moon := DirectionalLight3D.new()
 	moon.rotation_degrees = Vector3(-24, -45, 0)
-	moon.light_color = Color("c2d6d9")
-	moon.light_energy = .96 if outdoor else .40
+	moon.light_color = Color("ffd2b0") if dawn else Color("a9bccf")
+	moon.light_energy = (1.1 if dawn else .55) if outdoor else .3
+	moon.light_volumetric_fog_energy = .8
 	moon.shadow_enabled = quality
 	add_child(moon)
+	var storm := preload("res://scripts/world/storm.gd").new()
+	add_child(storm)
+	storm.setup(environment, moon, dawn)
 	shore()
 	if outdoor:
 		add_child(weather)

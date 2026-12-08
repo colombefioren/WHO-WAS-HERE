@@ -67,14 +67,6 @@ func _ready() -> void:
 
 func sky_and_sea() -> void:
 	environment = Environment.new()
-	var sky := Sky.new()
-	var sky_mat := PanoramaSkyMaterial.new()
-	sky_mat.panorama = preload("res://assets/coast/kloofendal_28d_misty_puresky.hdr")
-	sky.sky_material = sky_mat
-	environment.sky = sky
-	environment.background_mode = Environment.BG_SKY
-	environment.background_energy_multiplier = .22
-	environment.sky_rotation.y = -1.5
 	environment.background_color = Color("849493")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("a1b0b3")
@@ -108,14 +100,19 @@ func sky_and_sea() -> void:
 	var w := WorldEnvironment.new()
 	w.environment = environment
 	add_child(w)
+	# Moonlight through storm cloud: what little comes in at the windows is cold and grey.
+	# The storm takes it over to throw the lightning in at the same windows.
 	sunlight = DirectionalLight3D.new()
 	add_child(sunlight)
 	sunlight.rotation_degrees = Vector3(-28, -48, 0)
-	sunlight.light_color = Color("cfd8d6")
-	sunlight.light_energy = 1.25
-	sunlight.light_volumetric_fog_energy = .58
+	sunlight.light_color = Color("aebfd0")
+	sunlight.light_energy = .7
+	sunlight.light_volumetric_fog_energy = .7
 	sunlight.shadow_enabled = true
 	sunlight.directional_shadow_max_distance = 85
+	var storm := preload("res://scripts/world/storm.gd").new()
+	add_child(storm)
+	storm.setup(environment, sunlight)
 	var sea := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(240, 240)

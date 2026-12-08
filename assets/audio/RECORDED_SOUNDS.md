@@ -28,3 +28,4 @@ Fetched and cut by tools/fetch_recorded_sounds.py. Every recording is from Frees
 | drawer | [Steel Drawer Open & Close](https://freesound.org/s/643502/) | The_Isot_is_Back |
 | alarm | [Factory Warning Buzzer](https://freesound.org/s/832414/) | qubodup |
 | knocks | [Metal Radiator Tapped](https://freesound.org/s/104370/) | RutgerMuller |
+| thunder | [distant rumble of thunder](https://freesound.org/s/570334/) | freemanwalking |
