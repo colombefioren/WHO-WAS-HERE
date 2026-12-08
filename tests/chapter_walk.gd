@@ -81,7 +81,7 @@ func use(id: String) -> void:
 
 ## Holds up a notebook record against the statement Bell is making.
 func present(title: String) -> void:
-	click("Present a record against it")
+	click("Show her a record that proves it false")
 	require(game.ui.mode == "present", "Record list open")
 	for node in game.ui.screen.find_children("*", "Button", true, false):
 		if node.accessibility_name == title:

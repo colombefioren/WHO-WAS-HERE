@@ -287,40 +287,61 @@ func hurry_lines() -> void:
 	hurry = true
 
 
-## A statement of Bell's on a paper card. The chosen one lies flat and bright; any other can
-## be clicked to choose it.
+## A statement of Bell's on a paper card, numbered. The one Paloma is looking at lies flat
+## and bright with a mark on its edge; any other can be clicked to look at it instead.
 func statement_card(index: int, count: int, words: String, chosen: bool) -> Control:
 	var card := PanelContainer.new()
 	content.add_child(card)
 	card.add_theme_stylebox_override("panel", paper_sheet(14))
-	card.modulate = Color.WHITE if chosen else Color(.78, .76, .72)
+	card.modulate = Color.WHITE if chosen else Color(.66, .64, .6)
 	var col := stack(card, 4)
-	kicker(col, "Statement %d of %d" % [index + 1, count], RUST if chosen else Color("6b5d4a"))
+	var head := "Statement %d of %d" % [index + 1, count]
+	kicker(col, ("▶  " + head + "  ·  looking at this one") if chosen else head, RUST if chosen else Color("6b5d4a"))
 	label(col, "“%s”" % words, SERIF, 21 if chosen else 18, INK, true)
 	if not chosen:
 		var pick_me := card_button(card, func(): testify(index))
 		pick_me.accessibility_name = "Statement %d" % (index + 1)
-		pick_me.tooltip_text = "Choose this statement"
+		pick_me.tooltip_text = "Look at this statement"
 	return card
 
 
-## Bell's account of where Mara went. Every statement is on show; Paloma chooses one, then
-## presses Bell on it or holds a record from her notebook up against it.
+## What Paloma has already noticed does not fit Bell's story, as a torn note: the same
+## lines her notebook keeps, so she does not have to remember them through the account.
+func doubts_note() -> void:
+	var noticed: Array = Story.DOUBTS.keys().filter(func(id): return game.file.stages.get("doubt_" + id))
+	if noticed.is_empty():
+		return
+	var note := PanelContainer.new()
+	content.add_child(note)
+	note.add_theme_stylebox_override("panel", paper_sheet(12))
+	note.modulate = Color(.9, .88, .82)
+	var col := stack(note, 3)
+	kicker(col, "What I've noticed doesn't fit", RUST)
+	for id in noticed:
+		label(col, "·  " + Story.DOUBTS[id][2], ITALIC, 16, INK, true)
+
+
+## Bell's account of where Mara went. One of her statements is false. Paloma looks at one at
+## a time, presses Bell on it, or shows her the record that proves it false. Bell's answer
+## comes up under the statements, never between them.
 func testify(index := statement, reply: Array = []) -> void:
 	var account: Dictionary = Story.TESTIMONY[int(game.file.stages.get("testimony", 0))]
 	var statements: Array = account.statements
 	statement = clampi(index, 0, statements.size() - 1)
 	var said: Dictionary = statements[statement]
-	column_frame("testimony", CHANNELS.radio, account.title, "June Bell’s account")
-	outline_label(label(content, "Choose a statement. Press her on it, or prove it false with a record from my notebook.", ITALIC, 18, ASIDE, true))
+	column_frame("testimony", CHANNELS.radio, account.title, "June Bell’s account. One of these statements is a lie.")
+	outline_label(label(content, "Find the statement a record proves false, then show her that record.", ITALIC, 18, GOLD, true))
+	doubts_note()
 	for i in statements.size():
 		var card := statement_card(i, statements.size(), statements[i].say, i == statement)
-		if i == statement:
+		if i == statement and reply.is_empty():
 			newest = card
-			for r in reply.size():
-				entry(reply[r], true, r + 1)
-	choice("Press her on this statement", func(): testify(statement, [["PALOMA", "Tell me more about that."], ["BELL", said.press]]), reply.is_empty())
-	choice("Present a record against it", present_list, not reply.is_empty())
+	for r in reply.size():
+		entry(reply[r], true, r + 1)
+	var number := statement + 1
+	outline_label(kicker(choices, "Statement %d" % number, GOLD))
+	choice("Show her a record that proves it false", present_list, true)
+	choice("Ask her more about it", func(): testify(statement, [["PALOMA", "Tell me more about that."], ["BELL", said.press]]))
 	if statement < statements.size() - 1:
 		choice("Next statement", func(): testify(statement + 1))
 	if statement > 0:
@@ -330,9 +351,11 @@ func testify(index := statement, reply: Array = []) -> void:
 	settle()
 
 
-## A record from the notebook as a small index card: its picture if it has one, what kind of
-## record it is and its title. Choosing the card holds the record up against Bell's words.
-func record_card(parent: Control, id: String) -> Button:
+## A record from the notebook as an index card: its picture if it has one, what kind of
+## record it is, its title and what it says, so it can be read against Bell's words without
+## opening the notebook. A record Paloma has already found at odds with Bell is marked.
+## Choosing the card holds the record up against her statement.
+func record_card(parent: Control, id: String, doubt := "") -> Button:
 	var record: Array = game.chapter.entries[id]
 	var card := PanelContainer.new()
 	parent.add_child(card)
@@ -345,30 +368,40 @@ func record_card(parent: Control, id: String) -> Button:
 		thumb.texture = load(path)
 		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		thumb.custom_minimum_size.y = 64
+		thumb.custom_minimum_size.y = 54
 		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(thumb)
 	kicker(col, record[0], Color("8a5a3c"))
 	label(col, record[1], SERIF, 18, INK, true)
+	label(col, String(record[2]).replace("\n", "   ").strip_edges(), SANS, 13, Color("4a4036"), true)
+	if not doubt.is_empty():
+		label(col, "Doesn't fit: " + doubt, ITALIC, 14, RUST, true)
 	var hold := card_button(card, func(): present(id))
 	hold.accessibility_name = record[1]
 	return hold
 
 
-## The records Paloma can hold up against the statement she chose.
+## The records Paloma can hold up against the statement she chose, the ones she already
+## knows are at odds with Bell's story first.
 func present_list() -> void:
 	var account: Dictionary = Story.TESTIMONY[int(game.file.stages.get("testimony", 0))]
-	column_frame("present", "Paloma’s notebook", "Which record proves her wrong?")
+	column_frame("present", "Paloma’s notebook", "Which record proves statement %d false?" % (statement + 1))
 	statement_card(statement, account.statements.size(), account.statements[statement].say, true)
-	outline_label(label(content, "Choose the record that shows this statement is false.", ITALIC, 18, ASIDE, true))
+	outline_label(label(content, "Read each record against her words. Choose the one that cannot be true if she is.", ITALIC, 18, ASIDE, true))
+	var doubted := {}
+	for id in Story.DOUBTS:
+		if game.file.stages.get("doubt_" + id):
+			doubted[Story.DOUBTS[id][3]] = Story.DOUBTS[id][2]
+	var order: Array = game.file.evidence.filter(func(id): return doubted.has(id))
+	order += game.file.evidence.filter(func(id): return not doubted.has(id))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	content.add_child(grid)
 	var first: Button = null
-	for id in game.file.evidence:
-		var card := record_card(grid, id)
+	for id in order:
+		var card := record_card(grid, id, doubted.get(id, ""))
 		if first == null:
 			first = card
 	choice("Back to her statements", func(): testify())

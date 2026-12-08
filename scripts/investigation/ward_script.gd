@@ -717,31 +717,36 @@ const CHATTER := {
 
 ## What Paloma notices does not fit Bell's story about Mara, once she holds both halves of it:
 ## what Bell told her, and a record or a place that says otherwise. Each is
-## [condition, what she thinks the moment she notices, the line kept in her notebook].
+## [condition, what she thinks the moment she notices, the line kept in her notebook, the
+## record it rests on].
 const DOUBTS := {
 	"tape_player":
 	[
 		"stage:named_people&seen:surf",
 		"June said Mara took her tape player down to Q-12 at six, that she won't sleep without it. It's here, on her bed. And it was taping her, humming, at a quarter past six.",
-		"Her tape player is still on her bed, and it recorded her here at 18:15. June says she took it to Q-12 at six."
+		"Her tape player is still on her bed, and it recorded her here at 18:15. June says she took it to Q-12 at six.",
+		"surf"
 	],
 	"sealed":
 	[
 		"stage:named_people&seen:shutter",
 		"Q-12 was sealed at 17:40, and the roll says it never opened again all night. June says she walked Mara in at six. The door was already shut.",
-		"Q-12 was sealed at 17:40 and never opened again. June says she walked Mara in at six."
+		"Q-12 was sealed at 17:40 and never opened again. June says she walked Mara in at six.",
+		"shutter"
 	],
 	"bed":
 	[
 		"stage:named_people&seen:mara_bed",
 		"June says Mara spent the night in Q-12. Then who slept in this bed?",
-		"Mara's bed was slept in. June says Mara spent the night in Q-12."
+		"Mara's bed was slept in. June says Mara spent the night in Q-12.",
+		"mara_bed"
 	],
 	"slip":
 	[
 		"seen:transfer",
 		"Only June's signature went through to the carbon. The time and the room were written on afterwards. She signed it blank.",
-		"Only June's signature came through on Mara's slip. The time and the room were written in later."
+		"Only June's signature came through on Mara's slip. The time and the room were written in later.",
+		"transfer"
 	],
 }
 
