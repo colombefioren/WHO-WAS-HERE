@@ -354,6 +354,8 @@ func supper(x: float, z: float) -> void:
 	cup.bottom_radius = .031
 	cup.height = .085
 	piece(self, cup, mats["enamel"], Vector3(x + .12, .664, z - .07))
+	# A folded napkin under the spoon, so the steel stands out against the rusty tray.
+	piece(self, box_mesh, mats["linen"], Vector3(x + .07, .623, z + .07), Vector3(.25, .004, .11), Vector3(0, .5, 0))
 	keepsake("spoon", Vector3(x + .07, .624, z + .07), .5)
 	target("spoon", "Take the spoon", Vector3(x + .07, .64, z + .07))
 

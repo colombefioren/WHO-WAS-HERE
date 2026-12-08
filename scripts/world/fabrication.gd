@@ -97,6 +97,9 @@ func palette() -> void:
 	]:
 		material(d[0], d[1], d[2])
 	material("steel", "b9bdb7", .85)
+	# Cutlery is polished, so it catches the light on a dull tray.
+	material("polished", "e2e6e2", .55)
+	mats["polished"].roughness = .2
 	# Safety red paint on the releases and their handles.
 	metal("signal", "a2301f", 1.2, .3, .62)
 	material("broth", "6b5a3c")

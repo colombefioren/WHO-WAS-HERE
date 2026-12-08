@@ -53,8 +53,11 @@ func keepsake(id: String, p: Vector3, yaw := 0.) -> Node3D:
 	n.rotation.y = yaw
 	match id:
 		"spoon":
-			piece(n, box_mesh, mats["steel"], Vector3(-.03, 0, 0), Vector3(.13, .005, .013))
-			piece(n, SphereMesh.new(), mats["steel"], Vector3(.075, .004, 0), Vector3(.05, .012, .034))
+			# A full-sized tablespoon, big and bright enough to notice on the tray.
+			piece(n, box_mesh, mats["polished"], Vector3(-.045, .004, 0), Vector3(.12, .005, .016))
+			piece(n, box_mesh, mats["polished"], Vector3(.03, .005, 0), Vector3(.045, .005, .01))
+			piece(n, SphereMesh.new(), mats["polished"], Vector3(-.106, .004, 0), Vector3(.032, .006, .027))
+			piece(n, SphereMesh.new(), mats["polished"], Vector3(.088, .008, 0), Vector3(.076, .018, .052))
 		"extinguisher":
 			# Built facing -z, hanging from a bracket on the wall behind it.
 			piece(n, cylinder(.08, .5), mats["signal"], Vector3(0, .25, 0))
