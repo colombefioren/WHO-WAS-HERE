@@ -175,7 +175,7 @@ func play() -> void:
 	caption_box = PanelContainer.new()
 	var center := CenterContainer.new()
 	screen.add_child(center)
-	bounds(center, .1, .6, .9, .78)
+	bounds(center, .12, .79, .88, .905)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(caption_box)
 	caption_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -196,7 +196,7 @@ func play() -> void:
 	radio_who = kicker(radio_lines, "")
 	radio_words = label(radio_lines, "", SERIF, 24, BONE, true)
 	radio_box.hide()
-	prompt_pill = pill(0, .8, 1, .87)
+	prompt_pill = pill(0, .68, 1, .745)
 	var act := row(prompt_pill, 10)
 	keycap(act, "E")
 	prompt = label(act, "", SANS, 20, BONE)
