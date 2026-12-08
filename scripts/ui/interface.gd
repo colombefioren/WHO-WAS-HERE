@@ -418,7 +418,7 @@ func later(words: String, seconds := 5.5) -> void:
 
 func saved() -> void:
 	if mode == "play":
-		save_label.text = "●   Checkpoint saved"
+		save_label.text = "•   Checkpoint saved"
 		save_time = 2.4
 
 
