@@ -153,6 +153,9 @@ func pill(l: float, t: float, r: float, b: float) -> PanelContainer:
 
 
 func play() -> void:
+	# Leaving a conversation cuts off whoever was still talking.
+	if mode in ["talk", "testimony", "present"]:
+		game.voices.stop()
 	clear("play")
 	var plate := fill(screen, Color.WHITE)
 	grade = ShaderMaterial.new()
@@ -317,6 +320,7 @@ func picked_up(id: String) -> void:
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_theme_stylebox_override("panel", paper_sheet(18))
 	card.rotation_degrees = -1.
+	game.voices.speak("", Story.ITEMS[id][2])
 	var line := row(card, 16)
 	picture(line, id, 88)
 	var words := stack(line, 2)
@@ -388,7 +392,7 @@ func show_radio_line() -> void:
 	radio_words.add_theme_font_override("font", SERIF if line[0] == "BELL" else ITALIC)
 	radio_box.add_theme_stylebox_override("panel", plate(18))
 	radio_box.show()
-	radio_time = clampf(1.6 + line[1].length() * .055, 3.2, 9.)
+	radio_time = maxf(clampf(1.6 + line[1].length() * .055, 3.2, 9.), game.voices.speak(line[0], line[1]) + .5)
 	if line[0] == "BELL":
 		game.sound.play("squelch", "Dialogue", -9)
 
@@ -401,7 +405,9 @@ func say(words: String, seconds := 5.5) -> void:
 	var wide: float = ITALIC.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x + 4
 	caption.custom_minimum_size.x = minf(wide, CAPTION_WIDTH)
 	caption_box.visible = not words.is_empty()
-	message_time = seconds
+	# Her thoughts are spoken too, and stay up until she has finished saying them.
+	var spoken: float = game.voices.speak("", words) if not words.is_empty() else 0.
+	message_time = maxf(seconds, spoken + .6)
 
 
 ## A caption for the next time the player is back in the world, if a screen is open now.
@@ -471,7 +477,7 @@ func credits() -> void:
 	label(content, "A game by Colombe Fioren\nBuilt with Godot Engine 4.5.1", SANS, 20, BONE, true)
 	label(
 		content,
-		"Institution and soundscape by Colombe Fioren. Scanned objects, surfaces and sky from Poly Haven and its contributors (CC0). Paloma, her movement and the ward's fallen staff adapted from Microsoft Rocketbox (MIT). Recorded sound effects from Freesound recordists, released as CC0.",
+		"Institution and soundscape by Colombe Fioren. Scanned objects, surfaces and sky from Poly Haven and its contributors (CC0). Paloma, her movement and the ward's fallen staff adapted from Microsoft Rocketbox (MIT). Recorded sound effects from Freesound recordists, released as CC0. Voices synthesized with the Kokoro text-to-speech model (Apache 2.0).",
 		SANS,
 		17,
 		PALE,
@@ -734,8 +740,10 @@ func awakening() -> void:
 	waking.tween_property(opening, "modulate:a", 0., .8)
 	waking.tween_interval(.3)
 	for thought in lines:
+		var words: String = thought.text
+		waking.tween_callback(func(): game.voices.speak("", words))
 		waking.tween_property(thought, "modulate:a", 1., .9)
-		waking.tween_interval(1.)
+		waking.tween_interval(maxf(1., game.voices.length("", words) - .6))
 	waking.tween_property(tint, "color", Color("0a10108c"), 1.6)
 	for n: Control in [place, keys, stand]:
 		waking.parallel().tween_property(n, "modulate:a", 1., 1.2)
