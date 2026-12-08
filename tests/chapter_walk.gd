@@ -93,7 +93,7 @@ func talk_through() -> void:
 	for step in 40:
 		if game.ui.mode != "talk":
 			return
-		var options: Array = game.ui.content.get_children().filter(func(n): return n is Button and not n.disabled)
+		var options: Array = game.ui.choice_buttons.filter(func(n): return is_instance_valid(n) and not n.disabled)
 		require(not options.is_empty(), "Conversation offers a way on")
 		options[0].pressed.emit()
 	require(false, "Conversation never ended")

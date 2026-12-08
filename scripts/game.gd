@@ -319,6 +319,8 @@ func _input(event: InputEvent) -> void:
 		)
 	):
 		ui.hint()
+	elif ui.mode in ["talk", "testimony", "present"] and event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_9:
+		ui.pick(event.physical_keycode - KEY_1)
 	elif running:
 		if event.is_action_pressed("interact"):
 			refresh_targets()
