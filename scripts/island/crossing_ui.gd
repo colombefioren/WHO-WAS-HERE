@@ -73,7 +73,6 @@ func play() -> void:
 	reticle.offset_top = -40
 	reticle.offset_right = 40
 	reticle.offset_bottom = 40
-	key_hints(col, [["E", "Use"], ["H", "Hint"], ["Tab", "Notebook"], ["Esc", "Pause"]])
 	update_hud()
 
 
