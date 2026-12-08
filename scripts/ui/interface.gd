@@ -15,6 +15,11 @@ var save_time := 0.
 var origin := ""
 var settings_page := "Display"
 var pending: Array = []
+## Objects picked up while a screen was open, announced once Paloma is back in the world.
+var pending_items: Array = []
+var pickups: VBoxContainer
+var tray: HBoxContainer
+var tray_items: Array = []
 
 
 func title() -> void:
@@ -113,7 +118,7 @@ func play() -> void:
 	crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	crosshair.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	save_label = label(screen, "", MONO, 13, PALE)
-	bounds(save_label, .72, .926, .954, .98)
+	bounds(save_label, .62, .846, .954, .89)
 	save_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var strip := stack(screen, 1)
 	bounds(strip, .043, .878, .69, .995)
@@ -121,20 +126,102 @@ func play() -> void:
 	var keys := label(strip, "H  Hint     Tab  Notebook     Esc  Pause", MONO, 14, PALE)
 	trail_marker = label(screen, "", MONO, 15, GOLD)
 	trail_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pickups = stack(screen, 10)
+	bounds(pickups, .64, .14, .955, .62)
+	pickups.alignment = BoxContainer.ALIGNMENT_END
+	pickups.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tray = row(screen, 6)
+	bounds(tray, .5, .9, .955, .985)
+	tray.alignment = BoxContainer.ALIGNMENT_END
+	tray.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tray_items = []
+	fill_tray(false)
 	for l in [caption, prompt, feed, save_label, crosshair, next_goal, keys, trail_marker]:
-		l.add_theme_color_override("font_outline_color", Color("111919df"))
-		l.add_theme_constant_override("outline_size", 5)
+		outline(l)
 	message_time = 0
 	game.refresh_targets()
 	if not pending.is_empty():
 		say(pending[0], pending[1])
 		pending.clear()
+	for id in pending_items:
+		picked_up(id)
+	pending_items.clear()
+
+
+## Keeps HUD words readable against a bright wall.
+func outline(l: Label) -> void:
+	l.add_theme_color_override("font_outline_color", Color("111919df"))
+	l.add_theme_constant_override("outline_size", 5)
+
+
+## The objects Paloma carries, drawn small at the bottom right while she explores.
+## Anything new since the last look springs into place, so a pickup is hard to miss.
+func fill_tray(animate := true) -> void:
+	var carried: Array = game.file.inventory
+	if carried == tray_items:
+		return
+	var fresh: Array = carried.filter(func(id): return id not in tray_items)
+	tray_items = carried.duplicate()
+	for n in tray.get_children():
+		tray.remove_child(n)
+		n.queue_free()
+	if carried.is_empty():
+		return
+	var key := label(tray, "I   Carried", MONO, 14, PALE)
+	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	outline(key)
+	for id in carried:
+		var slot := PanelContainer.new()
+		tray.add_child(slot)
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var edge := style(Color("0a0f0fbf"), Color("7d6b55"))
+		edge.set_border_width_all(1)
+		edge.set_content_margin_all(3)
+		slot.add_theme_stylebox_override("panel", edge)
+		picture(slot, id, 48)
+		if animate and id in fresh:
+			slot.pivot_offset = Vector2(27, 27)
+			slot.scale = Vector2(1.45, 1.45)
+			slot.modulate = Color(1.7, 1.35, .8)
+			var spring := slot.create_tween().set_parallel()
+			spring.tween_property(slot, "scale", Vector2.ONE, .7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			spring.tween_property(slot, "modulate", Color.WHITE, 1.4)
+
+
+## A card at the right of the screen showing what Paloma just picked up, with its drawing.
+func picked_up(id: String) -> void:
+	if mode != "play" or not is_instance_valid(pickups):
+		pending_items.append(id)
+		return
+	var card := PanelContainer.new()
+	pickups.add_child(card)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := style(Color("0a0f0fec"), Color("b08a5a"), 3)
+	box.content_margin_top = 12
+	box.content_margin_bottom = 12
+	card.add_theme_stylebox_override("panel", box)
+	var line := row(card, 14)
+	picture(line, id, 96)
+	var words := stack(line, 2)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label(words, "PICKED UP", MONO, 13, GOLD)
+	label(words, Story.ITEMS[id][0], SERIF, 30, BONE, true)
+	label(words, Story.ITEMS[id][2], ITALIC, 19, PALE, true)
+	label(words, "I    See what I carry", MONO, 13, DIM)
+	card.modulate.a = 0.
+	var show := card.create_tween()
+	show.tween_property(card, "modulate:a", 1., .3)
+	show.tween_interval(5.5)
+	show.tween_property(card, "modulate:a", 0., .7)
+	show.tween_callback(card.queue_free)
 
 
 func hud(dt: float, id: String, status: String) -> void:
 	if mode != "play":
 		return
 	var assist: bool = game.file.settings.assist
+	fill_tray()
 	crosshair.visible = game.player.first
 	feed.text = status
 	next_goal.text = game.objective()

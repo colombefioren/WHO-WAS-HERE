@@ -29,7 +29,7 @@ Bell is a voice and a shadow behind frosted glass. She is warm, practical and fr
 
 ## Agency and hints
 
-Paloma carries what she picks up. **I** opens her objects, and she can combine two of them. Using a fitting with **E** lists what she carries. A fitting with nothing that fits says what it needs. A wrong object gets a specific reason.
+Paloma carries what she picks up. Each pickup appears on screen with a drawing of the object, and everything she carries stays in a tray at the bottom right. **I** opens her objects, and she can combine two of them. Using a fitting with **E** lists what she carries. A fitting with nothing that fits says what it needs. A wrong object gets a specific reason.
 
 The objective line always names the next physical step. **H** offers three thoughts: where to go, what to notice, and then the exact keys to press. **Show me where** marks the route through the ward's doorways. In the testimony, a record that doesn't break the statement on screen draws a reply from Bell and a thought about what kind of record would.
 

@@ -72,7 +72,7 @@ func interact(id: String) -> void:
 		game.checkpoint()
 		game.ui.read_entry(id)
 		if found:
-			game.ui.later(Story.ITEMS[FOUND_ON[id]][2] + "   [I] Carried", 6)
+			game.ui.picked_up(FOUND_ON[id])
 		return
 	if id == "ward_door":
 		call_bell()
@@ -285,6 +285,8 @@ func effect(id: String) -> void:
 			game.file.carry("dead_torch")
 			game.file.stages["met_bell"] = true
 			game.sound.play("pickup", "Effects", -8)
+			game.ui.picked_up("radio")
+			game.ui.picked_up("dead_torch")
 		"power_call":
 			game.file.stages["power_call"] = true
 		"testimony_next":
@@ -302,7 +304,7 @@ func take(id: String) -> void:
 		game.ward.pickups[id].visible = false
 	game.sound.play("pickup", "Effects", -7)
 	game.checkpoint()
-	game.ui.say(Story.ITEMS[id][2] + "   [I] Carried", 5)
+	game.ui.picked_up(id)
 
 
 ## The observation release: the cover needs a tool, then the handle lets the door go.
@@ -364,7 +366,8 @@ func apply(item: String, fitting: String) -> void:
 			game.ward.set_drawer(true)
 			game.file.carry("tape_reel")
 			game.sound.located("latch", at, "Effects", -8)
-			game.ui.say("Twelve keys, twelve drawers. The key stamped 04 turns. Inside is a single reel: MARA V. 06 → PALOMA 04.   [I] Carried", 7)
+			game.ui.say("Twelve keys, twelve drawers. The key stamped 04 turns. Inside is a single reel: MARA V. 06 → PALOMA 04.", 7)
+			game.ui.picked_up("tape_reel")
 		"recorder":
 			game.file.stages["reel_on"] = true
 			game.ui.playback(0)
