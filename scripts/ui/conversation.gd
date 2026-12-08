@@ -126,7 +126,7 @@ func column_frame(id: String, channel: String, title: String, subtitle := "") ->
 		bounds(bar, 0, edge[0], 1, edge[1])
 	var titles := stack(screen, 0)
 	bounds(titles, .05, .085, .6, .085)
-	kicker(titles, channel, PALE)
+	outline_label(kicker(titles, channel, PALE))
 	outline_label(label(titles, title, SERIF, 28, BONE, true))
 	if not subtitle.is_empty():
 		outline_label(label(titles, subtitle, ITALIC, 18, GOLD, true))
@@ -186,7 +186,10 @@ func entry(line: Array, new := true, _order := 0, big := false, tag := "") -> Co
 			newest = box
 		words.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 		words.visible_ratio = 0.
-		revealing.append([words, who, line[1]])
+		# The speaker's name stays hidden with the words until their line begins; the
+		# space is kept so the lines above don't jump.
+		box.modulate.a = 0.
+		revealing.append([words, who, line[1], box])
 	return box
 
 
@@ -241,6 +244,7 @@ func settle() -> void:
 		if not is_instance_valid(item[0]):
 			return
 		var words: Label = item[0]
+		(item[3] as Control).modulate.a = 1.
 		hurry = false
 		if is_instance_valid(scroll) and scroll.is_inside_tree():
 			scroll.ensure_control_visible(words)
