@@ -29,12 +29,12 @@ static func questions(file) -> Array:
 	var where := ["A small clinical room. A bed, a supper tray, a locked door. Rain and sea outside the window."]
 	if s.get("met_bell"):
 		who.append("June Bell, the night nurse, knows me. She says I came here three weeks ago to help with the children's lessons.")
-	if s.get("bell_heard"):
+	if s.get("learned_place"):
 		where = ["The ECHO Institute, a ward on an island. They teach children here with a machine that copies one person's learning into another."]
 	if s.get("ward_door"):
 		where.append("Outside my room is a hall with signs: Residence, Records, Coastal relay.")
 	var happened := ["The lights are dim and nobody answers. The door was locked from outside."]
-	if s.get("bell_heard"):
+	if s.get("learned_bang"):
 		happened = ["Bell says there was a bang from the north wing at two in the morning. The power died and every door locked itself."]
 	if "rook" in e:
 		happened.append("Tom Rook, the orderly, is dead in the hall. Someone covered him with a sheet.")
@@ -221,7 +221,9 @@ static func person(name: String, role: String, where: String, facts: Array, pict
 
 
 ## Conversations with June Bell, the night nurse. Each beat has lines to say, then either
-## choices or the next beat. A choice is [words, next beat] or [words, next beat, condition].
+## choices or the next beat. A choice is [words, next beat] or [words, next beat, condition],
+## and a line may end with a condition too, so a beat says only what fits the order in which
+## Paloma did things (whether she opened her door first, or read her band).
 ## A hub lists questions; a question already answered drops out of its list. "do" names an
 ## effect the beat has on the game when it is reached.
 const TALKS := {
@@ -232,7 +234,9 @@ const TALKS := {
 			"say":
 			[
 				["", "The intercom crackles. A woman's voice, hoarse, very close to the speaker."],
-				["BELL", "Hello? Obs Four? I heard your door rattle. Paloma, is that you, pet?"]
+				["BELL", "Hello? Obs Four? I'm ringing round every room on the ward. Is anybody in there? Paloma, is that you, pet?", "!stage:noticed_ward_door&!stage:ward_door"],
+				["BELL", "Hello? Obs Four? I heard your door rattle from across the hall. Paloma, is that you, pet?", "stage:noticed_ward_door&!stage:ward_door"],
+				["BELL", "Hello? Obs Four? My board says your door's standing open. Paloma, is that you, pet?", "stage:ward_door"]
 			],
 			"ask": [["Yes. I'm here. Who is that?", "name"], ["Please help me. I don't know where I am.", "name"]]
 		},
@@ -241,8 +245,10 @@ const TALKS := {
 			"say":
 			[
 				["BELL", "It's June. June Bell, the night nurse. I've sat with you every night for three weeks."],
-				["PALOMA", "I don't remember you. I don't remember anything. The band on the bed says my name is Paloma."],
-				["BELL", "...Oh, pet. All right. Don't panic. We'll sort it out together, one thing at a time."]
+				["PALOMA", "I don't remember you. I don't remember anything. The band on the bed says my name is Paloma.", "seen:band"],
+				["PALOMA", "I don't remember you. I don't remember anything. Not even my own name.", "!seen:band"],
+				["BELL", "...Oh, pet. It's Paloma. Your name's Paloma. All right, don't panic. We'll sort it out together, one thing at a time.", "!seen:band"],
+				["BELL", "...Oh, pet. All right. Don't panic. We'll sort it out together, one thing at a time.", "seen:band"]
 			],
 			"do": "spoke_to_bell",
 			"then": "stuck"
@@ -251,7 +257,8 @@ const TALKS := {
 		{
 			"say":
 			[
-				["PALOMA", "Can you come and get me? The door's locked."],
+				["PALOMA", "Can you come and get me? The door's locked.", "!stage:ward_door"],
+				["PALOMA", "I got my door open. Where are you? Can you come to me?", "stage:ward_door"],
 				["BELL", "I can't, love. I'm stuck in the night office, across the hall in Records."],
 				["BELL", "When the bang came at two, I panicked. I shoved a filing cabinet across my door, then I fell over it. My ankle's broken. I can't stand, and I can't move the cabinet back."]
 			],
@@ -266,7 +273,8 @@ const TALKS := {
 				["Where am I?", "where"],
 				["Is anyone else here?", "alive"],
 				["Why can't I remember anything?", "memory"],
-				["How do I get out of this room?", "out"]
+				["How do I get out of this room?", "out", "!stage:ward_door"],
+				["Where do I find you?", "come", "stage:ward_door"]
 			]
 		},
 		"what":
@@ -276,6 +284,7 @@ const TALKS := {
 				["BELL", "Something in the north wing, where the doctors work. A bang like a door slamming, only huge. The power died, and every door in the ward locked itself."],
 				["BELL", "I heard shouting from up there. Then nothing at all."]
 			],
+			"do": "learn:bang",
 			"then": "hub"
 		},
 		"where":
@@ -285,6 +294,7 @@ const TALKS := {
 				["BELL", "The ECHO Institute, on the island. A ward for children. They teach them here with a machine that copies what one person has learned into somebody else."],
 				["BELL", "You came three weeks ago to help with the lessons. You were proud of it."]
 			],
+			"do": "learn:place",
 			"then": "hub"
 		},
 		"alive":
@@ -314,8 +324,17 @@ const TALKS := {
 		{
 			"say":
 			[
-				["BELL", "Every door has a manual release beside it, behind a red cover. Four screws. Find something thin and flat to turn them, then pull the handle."],
+				["BELL", "Every door has a manual release beside it, behind a red cover. The cover's screwed on. Then there's a handle behind it."],
 				["BELL", "Then come to me. Records is across the hall, the doorway on the right. Look for the lamp in the glass booth."]
+			],
+			"do": "heard_bell"
+		},
+		"come":
+		{
+			"say":
+			[
+				["BELL", "Records, across the hall. The doorway on the right. Look for the lamp in the glass booth, that's me."],
+				["BELL", "Mind how you go, pet. It's dark out there, and... just mind how you go."]
 			],
 			"do": "heard_bell"
 		},
@@ -329,8 +348,14 @@ const TALKS := {
 				["", "Behind the frosted glass, a shadow leans toward the hatch. The pane slides up a hand's width. Lamp light, and the smell of antiseptic."],
 				["BELL", "Paloma! You got out. Let me look at you..."],
 				["", "A woman of sixty or so, in a navy cardigan over her uniform, grey hair coming loose from its pins. Her right foot is propped on a box, bound up in a pillowcase."],
+				["BELL", "I've been buzzing your room since I heard you moving about. Didn't you hear me?", "!stage:spoke_to_bell"],
+				["PALOMA", "I don't know you. I don't remember anything.", "!stage:spoke_to_bell"],
+				["BELL", "...It's June, pet. June Bell, the night nurse. I've sat with you every night for three weeks.", "!stage:spoke_to_bell"],
+				["BELL", "And you're Paloma. Oh, love.", "!stage:spoke_to_bell&!seen:band"],
+				["BELL", "When the bang came at two I panicked. I shoved that cabinet across my door, and fell over it. My ankle's broken.", "!stage:spoke_to_bell"],
 				["BELL", "Oh, pet. You've still got the tape on your temples."]
 			],
+			"do": "heard_bell",
 			"ask": [["Let me get you out of there.", "door"], ["How bad is your ankle?", "door"]]
 		},
 		"door":
@@ -360,12 +385,48 @@ const TALKS := {
 			"say": [],
 			"ask":
 			[
+				["What happened here?", "what", "!stage:learned_bang"],
+				["Where am I?", "where", "!stage:learned_place"],
+				["Is anyone else here?", "alive", "!stage:named_people"],
 				["Who is the man under the sheet in the hall?", "tom", "seen:rook"],
 				["Where are the children?", "children", "!stage:confessed"],
 				["Why did you lie to me about Mara?", "lied", "stage:confessed"],
 				["What did they do to me last night?", "session"],
 				["I'll get the power back.", "bye"]
 			]
+		},
+		"what":
+		{
+			"say":
+			[
+				["BELL", "Something in the north wing, where the doctors work. A bang like a door slamming, only huge. The power died, and every door in the ward locked itself."],
+				["BELL", "I heard shouting from up there. Then nothing at all."]
+			],
+			"do": "learn:bang",
+			"then": "hub"
+		},
+		"where":
+		{
+			"say":
+			[
+				["BELL", "The ECHO Institute, on the island. A ward for children. They teach them here with a machine that copies what one person has learned into somebody else."],
+				["BELL", "You came three weeks ago to help with the lessons. You were proud of it."]
+			],
+			"do": "learn:place",
+			"then": "hub"
+		},
+		"alive":
+		{
+			"say":
+			[
+				["BELL", "Dr Okafor and the Director were working late in the north wing. Tom Rook, the orderly, was on his rounds. Evan Price, the engineer, went to see to the fuses. Helen Lund was in the archive."],
+				["BELL", "Not one of them has answered me since two."],
+				["PALOMA", "And the children?"],
+				["BELL", "Safe. They were all moved to the quiet room before the storm. Q-12, in the middle of the island: no windows, one steel shutter."],
+				["BELL", "Mara too. She's the little one in bed six. Eleven, and never stops humming. She's taken a real shine to you, pet."]
+			],
+			"do": "named_people",
+			"then": "hub"
 		},
 		"tom":
 		{
@@ -383,8 +444,10 @@ const TALKS := {
 			"say":
 			[
 				["BELL", "Safe. They were all moved to the quiet room before the storm. Q-12, right in the middle of the island. No windows. Nothing can get at them in there."],
-				["BELL", "Mara too. I took her myself, at six."]
+				["BELL", "Mara too. I took her myself, at six.", "stage:named_people"],
+				["BELL", "Mara too, the little one in bed six. Eleven, and never stops humming. I took her myself, at six.", "!stage:named_people"]
 			],
+			"do": "named_people",
 			"then": "hub"
 		},
 		"session":

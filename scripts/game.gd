@@ -45,6 +45,8 @@ var quitting := false
 var background: AudioStreamPlayer
 ## Seconds until Bell calls back once the generator is running; negative when no call is due.
 var call_clock := -1.
+## Counts down to Bell ringing round to Observation 04, once Paloma is up.
+var ring_clock := -1.
 
 
 func _ready() -> void:
@@ -128,6 +130,7 @@ func begin(resume: bool) -> void:
 		ward.pickups[id].visible = not file.stages.get("took_" + id, false)
 	ward.set_release(file.stages.get("panel_open", false), file.stages.get("ward_door", false))
 	ring_intercom(file.stages.get("bell_calling", false) and not file.stages.get("bell_heard", false))
+	ring_clock = 18. if file.stages.get("stood") and not file.stages.get("bell_calling") else -1.
 	ward.set_lockdown(file.stages)
 	actions.label_tape()
 	if file.stages.get("power"):
@@ -395,6 +398,10 @@ func _physics_process(dt: float) -> void:
 		if call_clock <= 0:
 			ui.talk("power")
 			return
+	if ring_clock > 0:
+		ring_clock -= dt
+		if ring_clock <= 0:
+			actions.call_bell()
 	proximity_clock -= dt
 	if proximity_clock <= 0:
 		refresh_targets()
@@ -472,6 +479,8 @@ func audition(track: String) -> void:
 
 
 func stand_up() -> void:
+	file.stages["stood"] = true
+	ring_clock = 18.
 	ui.play()
 	ui.say("Hello? ...Is anyone there?  Nobody answers. My name must be written down somewhere.", 6.5)
 

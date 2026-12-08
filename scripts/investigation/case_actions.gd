@@ -142,14 +142,16 @@ func interact(id: String) -> void:
 				offer("recorder")
 
 
-## The first time Paloma stirs, Bell hears her and calls the observation intercom.
+## Bell rings the observation intercom: soon after Paloma gets up, as she rings round every
+## room, or at once if Paloma makes a noise she can hear across the hall. It buzzes until
+## it is answered or Paloma finds her.
 func call_bell() -> void:
 	var s: Dictionary = game.file.stages
-	if s.get("bell_calling") or s.get("bell_heard") or s.get("ward_door"):
+	if s.get("bell_calling") or s.get("bell_heard"):
 		return
 	s["bell_calling"] = true
 	game.ring_intercom(true)
-	game.ui.later("The intercom by the door is buzzing. Someone is calling.")
+	game.ui.later("A buzzer, right by the door. Someone is calling this room.")
 
 
 ## Bell's own door, open a crack and stopped dead by the cabinet she pushed across it.

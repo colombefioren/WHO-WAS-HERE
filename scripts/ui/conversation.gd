@@ -65,6 +65,9 @@ func enter(beat: String) -> Dictionary:
 	var step: Dictionary = Story.TALKS[talk_id][beat]
 	var spoken := false
 	for line in step.get("say", []):
+		# A line with a condition is said only when it fits what Paloma has already done.
+		if line.size() > 2 and not game.actions.holds(line[2]):
+			continue
 		var words: String = line[1].replace("{advice}", game.advice())
 		transcript.append([line[0], words])
 		spoken = spoken or line[0] == "BELL"

@@ -96,7 +96,7 @@ static func goal(file) -> Dictionary:
 			"band":
 				title = "Find out who I am."
 			"intercom":
-				title = "Answer whoever is calling."
+				title = "Find out who I am."
 			"spoon", "panel", "release":
 				title = "Get out of Observation 04."
 				if s.get("noticed_ward_door") or s.get("noticed_release_panel") or s.get("panel_open"):
