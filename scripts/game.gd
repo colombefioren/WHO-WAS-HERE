@@ -407,6 +407,7 @@ func _physics_process(dt: float) -> void:
 		refresh_targets()
 		proximity_clock = .085
 		actions.room_memory()
+		actions.notice_doubts()
 	var status := ""
 	if in_gallery() and file.stages.get("power") and not file.stages.get("gallery"):
 		status = tick_gallery(dt)

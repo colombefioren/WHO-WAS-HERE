@@ -38,6 +38,8 @@ func _initialize() -> void:
 	for id in chapter.entries:
 		add("PALOMA", "What about this? " + chapter.entries[id][1] + ".")
 		add("", chapter.entries[id][3])
+	for doubt in Story.DOUBTS.values():
+		add("", doubt[1])
 	for item in Story.ITEMS.values():
 		add("", item[2])
 	for rule in Story.FITTINGS.values():

@@ -51,8 +51,11 @@ static func questions(file) -> Array:
 	if s.get("own_record"):
 		who.append("On the corridor recorder I said: “%s”" % s.own_record)
 	var asked := [["Who am I?", who], ["Where am I?", where], ["What happened here?", happened]]
-	if s.get("power_call"):
-		var mara := ["Bell says Mara, the girl in Bed 06, is safe in Q-12 with the other children. She says she took her there herself at six."]
+	if s.get("power_call") or s.get("named_people"):
+		var mara := ["June says Mara, the girl in bed 06, is safe in Q-12. She says she walked her down herself at six, tape player and all."]
+		for id in DOUBTS:
+			if s.get("doubt_" + id):
+				mara.append("Doesn't fit: " + DOUBTS[id][2])
 		if int(s.get("testimony", 0)) > 0:
 			mara = [
 				"Bell lied. Q-12 was sealed at 17:40, so Mara never went in.",
@@ -305,7 +308,8 @@ const TALKS := {
 				["BELL", "Not one of them has answered me since two."],
 				["PALOMA", "And the children?"],
 				["BELL", "Safe. They were all moved to the quiet room before the storm. Q-12, in the middle of the island: no windows, one steel shutter."],
-				["BELL", "Mara too. She's the little one in bed six. Eleven, and never stops humming. She's taken a real shine to you, pet."]
+				["BELL", "Mara too. She's the little one in bed six. Eleven, and never stops humming. She's taken a real shine to you, pet."],
+				["BELL", "I walked her down to Q-12 myself at six o'clock, tape player and all. She won't sleep without it."]
 			],
 			"do": "named_people",
 			"then": "hub"
@@ -423,7 +427,8 @@ const TALKS := {
 				["BELL", "Not one of them has answered me since two."],
 				["PALOMA", "And the children?"],
 				["BELL", "Safe. They were all moved to the quiet room before the storm. Q-12, in the middle of the island: no windows, one steel shutter."],
-				["BELL", "Mara too. She's the little one in bed six. Eleven, and never stops humming. She's taken a real shine to you, pet."]
+				["BELL", "Mara too. She's the little one in bed six. Eleven, and never stops humming. She's taken a real shine to you, pet."],
+				["BELL", "I walked her down to Q-12 myself at six o'clock, tape player and all. She won't sleep without it."]
 			],
 			"do": "named_people",
 			"then": "hub"
@@ -444,8 +449,8 @@ const TALKS := {
 			"say":
 			[
 				["BELL", "Safe. They were all moved to the quiet room before the storm. Q-12, right in the middle of the island. No windows. Nothing can get at them in there."],
-				["BELL", "Mara too. I took her myself, at six.", "stage:named_people"],
-				["BELL", "Mara too, the little one in bed six. Eleven, and never stops humming. I took her myself, at six.", "!stage:named_people"]
+				["BELL", "Mara too. I walked her down myself at six, tape player and all.", "stage:named_people"],
+				["BELL", "Mara too, the little one in bed six. Eleven, and never stops humming. I walked her down myself at six, tape player and all.", "!stage:named_people"]
 			],
 			"do": "named_people",
 			"then": "hub"
@@ -506,7 +511,8 @@ const TALKS := {
 			"say":
 			[
 				["BELL", "Mara? She's safe in Q-12 with the others, pet. I told you."],
-				["PALOMA", "I played her tape. Tell me exactly what happened to her last night. All of it."],
+				["PALOMA", "Then why is her tune on the speakers? Tell me exactly what happened to her last night. All of it.", "!seen:surf"],
+				["PALOMA", "Her tape player is still on her bed, June. Tell me exactly what happened to her last night. All of it.", "seen:surf"],
 				["BELL", "...If it'll put your mind at rest."]
 			],
 			"testify": true
@@ -522,6 +528,19 @@ const TALKS := {
 				["PALOMA", "The roll marks every lift, and there's no other mark all night. Nobody walked into Q-12 at six o'clock. Not you, and not Mara."],
 				["", "A long silence on the channel."],
 				["BELL", "...Evan and his bloody roll."],
+				["BELL", "All right. She didn't go to Q-12. She never went."]
+			],
+			"do": "testimony_next",
+			"testify": true
+		},
+		"q12_tape":
+		{
+			"say":
+			[
+				["PALOMA", "You said she took her tape player down to Q-12. She won't sleep without it, you said."],
+				["PALOMA", "It's on her bed, June. In Residence. And it was recording her, humming, at a quarter past six."],
+				["", "A long silence on the channel."],
+				["BELL", "...She always forgot it. Always."],
 				["BELL", "All right. She didn't go to Q-12. She never went."]
 			],
 			"do": "testimony_next",
@@ -696,13 +715,44 @@ const CHATTER := {
 }
 
 
+## What Paloma notices does not fit Bell's story about Mara, once she holds both halves of it:
+## what Bell told her, and a record or a place that says otherwise. Each is
+## [condition, what she thinks the moment she notices, the line kept in her notebook].
+const DOUBTS := {
+	"tape_player":
+	[
+		"stage:named_people&seen:surf",
+		"June said Mara took her tape player down to Q-12 at six, that she won't sleep without it. It's here, on her bed. And it was taping her, humming, at a quarter past six.",
+		"Her tape player is still on her bed, and it recorded her here at 18:15. June says she took it to Q-12 at six."
+	],
+	"sealed":
+	[
+		"stage:named_people&seen:shutter",
+		"Q-12 was sealed at 17:40, and the roll says it never opened again all night. June says she walked Mara in at six. The door was already shut.",
+		"Q-12 was sealed at 17:40 and never opened again. June says she walked Mara in at six."
+	],
+	"bed":
+	[
+		"stage:named_people&seen:mara_bed",
+		"June says Mara spent the night in Q-12. Then who slept in this bed?",
+		"Mara's bed was slept in. June says Mara spent the night in Q-12."
+	],
+	"slip":
+	[
+		"seen:transfer",
+		"Only June's signature went through to the carbon. The time and the room were written on afterwards. She signed it blank.",
+		"Only June's signature came through on Mara's slip. The time and the room were written in later."
+	],
+}
+
+
 ## June Bell's account of where Mara went, in two rounds. Paloma can press her on each
-## statement, or hold a record from her notebook up against it. "breaks" names the record
-## that proves a statement false, and "broken" the beat in which Bell answers it.
+## statement, or hold a record from her notebook up against it. "breaks" lists the records
+## that prove a statement false, and "broken" the beat in which Bell answers each of them.
 const TESTIMONY := [
 	{
 		"title": "Where is Mara?",
-		"broken": "q12",
+		"broken": {"shutter": "q12", "surf": "q12_tape"},
 		"near": "This record matters, but not against these words. Which statement says when Mara went into Q-12?",
 		"statements":
 		[
@@ -711,9 +761,9 @@ const TESTIMONY := [
 				"press": "Evan checks the seal himself. Nothing gets in or out of Q-12 once that shutter's down."
 			},
 			{
-				"say": "Mara was the last. I walked her down myself at six o'clock, and signed her slip at the door.",
-				"press": "Six on the dot. She had her blanket under her arm, and that tape player of hers.",
-				"breaks": "shutter"
+				"say": "Mara was the last. I walked her down myself at six o'clock, tape player and all, and signed her slip at the door.",
+				"press": "Six on the dot. She had her blanket under her arm, and that tape player of hers. She won't sleep without it.",
+				"breaks": ["shutter", "surf"]
 			},
 			{
 				"say": "Then I came back up to my desk. That's the last I saw of her.",
@@ -723,7 +773,7 @@ const TESTIMONY := [
 	},
 	{
 		"title": "Where is Mara, really?",
-		"broken": "tape",
+		"broken": {"surf": "tape"},
 		"near": "This record matters, but not against these words. Which statement says what Mara was doing in the evening?",
 		"statements":
 		[
@@ -734,7 +784,7 @@ const TESTIMONY := [
 			{
 				"say": "She was fast asleep by six. Not a peep out of her all evening.",
 				"press": "Out like a light, poor lamb. I looked in on her myself.",
-				"breaks": "surf"
+				"breaks": ["surf"]
 			},
 			{
 				"say": "When the bang came at two, I was here at my desk. I couldn't get to her.",

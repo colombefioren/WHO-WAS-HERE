@@ -385,13 +385,13 @@ func present_list() -> void:
 func present(id: String) -> void:
 	var account: Dictionary = Story.TESTIMONY[int(game.file.stages.get("testimony", 0))]
 	var said: Dictionary = account.statements[statement]
-	if said.get("breaks", "") == id:
-		talk("testimony", account.broken)
+	if id in said.get("breaks", []):
+		talk("testimony", account.broken[id])
 		return
 	var named: String = game.chapter.entries[id][1]
 	var answer: Array = Story.REPLIES.get(id, Story.REPLIES[""])
 	var thought: String = answer[1]
-	if account.statements.any(func(other): return other.get("breaks", "") == id):
+	if account.statements.any(func(other): return id in other.get("breaks", [])):
 		answer = ["And? That doesn't change what I just said, pet."]
 		thought = account.near
 	testify(statement, [["PALOMA", "What about this? " + named + "."], ["BELL", answer[0]], ["", thought]])

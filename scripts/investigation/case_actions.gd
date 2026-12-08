@@ -154,6 +154,21 @@ func call_bell() -> void:
 	game.ui.later("A buzzer, right by the door. Someone is calling this room.")
 
 
+## Once Paloma holds both halves of a contradiction in Bell's story, she says so, one at a
+## time between other thoughts, and her notebook keeps it under "Where is Mara?".
+func notice_doubts() -> void:
+	if game.ui.message_time > 0 or game.ui.mode != "play" or game.file.stages.get("confessed"):
+		return
+	for id in Story.DOUBTS:
+		if game.file.stages.get("doubt_" + id) or not holds(Story.DOUBTS[id][0]):
+			continue
+		game.file.stages["doubt_" + id] = true
+		game.sound.play("memory", "Effects", -14)
+		game.ui.say(Story.DOUBTS[id][1], 8.)
+		game.checkpoint()
+		return
+
+
 ## Bell's own door, open a crack and stopped dead by the cabinet she pushed across it.
 func night_door() -> void:
 	game.sound.located("latch", game.ward.targets["night_door"].pos, "Effects", -10)
