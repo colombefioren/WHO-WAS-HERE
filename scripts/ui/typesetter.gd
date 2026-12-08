@@ -248,6 +248,37 @@ func bounds(n: Control, l: float, t: float, r: float, b: float) -> void:
 	n.anchor_bottom = b
 
 
+## One thing the goal needs: a small box, filled in once it is done, and the words beside it.
+func goal_note(parent: Control, words: String, done: bool, size := 20) -> Label:
+	var line := row(parent, 11)
+	var holder := MarginContainer.new()
+	holder.add_theme_constant_override("margin_top", int(size * .36))
+	holder.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(holder)
+	var box := Panel.new()
+	box.custom_minimum_size = Vector2.ONE * roundf(size * .62)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var look := StyleBoxFlat.new()
+	look.set_corner_radius_all(3)
+	look.bg_color = Color("8ccbc0") if done else Color.TRANSPARENT
+	look.border_color = GOLD
+	look.set_border_width_all(0 if done else 2)
+	box.add_theme_stylebox_override("panel", look)
+	holder.add_child(box)
+	var text := label(line, words, SANS, size, DIM if done else PALE, true)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return text
+
+
+## The goal of the moment and its notes, for the notebook and the pause menu.
+func goal_block(parent: Control, title_size := 27, note_size := 19) -> void:
+	var now: Dictionary = game.goal()
+	label(parent, now.title, SERIF, title_size, BONE, true)
+	for note in now.notes:
+		goal_note(parent, note[0], note[1], note_size)
+
+
 ## The world dimmed and blurred behind a screen.
 func veil(parent: Control, depth := .78) -> ColorRect:
 	var n := fill(parent, Color.WHITE)

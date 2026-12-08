@@ -44,7 +44,7 @@ func notebook() -> void:
 	var titles := stack(head, 2)
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kicker(titles, "Paloma’s notebook   ·   Goal")
-	label(titles, game.objective(), SERIF, 27, BONE, true)
+	label(titles, game.goal().title, SERIF, 27, BONE, true)
 	var tools := row(head, 14)
 	tools.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	tool_button(tools, "H", "Hint", func(): game.ui.hint())

@@ -2,7 +2,9 @@ extends "res://scripts/ui/glass_benches.gd"
 var hint_origin := "play"
 var hint_key := "band"
 var tracking := false
-var next_goal: Label
+## The goal card at the top left, and the goal it last showed, so it is rebuilt only on a change.
+var goal_card: VBoxContainer
+var shown_goal := {}
 var trail_marker: Label
 var grade: ShaderMaterial
 ## What the player can do with the thing in front of them, beside its key cap.
@@ -156,11 +158,11 @@ func play() -> void:
 	plate.material = grade
 	shade(0, 0, .62, .46, Vector2.ZERO, Vector2(1, 1), .62, true)
 	shade(0, .7, 1, 1, Vector2(0, 1), Vector2(0, 0), .58)
-	var goal := stack(screen, 2)
-	bounds(goal, .028, .045, .44, .4)
-	kicker(goal, "Goal")
-	next_goal = label(goal, game.objective(), SERIF, 26, BONE, true)
-	outline(next_goal)
+	var left := stack(screen, 22)
+	bounds(left, .028, .045, .42, .045)
+	goal_card = stack(left, 5)
+	shown_goal = {}
+	show_goal()
 	feed_pill = pill(0, .035, 1, .1)
 	feed = label(feed_pill, "", SANS_BOLD, 17, Color("f1c48c"))
 	feed_pill.hide()
@@ -186,8 +188,7 @@ func play() -> void:
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption_box.hide()
 	radio_box = PanelContainer.new()
-	screen.add_child(radio_box)
-	bounds(radio_box, .028, .27, .4, .27)
+	left.add_child(radio_box)
 	radio_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var radio_lines := stack(radio_box, 4)
 	radio_who = kicker(radio_lines, "")
@@ -224,6 +225,22 @@ func play() -> void:
 	for id in pending_items:
 		picked_up(id)
 	pending_items.clear()
+
+
+## The goal card: the goal of the moment, and under it what Paloma has noticed it needs,
+## ticked off as she does each thing.
+func show_goal() -> void:
+	var now: Dictionary = game.goal()
+	if now == shown_goal:
+		return
+	shown_goal = now
+	for n in goal_card.get_children():
+		goal_card.remove_child(n)
+		n.queue_free()
+	kicker(goal_card, "Goal")
+	outline(label(goal_card, now.title, SERIF, 26, BONE, true))
+	for note in now.notes:
+		outline(goal_note(goal_card, note[0], note[1], 19))
 
 
 ## Keeps HUD words readable against a bright wall.
@@ -324,7 +341,7 @@ func hud(dt: float, id: String, status: String) -> void:
 	crosshair.visible = game.player.first
 	feed.text = status
 	feed_pill.visible = not status.is_empty()
-	next_goal.text = game.objective()
+	show_goal()
 	update_direction()
 	prompt_pill.visible = not id.is_empty()
 	if not id.is_empty():
@@ -405,9 +422,9 @@ func saved() -> void:
 
 func pause_menu() -> void:
 	frame("pause", "Paused", "The Listening Ward", play)
-	var goal := stack(content, 2)
+	var goal := stack(content, 5)
 	kicker(goal, "Goal", DIM)
-	label(goal, game.objective(), SERIF, 26, BONE, true)
+	goal_block(goal, 26, 20)
 	space(content, 6)
 	button(content, "Resume", play, true)
 	button(content, "Hint", hint)

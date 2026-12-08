@@ -161,8 +161,9 @@ func lead(view := "play") -> String:
 	return Guide.lead(file, view)
 
 
-func objective() -> String:
-	return chapter.leads[lead()][0]
+## The goal of the moment and what Paloma has noticed it needs.
+func goal() -> Dictionary:
+	return Guide.goal(file)
 
 
 ## Rings the observation intercom, buzzing until it is answered, or stops it.

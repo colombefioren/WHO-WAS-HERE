@@ -54,6 +54,7 @@ func interact(id: String) -> void:
 		night_door()
 		return
 	if id == "specimen" and not game.file.stages.get("rinsed"):
+		game.file.stages["noticed_specimen"] = true
 		game.ui.say("The salt has glued the linen shut. The rainwater rinse is on the west table by the door.")
 		return
 	if game.chapter.entries.has(id):
@@ -81,6 +82,7 @@ func interact(id: String) -> void:
 			game.ui.picked_up(FOUND_ON[id])
 		return
 	if id == "ward_door":
+		game.file.stages["noticed_ward_door"] = true
 		call_bell()
 		if game.file.stages.get("panel_open"):
 			game.ui.say("The red handle behind the panel will let the lock go.")
@@ -350,6 +352,7 @@ func release() -> void:
 
 ## Shows what Paloma carries for a fitting, or says what it needs when she has nothing.
 func offer(fitting: String) -> void:
+	game.file.stages["noticed_" + fitting] = true
 	if game.file.inventory.is_empty():
 		game.ui.say(Story.FITTINGS[fitting].need, 6)
 	else:

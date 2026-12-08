@@ -23,6 +23,8 @@ has batteries.
 In a conversation, the number keys pick a reply.
 Tab opens your notebook: your questions, the people you know of, and
 the records you have found.
+The goal at the top left says what you are trying to do. Under it are
+the things you have noticed it needs, ticked off as you do them.
 H opens hints for the current objective. The last hint names the exact
 keys to press, and Show me where marks the next doorway or object.
 Esc pauses or returns.
