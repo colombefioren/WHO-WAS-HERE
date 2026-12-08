@@ -63,7 +63,7 @@ Playtest feedback said the ward had no people, no story at the start and puzzles
 
 - Paloma wakes in the dark with no name. Her first thoughts appear one at a time, and the notebook keeps her questions with what she has learned so far.
 - June Bell, the night nurse, talks to Paloma through the observation intercom, the hatch of her frosted booth and a walkie-talkie. Her lamp throws her shadow onto the glass.
-- Paloma carries objects and uses them on fittings. The power comes back through a chain of found tools: spoon, extinguisher, crowbar, tape-player batteries, Price's fuse, the dryer switch and the generator cord. Synthesised sounds cover the tools, radio and engine.
+- Paloma carries objects and uses them on fittings. The power comes back through a chain of found tools: spoon, extinguisher, crowbar, tape-player batteries, Price's fuse, the dryer switch and the generator cord. CC0 field recordings cover the tools, radio, engine, weather and the building.
 - Bell's account of Mara is a testimony. The Q–12 shutter roll and Mara's tape break it, and her confession opens the north wing. The earlier call switchboard, survey comparison and circuit routing are gone.
 - Dr Okafor's card opens the archive in place of the overhead walking test. The gallery's exposure lamp stays as a hazard, explained by a notice and a poster. Lund's keys open drawer 04, whose reel replaces the tape-splicing riddle.
 - Every lead's objective names the next physical step, and its last hint names the exact keys.
@@ -81,7 +81,7 @@ The next playtest said the story was still vague: who June Bell was, why she nev
 - **No dictation.** Bell no longer tells Paloma where the crowbar or the batteries are. Asked what to do next, she points at the problem and leaves the solving to the player. While she is lying about Mara, she will not help Paloma check her story.
 - **Goals.** The top-left card names what Paloma is trying to do, not the next button to press. It ticks off what she has noticed the goal needs, so it never gives away a solution. The exact steps are in the hints.
 - **The opening and the power.** The game opens on a card naming the island school, the hour and the power cut. Any key hurries the waking along. When the generator starts, the ward speakers play a moment of Mara humming, then cut out, which is what makes Paloma ask where Mara is.
-- **Interface.** All screens share one look: Crimson Text for reading, Barlow for labels, solid panels and key caps. Conversations read as a transcript beside the room, and the testimony uses statement cards and record cards. Settings use switches. The game starts full screen, and F11 toggles a window.
+- **Interface.** Screens are worn steel plates, and records, statements and carried objects are paper cards. Whatever is pointed at warms to amber. Conversations play as voiced subtitles over the room, typed out line by line; Space or a click hurries a line along. The exploring keys sit small at the top right, and Paloma's thoughts at the foot of the screen. Settings use switches. The game starts full screen, and F11 toggles a window.
 
 The case-file checks and the complete input walkthrough passed before every commit. Inspected rendered frames of Residence, the drawings, the night office door and cabinet, the People pages, the radio and chatter boxes, the goal card, the opening card and the settings. The release ZIPs were not rebuilt.
 
@@ -94,7 +94,7 @@ The source case-file and ward walkthroughs passed. The island walkthrough restor
 ## Known limitations
 
 - The new chapters use written dialogue. The mother uses a static seated pose, and the rescue uses prop and power states. Their staging and the difficulty of the first blind playthrough still need human review.
-- Paloma uses a customized Microsoft Rocketbox avatar and six baked locomotion clips. The face has no dialogue performance. Spoken dialogue is still transcribed.
+- Paloma uses a customized Microsoft Rocketbox avatar and six baked locomotion clips. The face has no dialogue performance. In the ward, Bell and Paloma are voiced by the Kokoro neural text-to-speech model, not by actors, and every spoken line is also subtitled.
 - The 15–25 minute duration is a design target. A blind human playtest and a native Windows hardware session remain outstanding.
 - Keyboard and mouse are supported. The input actions can support a later controller pass. The current release provides movement rebinding.
 - The saved checkpoint is local and single-slot. New Investigation asks before replacing it.

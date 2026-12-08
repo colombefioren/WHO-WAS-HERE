@@ -26,6 +26,8 @@ func read_entry(id: String) -> void:
 	inspected = id
 	frame("evidence", game.chapter.entries[id][0], game.chapter.entries[id][1], play)
 	paper_entry(content, id)
+	if id != "surf":
+		game.voices.speak("", game.chapter.entries[id][3])
 	if id == "surf":
 		button(content, "Replay room tone", func(): game.sound.play("room_tone", "Dialogue", -3))
 	button(content, "File it in my notebook", play, true)
@@ -38,7 +40,7 @@ func notebook() -> void:
 	var panel := PanelContainer.new()
 	screen.add_child(panel)
 	bounds(panel, .045, .055, .955, .945)
-	panel.add_theme_stylebox_override("panel", panel_box(PANEL, EDGE, 26))
+	panel.add_theme_stylebox_override("panel", plate(30))
 	var col := stack(panel, 14)
 	var head := row(col, 18)
 	var titles := stack(head, 2)

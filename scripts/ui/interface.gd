@@ -153,6 +153,9 @@ func pill(l: float, t: float, r: float, b: float) -> PanelContainer:
 
 
 func play() -> void:
+	# Leaving a conversation cuts off whoever was still talking.
+	if mode in ["talk", "testimony", "present"]:
+		game.voices.stop()
 	clear("play")
 	var plate := fill(screen, Color.WHITE)
 	grade = ShaderMaterial.new()
@@ -175,7 +178,7 @@ func play() -> void:
 	caption_box = PanelContainer.new()
 	var center := CenterContainer.new()
 	screen.add_child(center)
-	bounds(center, .1, .6, .9, .78)
+	bounds(center, .12, .79, .88, .905)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(caption_box)
 	caption_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -196,7 +199,7 @@ func play() -> void:
 	radio_who = kicker(radio_lines, "")
 	radio_words = label(radio_lines, "", SERIF, 24, BONE, true)
 	radio_box.hide()
-	prompt_pill = pill(0, .8, 1, .87)
+	prompt_pill = pill(0, .68, 1, .745)
 	var act := row(prompt_pill, 10)
 	keycap(act, "E")
 	prompt = label(act, "", SANS, 20, BONE)
@@ -251,8 +254,8 @@ func outline(l: Label) -> void:
 	l.add_theme_constant_override("outline_size", 4)
 
 
-## The keys that work while exploring, along the bottom left. The radio key joins them
-## once Bell has handed over her walkie-talkie.
+## The keys that work while exploring, small at the top right, out of the way of her
+## thoughts. The radio key joins them once Bell has handed over her walkie-talkie.
 func update_keys() -> void:
 	var keys := [["H", "Hint"], ["Tab", "Notebook"], ["I", "Carried"]]
 	if game.file.carries("radio"):
@@ -264,8 +267,11 @@ func update_keys() -> void:
 	if is_instance_valid(key_strip):
 		key_strip.queue_free()
 	key_strip = key_hints(screen, keys)
-	bounds(key_strip, .028, .925, .6, .975)
+	bounds(key_strip, .4, .04, .972, .085)
+	key_strip.alignment = BoxContainer.ALIGNMENT_END
+	key_strip.modulate.a = .78
 	for n in key_strip.find_children("*", "Label", true, false):
+		n.add_theme_font_size_override("font_size", 15)
 		outline(n)
 
 
@@ -312,20 +318,18 @@ func picked_up(id: String) -> void:
 	var card := PanelContainer.new()
 	pickups.add_child(card)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var box := panel_box(Color("0c1313f0"), Color("e3a85f70"), 14)
-	box.border_width_left = 3
-	box.border_color = GOLD
-	box.shadow_size = 16
-	card.add_theme_stylebox_override("panel", box)
+	card.add_theme_stylebox_override("panel", paper_sheet(18))
+	card.rotation_degrees = -1.
+	game.voices.speak("", Story.ITEMS[id][2])
 	var line := row(card, 16)
 	picture(line, id, 88)
 	var words := stack(line, 2)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	kicker(words, "Picked up")
-	label(words, Story.ITEMS[id][0], SERIF, 29, BONE, true)
-	label(words, Story.ITEMS[id][2], ITALIC, 19, PALE, true)
+	kicker(words, "Picked up", RUST)
+	label(words, Story.ITEMS[id][0], SERIF, 29, INK, true)
+	label(words, Story.ITEMS[id][2], ITALIC, 19, Color("4a4238"), true)
 	space(words, 2)
-	key_hints(words, [["I", "See what I carry"]], DIM)
+	label(words, "I  ·  see what I carry", tracked(DISPLAY, 1), 15, Color("6b5d4a"))
 	card.modulate.a = 0.
 	var show := card.create_tween()
 	show.tween_property(card, "modulate:a", 1., .3)
@@ -386,13 +390,9 @@ func show_radio_line() -> void:
 	radio_who.add_theme_color_override("font_color", voice[1])
 	radio_words.text = line[1]
 	radio_words.add_theme_font_override("font", SERIF if line[0] == "BELL" else ITALIC)
-	var box := panel_box(Color("0c1313ec"), Color(voice[1], .35), 16)
-	box.border_width_left = 3
-	box.border_color = voice[1]
-	box.shadow_size = 14
-	radio_box.add_theme_stylebox_override("panel", box)
+	radio_box.add_theme_stylebox_override("panel", plate(18))
 	radio_box.show()
-	radio_time = clampf(1.6 + line[1].length() * .055, 3.2, 9.)
+	radio_time = maxf(clampf(1.6 + line[1].length() * .055, 3.2, 9.), game.voices.speak(line[0], line[1]) + .5)
 	if line[0] == "BELL":
 		game.sound.play("squelch", "Dialogue", -9)
 
@@ -405,7 +405,9 @@ func say(words: String, seconds := 5.5) -> void:
 	var wide: float = ITALIC.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x + 4
 	caption.custom_minimum_size.x = minf(wide, CAPTION_WIDTH)
 	caption_box.visible = not words.is_empty()
-	message_time = seconds
+	# Her thoughts are spoken too, and stay up until she has finished saying them.
+	var spoken: float = game.voices.speak("", words) if not words.is_empty() else 0.
+	message_time = maxf(seconds, spoken + .6)
 
 
 ## A caption for the next time the player is back in the world, if a screen is open now.
@@ -424,6 +426,7 @@ func saved() -> void:
 
 func pause_menu() -> void:
 	frame("pause", "Paused", "The Listening Ward", play)
+	content.add_theme_constant_override("separation", 2)
 	var goal := stack(content, 5)
 	kicker(goal, "Goal", DIM)
 	goal_block(goal, 26, 20)
@@ -474,7 +477,7 @@ func credits() -> void:
 	label(content, "A game by Colombe Fioren\nBuilt with Godot Engine 4.5.1", SANS, 20, BONE, true)
 	label(
 		content,
-		"Institution and soundscape by Colombe Fioren. Scanned objects, surfaces and sky from Poly Haven and its contributors (CC0). Paloma, her movement and the ward's fallen staff adapted from Microsoft Rocketbox (MIT).",
+		"Institution and soundscape by Colombe Fioren. Scanned objects, surfaces and sky from Poly Haven and its contributors (CC0). Paloma, her movement and the ward's fallen staff adapted from Microsoft Rocketbox (MIT). Recorded sound effects from Freesound recordists, released as CC0. Voices synthesized with the Kokoro text-to-speech model (Apache 2.0).",
 		SANS,
 		17,
 		PALE,
@@ -653,7 +656,7 @@ func hint() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var panel := PanelContainer.new()
 	center.add_child(panel)
-	panel.add_theme_stylebox_override("panel", panel_box(PANEL, EDGE, 34))
+	panel.add_theme_stylebox_override("panel", plate(36))
 	panel.custom_minimum_size.x = 760
 	var col := stack(panel, 14)
 	kicker(col, "Hint   %d of 3" % level)
@@ -737,8 +740,10 @@ func awakening() -> void:
 	waking.tween_property(opening, "modulate:a", 0., .8)
 	waking.tween_interval(.3)
 	for thought in lines:
+		var words: String = thought.text
+		waking.tween_callback(func(): game.voices.speak("", words))
 		waking.tween_property(thought, "modulate:a", 1., .9)
-		waking.tween_interval(1.)
+		waking.tween_interval(maxf(1., game.voices.length("", words) - .6))
 	waking.tween_property(tint, "color", Color("0a10108c"), 1.6)
 	for n: Control in [place, keys, stand]:
 		waking.parallel().tween_property(n, "modulate:a", 1., 1.2)

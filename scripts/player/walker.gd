@@ -10,6 +10,9 @@ var pivot := Node3D.new()
 var arm := SpringArm3D.new()
 var camera := Camera3D.new()
 var torch := SpotLight3D.new()
+## The render layer Paloma's body is drawn on (see paloma_model.gd), kept out of the
+## torch's shadows.
+const BODY_LAYER := 1 << 1
 var enabled := false
 var first := false
 var crouched := false
@@ -58,6 +61,13 @@ func _ready() -> void:
 	torch.light_energy = 3.15
 	torch.light_color = Color("eee1c8")
 	torch.shadow_enabled = true
+	torch.shadow_bias = .05
+	torch.shadow_normal_bias = 1.4
+	torch.shadow_blur = 1.6
+	# The torch is carried at her shoulder, so her own body must not throw a shadow ahead of
+	# her: as she breathes and shifts it would set every lit wall twitching. Her meshes sit
+	# on their own render layer, which the torch leaves out of its shadows.
+	torch.shadow_caster_mask = ~BODY_LAYER
 	torch.visible = false
 
 
