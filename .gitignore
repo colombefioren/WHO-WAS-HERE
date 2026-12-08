@@ -4,3 +4,4 @@ dist/
 *.tmp
 export_credentials.cfg
 .DS_Store
+assets/voice/.chatterbox/

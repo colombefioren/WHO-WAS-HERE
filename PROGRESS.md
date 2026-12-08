@@ -99,7 +99,7 @@ The source case-file and ward walkthroughs passed. The island walkthrough restor
 - **Aiming.** A centre reticle opens over something usable and never names it, in the ward and on the island.
 - **Order-proof dialogue.** Intercom and hatch lines depend on what Paloma has already done: answering after opening the door, or reaching Bell without answering, no longer produces lines that assume the other order. A buzzer by the door gives the call its reason.
 - **Darkness and backtracking.** The unpowered relay is pitch black without the torch. Mara's tape player keeps its batteries until Paloma carries a torch, so a player who found it early walks back for them. The duplicate hall extinguisher is gone.
-- **Sound.** Paloma is no longer voiced; only Bell is. Mara's tune is now a hummed child's voice that glides between notes, rather than four bare tones. Bell's lines are being re-recorded with the Chatterbox model, which reads with more feeling than Kokoro did; the voices are still synthetic.
+- **Sound.** Paloma is no longer voiced; only Bell is. Mara's tune is now a hummed child's voice that glides between notes, rather than four bare tones. All 170 of Bell's lines are now recorded with the Chatterbox model, which reads with more feeling than Kokoro did; the voice is still synthetic.
 
 The case-file, ward and island walkthroughs passed before every commit. Inspected rendered frames of the waking, the dark relay with and without the torch, and the testimony screens.
 
