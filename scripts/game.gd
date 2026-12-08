@@ -30,6 +30,10 @@ var ward: Ward
 var player: Walker
 var scanner := Exposure.new()
 var target_id := ""
+## How deep into the unlit relay Paloma stands, eased, from 0 outside to 1 inside.
+var darkness := 0.
+## The ward's ambient light, put out inside the unlit relay.
+const AMBIENT := .15
 const Aim = preload("res://scripts/player/aim.gd")
 var rebind := ""
 var running := false
@@ -403,6 +407,7 @@ func _physics_process(dt: float) -> void:
 		scanner.reset()
 		ward.exposure_lamp.visible = false
 		ward.scan_light.visible = false
+	update_darkness(dt)
 	if shake_clock > 0:
 		shake_clock = maxf(0, shake_clock - dt)
 		player.camera.h_offset = sin(shake_clock * 68) * shake_clock * .035
@@ -416,6 +421,20 @@ func refresh_targets() -> void:
 		return
 	target_id = Aim.pick(player, ward.targets, func(id):
 		return (id in ward.doors and file.stages.get(id)) or (id in ward.pickups and file.stages.get("took_" + id)))
+
+
+## The relay has no windows. Until the generator runs, no light reaches inside: walking in
+## without a torch, Paloma's eyes find nothing at all, and with the torch only its beam
+## shows anything.
+func update_darkness(dt: float) -> void:
+	var p := player.position
+	var depth := clampf((-5.2 - p.z) / 1.6, 0., 1.) * clampf((p.z + 14.9) / .6, 0., 1.)
+	var unlit: bool = not file.stages.get("power", false)
+	var black := depth if unlit else 0.
+	darkness = move_toward(darkness, black, dt * 1.4)
+	var blind := darkness if not player.torch.visible else 0.
+	ward.environment.ambient_light_energy = lerpf(AMBIENT, 0., darkness)
+	ward.environment.tonemap_exposure = file.settings.brightness * lerpf(1., .03, blind)
 
 
 func in_gallery() -> bool:
