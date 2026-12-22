@@ -13,10 +13,10 @@ const OPENING := [
 ## comes with the first, and the paper star in her fist gives her someone to find.
 const WAKING := [
 	"Somewhere, a child is humming. Four notes, a little off, then right. Then only rain.",
-	"There is tape on my temples. Wires, cut short.",
+	"A cord taps the glass. I catch it on the second knock. There’s tape on my temples.",
 	"Something is crushed in my fist. A paper star. Inside, in crayon: DON'T LET THEM TAKE ME. — M",
-	"I reach for my own name, and there is nothing there. Not my name. Not M's.",
-	"But I promised. I have to find M.",
+	"I can’t get past the letter M.",
+	"I must have promised her something. I’ll look for her.",
 ]
 ## Once Paloma can put a name to M: the condition, any of whose parts will do, and her thought.
 const M_IS_MARA := "seen:drawings|stage:named_people|stage:learned_mara"
