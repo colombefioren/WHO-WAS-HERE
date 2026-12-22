@@ -69,7 +69,8 @@ func title() -> void:
 	word.add_theme_color_override("font_shadow_color", Color("6b1d14a0"))
 	word.add_theme_constant_override("shadow_offset_x", 2)
 	word.add_theme_constant_override("shadow_offset_y", 0)
-	falter(word)
+	if game.file.settings.motion:
+		falter(word)
 	label(column, "THE LISTENING WARD", tracked(DISPLAY, 7), 17, DIM)
 	space(column, 48)
 	var menu := stack(column, 4)
@@ -97,7 +98,7 @@ func title() -> void:
 	)
 	button(menu, "Quit", game.quit_game)
 	for b: Button in menu.get_children():
-		b.add_theme_font_size_override("font_size", 27)
+		b.add_theme_font_size_override("font_size", text_size(27))
 		b.custom_minimum_size = Vector2(320, 50)
 	first.grab_focus()
 	var note := label(screen, "Best heard with headphones, with the lights off.", ITALIC, 19, DIM)
@@ -207,6 +208,7 @@ func play() -> void:
 	radio_who = kicker(radio_lines, "")
 	radio_words = label(radio_lines, "", SERIF, 24, BONE, true)
 	radio_box.hide()
+	radio_time = 0.
 	save_label = label(screen, "", SANS, 15, PALE)
 	bounds(save_label, .6, .855, .972, .895)
 	save_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -293,7 +295,7 @@ func update_keys() -> void:
 	fade.tween_interval(9.)
 	fade.tween_property(key_strip, "modulate:a", 0., 1.2)
 	for n in key_strip.find_children("*", "Label", true, false):
-		n.add_theme_font_size_override("font_size", 15)
+		n.add_theme_font_size_override("font_size", text_size(15))
 		outline(n)
 
 
@@ -370,7 +372,7 @@ func hud(dt: float, id: String, status: String) -> void:
 	update_direction()
 	reticle.point(not id.is_empty())
 	if not radio_queue.is_empty():
-		if not radio_box.visible:
+		if radio_time <= 0.:
 			show_radio_line()
 		else:
 			radio_time -= dt
@@ -404,8 +406,9 @@ func show_radio_line() -> void:
 	radio_words.text = line[1]
 	radio_words.add_theme_font_override("font", SERIF if line[0] == "BELL" else ITALIC)
 	radio_box.add_theme_stylebox_override("panel", plate(18))
-	radio_box.show()
-	radio_time = maxf(clampf(1.6 + line[1].length() * .055, 3.2, 9.), game.voices.speak(line[0], line[1]) + .5)
+	var spoken: float = game.voices.speak(line[0], line[1])
+	radio_box.visible = game.file.settings.subtitles or spoken <= 0.
+	radio_time = maxf(clampf(1.6 + line[1].length() * .055, 3.2, 9.), spoken + .5)
 	if line[0] == "BELL":
 		game.sound.play("squelch", "Dialogue", -9)
 
@@ -415,7 +418,7 @@ func say(words: String, seconds := 5.5) -> void:
 	if mode != "play":
 		return
 	caption.text = words
-	var wide: float = ITALIC.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x + 4
+	var wide: float = ITALIC.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size(27)).x + 4
 	caption.custom_minimum_size.x = minf(wide, CAPTION_WIDTH)
 	caption_box.visible = not words.is_empty()
 	message_time = seconds
@@ -524,7 +527,12 @@ func settings() -> void:
 			toggle("Detailed shadows and full resolution", "quality")
 			toggle("Camera movement effects", "motion")
 			toggle("Shutter camera shake", "shake")
-			toggle("Spoken and sound captions", "subtitles")
+			toggle("Spoken dialogue subtitles", "subtitles")
+			var size_percent := int(game.file.settings.text_size)
+			button(content, "Text size   %d%%" % size_percent, func():
+				game.option("text_size", 100 if size_percent >= 130 else size_percent + 10)
+				settings()
+			).accessibility_name = "Text size, %d percent" % size_percent
 		"Sound":
 			for k in ["master", "ambient", "effects", "dialogue", "music"]:
 				slider(k.capitalize(), k, 0, 1, .05)
@@ -540,7 +548,7 @@ func settings() -> void:
 			]:
 				key_hints(content, line)
 			space(content, 4)
-			for k in ["forward", "back", "left", "right"]:
+			for k in game.BINDINGS:
 				button(
 					content,
 					"Rebind " + k + "    " + game.binding(k),
@@ -551,8 +559,8 @@ func settings() -> void:
 
 
 func binding_screen(k: String, note := "") -> void:
-	frame("binding", "Movement keys", "Rebind " + k, settings)
-	label(content, "Press an unused letter or arrow key. Escape cancels.", SANS, 19, PALE, true)
+	frame("binding", "Controls", "Rebind " + k, settings)
+	label(content, "Press an unused letter, arrow key, Tab or Shift. Escape cancels.", SANS, 19, PALE, true)
 	if not note.is_empty():
 		label(content, note, ITALIC, 24, GOLD, true)
 
@@ -655,38 +663,31 @@ func hint() -> void:
 		hint_origin = mode
 		hint_key = game.lead(mode)
 	var lead_data: Array = game.chapter.leads[hint_key]
-	var level := mini(3, int(game.file.hints.get(hint_key, 0)) + 1)
+	var level := clampi(int(game.file.hints.get(hint_key, 0)), 1, 4)
 	game.file.hints[hint_key] = level
 	game.checkpoint()
-	clear("hint")
-	veil(screen, .82)
-	var center := CenterContainer.new()
-	screen.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var panel := PanelContainer.new()
-	center.add_child(panel)
-	panel.add_theme_stylebox_override("panel", plate(36))
-	panel.custom_minimum_size.x = 760
-	var col := stack(panel, 14)
-	kicker(col, "Hint   %d of 3" % level)
-	label(col, lead_data[0], SERIF, 36, BONE, true)
-	var advice: String = lead_data[level]
-	if level == 3:
+	frame("hint", "Paloma’s notebook", "Hint %d of 4" % level, leave_hint)
+	var advice: String = game.Guide.question(hint_key, game.file) if level == 1 else lead_data[level - 1]
+	if hint_key == "testimony" and level in [2, 3] and "shutter" not in game.file.evidence:
+		advice = "Look at Mara’s recording from Residence." if level == 2 else "Compare the place and time on the tape with Bell's account of the walk to Q–12."
+	if level == 4:
 		advice = game.Guide.direct_step(hint_key, game.file, advice)
-	label(col, advice, SERIF, 25, PALE, true)
-	rule(col)
-	if level < 3:
-		button(col, "Show next hint" if level == 1 else "Give me the next step", hint)
+	label(content, game.bind_instructions(advice), SERIF, 25, PALE, true)
+	rule(content)
+	if level < 4:
+		button(content, ["Show next hint", "Show me the method", "Give me the next step"][level - 1], func():
+			game.file.hints[hint_key] = level + 1
+			hint()
+		).grab_focus()
 	if hint_origin in ["play", "pause", "notebook", "evidence"] and (tracking or game.guide_point(hint_key).is_finite()):
 		button(
-			col,
+			content,
 			"Hide direction marker" if tracking else "Show me where",
 			func():
 				tracking = not tracking
 				play()
 		)
-	button(col, "Back", leave_hint, true)
+	button(content, "Back", leave_hint, true)
 
 
 func leave_hint() -> void:
@@ -741,7 +742,7 @@ func awakening() -> void:
 	key_hints(keys, [["Tab", "Notebook"], ["I", "Carried"], ["H", "Hint"], ["Esc", "Pause"]])
 	var stand := button(col, "Stand up", game.stand_up, true)
 	stand.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	stand.add_theme_font_size_override("font_size", 24)
+	stand.add_theme_font_size_override("font_size", text_size(24))
 	for n: Control in [place, keys, stand]:
 		n.modulate.a = 0.
 	waking = create_tween()
@@ -751,8 +752,12 @@ func awakening() -> void:
 	waking.tween_interval(.3)
 	# The humming comes with her first thought, from nowhere she can see.
 	waking.tween_callback(func(): game.sound.play("lullaby", "Dialogue", -3))
-	for thought in lines:
-		waking.tween_property(thought, "modulate:a", 1., .9)
+	for i in lines.size():
+		if i == 1:
+			waking.tween_callback(func(): game.sound.play("knocks", "Effects", -12))
+		if i >= 3:
+			waking.tween_callback(lines[i - 3].hide)
+		waking.tween_property(lines[i], "modulate:a", 1., .9)
 		waking.tween_interval(1.4)
 	waking.tween_property(tint, "color", Color("0a10108c"), 1.6)
 	for n: Control in [place, keys, stand]:

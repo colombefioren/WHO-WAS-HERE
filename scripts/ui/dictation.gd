@@ -8,7 +8,7 @@ func recorder_station() -> void:
 	if memory.is_empty():
 		label(content, "The red light comes on. If someone follows me, what do I want them to hear?", ITALIC, 26, BONE, true)
 		for thought in [
-			"I heard water before I knew my name.", "I came back for the child on the tape.", "I am frightened. I am here anyway."
+			"I heard water before I knew my name.", "If Mara finds this, I’ve gone to look for her.", "The band says Observation Four. I opened the door with a spoon."
 		]:
 			button(content, thought, func(): game.actions.record_own(thought), false)
 	else:

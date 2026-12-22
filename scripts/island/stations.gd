@@ -3,40 +3,59 @@ extends RefCounted
 var game
 
 
-func accident() -> void:
+func accident(feedback := "") -> void:
 	var ui = game.ui
 	if game.has_note("birth"):
 		ui.record("birth")
 		return
 	ui.station("accident", "Accident recorder", "First response")
-	(
-		ui
-		. prose(
-			"Two needles run together, then go still. Farther along the paper a third needle makes its first mark. Which event belongs beside that mark?"
-		)
-	)
+	var mark := clampi(int(game.state.get("recorder_mark", 0)), 0, 2)
+	ui.diagram("trace", [mark])
+	ui.prose([
+		"01:59 · Chair and Bed 04 are both drawing.",
+		"02:01 · Both pens stop short of their end marks.",
+		"03:40 · A third pen starts. The input stamp reads AUX-04.",
+	][mark])
+	if not feedback.is_empty():
+		ui.prose(feedback)
+	ui.reference("trace")
+	ui.reference("lamp_note")
+	if mark > 0:
+		ui.choice("Wind back", func(): move_trace(mark - 1))
+	if mark < 2:
+		ui.choice("Advance the strip", func(): move_trace(mark + 1))
 	if not game.has_note("trace") or not game.has_note("lamp_note"):
-		ui.prose(
-			"The strip and the attendant’s lamp chit belong with this spool. I should read both."
-		)
+		ui.prose("I need the continuity strip and the attendant’s chit to read these stamps.")
 		return
+	if mark < 2:
+		return
+	ui.prose("What made the third pen move?")
 	for answer in ["The director speaking", "Paloma entering the chair", "The observation lamp"]:
-		ui.choice(
-			answer,
-			func():
-				if answer == "The observation lamp":
-					game.note("birth")
-					ui.record("birth")
-				else:
-					(
-						ui
-						. message(
-							"Blank paper",
-							"That happened before both needles stopped. The third line starts on the other side of the gap.",
-							accident
-						)
-					)
-		)
+		ui.choice(answer, func(): identify_response(answer))
+
+
+func move_trace(mark: int) -> void:
+	game.state.recorder_mark = mark
+	game.host.sound.play("relay", "Effects", -14)
+	game.save()
+	accident()
+
+
+func identify_response(answer: String) -> void:
+	var ui = game.ui
+	match answer:
+		"The director speaking":
+			accident("The director's voice is on the Chair pen at 01:59. It stops at the break.")
+		"Paloma entering the chair":
+			accident("Bed 04 already has a signal before the cut. The new line starts hours later.")
+		"The observation lamp":
+			ui.station("trace_mark", "Accident recorder", "AUX-04 · 03:40")
+			ui.prose("I know this part without the paper. At the window, I caught the cord on the second tap.")
+			ui.choice("Mark the first response", func():
+				game.host.sound.play("knocks", "Effects", -12)
+				game.note("birth")
+				ui.record("birth")
+			, true).grab_focus()
 
 
 func trolley() -> void:
@@ -126,7 +145,7 @@ func mother() -> void:
 						ui
 						. message(
 							"One hand free",
-							"She loosens her grip one finger at a time. “You paid for that photograph yourself,” she says, nodding at the wet pocket of her coat. “You were so pleased with the change.”\n\nThen, more quietly: “A little girl came through here before you. Humming. She sat with me so I wouldn’t sleep. I put my oilskin on her and sent her down to the launch to wait for the boat.” Mara.\n\nThe lift under the chair has no power."
+						"She loosens her grip. “You heard the girl, did you? She wouldn't leave until I put my coat on her. I sent her to the launch.”\n\n“Was she humming?”\n\n“The whole time.”\n\nThe chair lift has no power."
 						)
 					)
 			)
@@ -148,7 +167,8 @@ func mother() -> void:
 				ui
 				. message(
 					"Above the waterline",
-					"We raise the seat together until its wheels find the track. She hands me the wet photograph. “See your shoes? You wouldn’t put them on. You wanted the whole sea between your toes.” I turn it over to find out where it was taken."
+					"The wheels catch on the track. She digs a wet photograph out of her coat. “There. The shoes are in your hand. You wouldn't put them on till the tide came in.”",
+					mother
 				)
 			)
 	elif not s.get("disclosed"):
@@ -168,7 +188,7 @@ func mother() -> void:
 					ui
 					. message(
 						"Two knocks",
-						"“I remember turning a lamp off. I don’t remember the sea on my feet.”\n\nShe puts the picture away. “I pulled their breaker. I heard you in there.” For a while she won’t look at me. Then she knocks twice on the chair arm. “Get me out of this room. Please.”"
+						"“I remember the lamp and the cord. I don't remember those shoes.”\n\nShe folds the photograph. “I pulled the breaker. I thought I'd get to you before it started.”\n\nI wait for her to look up. She doesn't. She taps the chair arm twice. “Could we go?”"
 					)
 				)
 		)
@@ -177,7 +197,7 @@ func mother() -> void:
 		(
 			ui
 			. prose(
-				"The old chair keeps cutting out between breaths. The charged cell fits beneath her armrest."
+				"The lamp under her armrest keeps going out. I hold the spare cell beside the socket."
 			)
 		)
 		ui.choice(
@@ -213,7 +233,7 @@ func in_the_lab() -> void:
 			ui
 			. message(
 				"The chair by the window",
-				"“I keep thinking you’ll tell me your feet are cold.” She looks out at the water. “I know you didn’t do this to her.”"
+				"“I keep waiting for you to say your feet are cold.” She looks out at the water. “Would you mind shutting the window?”"
 			)
 		)
 	elif s.get("consent"):
@@ -244,7 +264,7 @@ func in_the_lab() -> void:
 			ui
 			. message(
 				"The chair by the window",
-				"“When I came here I thought I was bringing one girl home.” She smooths the corner of the photograph. “Whatever happened in that room, you came back for me.”"
+				"She smooths the corner of the photograph. “Would you keep this dry for me? I don't have a pocket left that shuts.”"
 			)
 		)
 

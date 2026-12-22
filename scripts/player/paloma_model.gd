@@ -177,6 +177,7 @@ func shoe(figure: Node3D) -> void:
 		var hold := BoneAttachment3D.new()
 		hold.bone_name = bone
 		skeleton.add_child(hold)
+		piece.owner = null
 		piece.get_parent().remove_child(piece)
 		hold.add_child(piece)
 		piece.transform = skeleton.get_bone_global_rest(skeleton.find_bone(bone)).affine_inverse() * to_skeleton * placed

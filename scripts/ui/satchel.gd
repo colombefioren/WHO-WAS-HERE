@@ -37,7 +37,7 @@ func item_card(parent: Control, item: String, fn: Callable) -> Button:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	label(words, entry[0], SERIF, 29, INK)
-	label(words, entry[1], ITALIC, 21, Color("4a4238"), true)
+	label(words, game.bind_instructions(entry[1]), ITALIC, 21, Color("4a4238"), true)
 	var b := card_button(card, fn)
 	b.accessibility_name = "Use " + entry[0]
 	return b
@@ -90,7 +90,7 @@ func carried_pages(left: VBoxContainer, right: VBoxContainer) -> void:
 	picture(right, open_item, 190)
 	kicker(right, "Carried")
 	label(right, Story.ITEMS[open_item][0], SERIF, 34, BONE, true)
-	label(right, Story.ITEMS[open_item][1], SERIF, 24, BONE, true)
+	label(right, game.bind_instructions(Story.ITEMS[open_item][1]), SERIF, 24, BONE, true)
 	var others: Array = carried.filter(func(other): return other != open_item)
 	if not others.is_empty():
 		space(right, 6)

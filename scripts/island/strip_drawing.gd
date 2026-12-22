@@ -69,3 +69,6 @@ func draw_trace() -> void:
 			var pulse := absf(sin((t * 17. + i * .19) * TAU)) ** 13 * 12. if active else 0.
 			pen.append(Vector2(left + t * usable, baseline - pulse))
 		draw_polyline(pen, BLUE if i == 2 else INK, 1.7, true)
+	if not weights.is_empty():
+		var cursor: float = left + usable * [.23, .43, .76][int(weights[0])]
+		draw_line(Vector2(cursor, 8), Vector2(cursor, size.y - 8), Color("914d30"), 2, true)

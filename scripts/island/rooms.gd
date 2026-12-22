@@ -14,11 +14,23 @@ var daughter: Node3D
 var living_chair: Node3D
 var feed_lamp: MeshInstance3D
 var water: MeshInstance3D
+var moon := DirectionalLight3D.new()
+var outdoor := false
+
+
+func apply_quality(quality: bool) -> void:
+	var advanced := RenderingServer.get_current_rendering_method() == "forward_plus"
+	environment.volumetric_fog_enabled = advanced and quality and outdoor
+	environment.ssao_enabled = advanced and quality
+	environment.glow_enabled = quality
+	moon.shadow_enabled = quality
+	if is_instance_valid(weather):
+		weather.visible = quality
 
 
 func build(place: String, state: Dictionary, quality: bool) -> void:
 	palette()
-	var outdoor: bool = (
+	outdoor = (
 		place == "tide" or (place == "dock" and state.get("ending") != "inheritance")
 	)
 	# The crossing is made at night in the storm; only the landing comes at first light.
@@ -46,13 +58,13 @@ func build(place: String, state: Dictionary, quality: bool) -> void:
 	var atmosphere := WorldEnvironment.new()
 	atmosphere.environment = environment
 	add_child(atmosphere)
-	var moon := DirectionalLight3D.new()
 	moon.rotation_degrees = Vector3(-24, -45, 0)
 	moon.light_color = Color("ffd2b0") if dawn else Color("a9bccf")
 	moon.light_energy = (1.1 if dawn else .55) if outdoor else .3
 	moon.light_volumetric_fog_energy = .8
 	moon.shadow_enabled = quality
 	add_child(moon)
+	apply_quality(quality)
 	var storm := preload("res://scripts/world/storm.gd").new()
 	add_child(storm)
 	storm.setup(environment, moon, dawn)

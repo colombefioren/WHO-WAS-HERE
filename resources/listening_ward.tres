@@ -19,7 +19,7 @@ entries = {
     "ACQUISITION RECORD",
     "Inez / visual comparison",
     "VISUAL TRIAL    09 → 04\nInez to Paloma. First exposure. Both breaks identified.\nRepeat auditory test from 06: retained.\n\nReturn Inez’s prints to her drawer.",
-    "She signed the back of every sheet."
+    "I reached for the torn branch before I turned the sheet. Inez has put her initials there."
   ],
   "band": [
     "WRIST BAND",
@@ -157,8 +157,8 @@ leads = {
   ],
   "spoon": [
     "Find something flat to turn the release panel's screws.",
-    "The red release panel beside the door is held by four slotted screws. Anything thin, flat and made of metal will turn them.",
-    "My untouched supper is on the little table beside the head of the bed. There is a spoon on the tray.",
+    "My untouched supper is on the little table beside the head of the bed.",
+    "The red release panel has four slotted screws. Look on the tray for a thin metal edge wide enough to turn a slot.",
     "Walk to the bedside table, aim at the spoon on the tray and press E to take it."
   ],
   "panel": [
@@ -247,15 +247,21 @@ leads = {
   ],
   "testimony": [
     "Show Bell the record that breaks her story.",
-    "Bell says she walked Mara into Q–12 at six o'clock. The shutter roll says Q–12 was sealed at 17:40 and never lifted again.",
-    "Press R and ask Bell to tell you again what happened to Mara. Go to her statement about six o'clock, then present the record that proves it false.",
+    "Look for the Q–12 shutter roll in the Records page of the notebook.",
+    "Compare Bell's time for the walk to Q–12 with the moment the shutter was sealed. Present the roll while she is making the claim it contradicts.",
     "Press R, choose June, tell me again what happened to Mara, then Go on. Choose Next statement until she says she walked Mara down at six. Choose Show her a record that proves it false, then Q–12 shutter roll."
   ],
   "testimony_tape": [
     "Show Bell the record that proves Mara was awake.",
-    "Bell now says Mara was fast asleep in her own bed by six. Mara's tape recorded her at a quarter past six.",
-    "Press R and ask Bell to tell you again what happened to Mara. Go to her statement about Mara being asleep, then present the record that proves it false.",
+    "The transcript from the player by Mara's bed is filed in the notebook.",
+    "Compare the time on the transcript and what Mara is doing with Bell's claim. Present the recording on the statement it contradicts.",
     "Press R, choose June, tell me again what happened to Mara, then Go on. Choose Next statement until she says Mara was fast asleep by six. Choose Show her a record that proves it false, then Mara’s tape · 18:15."
+  ],
+  "find_tape": [
+    "Find a record of Mara's evening.",
+    "Mara's bed is by the far window in Residence.",
+    "Check the tape recorder beside the bed. Listen for where she was and whether she was awake.",
+    "Use the tape player beside Mara’s bed and file the recording before calling Bell again."
   ],
   "okafor": [
     "Find a staff card for the archive door.",
@@ -313,7 +319,7 @@ leads = {
   ],
   "balance": [
     "Find the sleeve that holds the glass print carrier.",
-    "The contact frame at the far end needs its glass carrier. It is sealed in one of six sleeves on the balance, on the right by the entrance, and the glass makes that sleeve heavier.",
+    "The sealed sleeves are on the balance bench, on the right as you enter the glasshouse.",
     "Put the same number of sleeves on each pan. If the beam stays level, none of those sleeves holds the glass.",
     "Weigh two equal groups, then test the sleeves still possible."
   ],

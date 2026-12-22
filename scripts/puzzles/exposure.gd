@@ -27,10 +27,10 @@ func advance(dt: float, walking: bool, crouched: bool) -> bool:
 	return false
 
 
-func display() -> String:
+func display(crouch_key := "C") -> String:
 	match phase:
 		"open":
-			return "RED    /    Freeze, or crouch with C"
+			return "RED    /    Freeze, or crouch with " + crouch_key
 		"warning":
 			return "AMBER    /    Red in a moment"
 	return "DARK    /    Safe to walk"

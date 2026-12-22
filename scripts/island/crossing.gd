@@ -74,14 +74,18 @@ func load_room(id: String, pos: Vector3, angle: float) -> void:
 	player.model.rotation.y = angle
 	player.velocity = Vector3.ZERO
 	player.update_aim()
-	player.perspective(mothers_body())
+	player.perspective(mothers_body() or player.first)
+	# Start close while the new room's collision bodies enter the physics world.
+	player.arm.spring_length = .015
+	player.camera.position.z = .015
+	player.model.hide()
 	if mothers_body():
+		player.shoulder_offset = 0.
 		player.pivot.position = Vector3(0, 1.17, 0)
 		player.arm.spring_length = .025
 		chair_rims = preload("res://assets/models/wheelchair_01.glb").instantiate()
 		player.add_child(chair_rims)
 		chair_rims.rotation.y = angle + PI
-		player.model.hide()
 	target_id = ""
 	apply_preferences()
 	host.sound.located(
@@ -108,8 +112,7 @@ func apply_preferences() -> void:
 	player.reduced = not file.settings.motion
 	player.torch.shadow_enabled = file.settings.quality
 	ward.environment.tonemap_exposure = file.settings.brightness
-	if is_instance_valid(ward.weather):
-		ward.weather.visible = file.settings.quality
+	ward.apply_quality(file.settings.quality)
 
 
 func set_playing(value: bool) -> void:
@@ -119,8 +122,8 @@ func set_playing(value: bool) -> void:
 		player.velocity = Vector3.ZERO
 	if not value:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif get_window().has_focus() and DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif is_instance_valid(player):
+		player.capture_pointer()
 
 
 func save() -> void:
@@ -138,25 +141,51 @@ func has_note(id: String) -> bool:
 	return id in state.notes
 
 
-func lead() -> String:
+func trace_lead() -> String:
+	if not has_note("trace"):
+		return "trace"
+	if not has_note("lamp_note"):
+		return "lamp_note"
+	return "birth"
+
+
+func lead(view := "") -> String:
+	match view:
+		"accident":
+			return trace_lead()
+		"trace_mark":
+			return "mark"
+		"weights":
+			return "to_office" if state.get("gate") else "weights"
+		"drum":
+			return "to_recovery" if has_note("carbon") else "file"
+		"lift":
+			return "chair" if state.get("lift") else "power"
+		"bridge":
+			if state.get("bridged"):
+				return "decision" if state.get("consent") else "consent"
+			return "bridge" if has_note("manual") else "manual"
 	match place:
 		"tide":
-			if not has_note("soundings") or not has_note("rubbing"):
+			if not has_note("soundings"):
 				return "soundings"
+			if not has_note("rubbing"):
+				return "rubbing"
 			return "to_office" if state.get("gate") else "weights"
 		"office":
-			if not (has_note("clock") and has_note("strips") and has_note("order")):
-				return "strips"
+			for id in ["order", "strips", "clock"]:
+				if not has_note(id):
+					return id
 			return "to_recovery" if has_note("carbon") else "file"
 		"recovery":
 			if not has_note("birth"):
-				return "birth"
+				return trace_lead()
 			if not state.get("met"):
 				return "mother"
 			if not state.get("freed"):
-				return "jack"
+				return "jack" if state.get("crank") else "crank"
 			if not state.get("rescued"):
-				return "power"
+				return "chair" if state.get("lift") else "power"
 			return "to_lab" if state.get("disclosed") else "truth"
 		"lab":
 			return "decision" if has_note("backup") else "backup"
@@ -171,6 +200,21 @@ func go(id: String, back := false) -> void:
 	else:
 		state["visited_" + id] = true
 		ui.intro()
+
+
+func commit_ending(id: String) -> void:
+	var landing := Vector3(0, .08, 5.92)
+	state.ending = id
+	state.place = "dock"
+	saved_ok = file.save_at(landing, 0.)
+	if not saved_ok:
+		state.erase("ending")
+		state.place = place
+		ui.message("Checkpoint", "The writer couldn't save this choice. Check the save location and try again.", ui.writer)
+		return
+	state.visited_dock = true
+	load_room("dock", landing, 0.)
+	ui.intro()
 
 
 func forward() -> void:
@@ -240,7 +284,7 @@ func inspect(id: String) -> void:
 
 
 func refresh_target() -> void:
-	target_id = preload("res://scripts/player/aim.gd").pick(player, ward.targets)
+	target_id = preload("res://scripts/player/aim.gd").pick(player, ward.targets, Callable(), target_id)
 
 
 func move_chair(dt: float) -> void:
@@ -281,19 +325,7 @@ func _physics_process(dt: float) -> void:
 func handle(event: InputEvent) -> void:
 	var input_viewport := get_viewport()
 	if event is InputEventMouseMotion and playing:
-		if mothers_body():
-			player.yaw -= event.relative.x * .0023 * player.sensitivity
-			player.pitch = clampf(
-				(
-					player.pitch
-					- event.relative.y * .0023 * player.sensitivity * (-1 if player.invert else 1)
-				),
-				-1.20,
-				.9
-			)
-			player.update_aim()
-		else:
-			player.aim(event.relative)
+		player.aim(event.screen_relative, mothers_body())
 		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return

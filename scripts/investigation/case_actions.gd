@@ -63,7 +63,7 @@ func interact(id: String) -> void:
 	if game.chapter.entries.has(id):
 		if game.ward.targets[id].detail and not game.player.first:
 			game.player.perspective(true)
-			game.ui.say("A closer look.   [ E ]  Examine", 3)
+			game.ui.say(game.bind_instructions("A closer look.   [ E ]  Examine"), 3)
 			return
 		var first_look: bool = game.file.add_evidence(id)
 		var found: bool = first_look and FOUND_ON.has(id)
@@ -206,17 +206,13 @@ func fire_case() -> void:
 		offer("fire_case")
 
 
-## Mara's tape player: its batteries stay in it until Paloma has a torch that needs them,
-## so a player who found it early comes back for them.
+## Once the tape is filed, the cells can be salvaged on the same visit.
 func tape_player() -> void:
 	if game.file.stages.get("took_batteries"):
 		game.ui.say("The tape player is empty. I took its batteries.")
 		return
-	if not (game.file.carries("dead_torch") or game.file.carries("torch")):
-		game.ui.say("Two fat round batteries in the back of it. It's Mara's. I leave it where she'll look for it.", 5)
-		return
 	take("batteries")
-	game.ui.say("Two big round cells, like the torch takes. I'm sorry, Mara. I'll bring them back.", 5)
+	game.ui.say("Two big round cells. I leave the tape where she can find it.", 5)
 	label_tape()
 
 
