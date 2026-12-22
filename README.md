@@ -22,11 +22,11 @@ The v0.4.0 project continues beyond the glasshouse. Run it in Godot or build the
 | **M** | Read the ward's fire evacuation plan, once Paloma has taken it from the wall beside her door. A pencil ring marks where she stands. |
 | **R** | Talk to June Bell on the walkie-talkie, once she has handed it over. Ask her about anyone you find. |
 | **F** | Switch the torch on, once it works. |
-| **H** | Hints for the next step, from a nudge to the exact keys, and **Show me where** to mark the route. |
+| **H** | Four levels of help, from a question to the next action. In the ward, **Show me where** can mark the route. |
 | **1**–**9**, **Space** | Pick a reply in a conversation; finish the line being spoken. |
 | **Esc**, **F11** | Pause or close a screen; switch between full screen and a window. |
 
-Movement keys can be rebound in Settings.
+Settings includes gameplay key rebinding, walking pace, larger text, spoken dialogue subtitles and reduced camera motion. Important sounds have a written or visual cue.
 
 ### How it plays
 
@@ -58,7 +58,7 @@ godot --headless --fixed-fps 60 --script tests/island_walk.gd
 godot
 ```
 
-The second test plays through the chapter, including the exposure failure and recovery, using a dedicated save. A real display driver can capture frames when the test is given `-- --shots=/absolute/existing/directory`.
+The two walks cover the ward and glasshouse, then the island through all three endings, using separate test saves. A real display driver can capture frames from either walk with `-- --shots=/absolute/existing/directory`. On a software renderer, add `--disable-render-loop` to draw only at the capture points.
 
 ## Package for itch.io
 

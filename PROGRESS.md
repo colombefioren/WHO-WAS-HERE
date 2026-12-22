@@ -116,5 +116,90 @@ The case-file, ward and island walkthroughs passed before every commit. Inspecte
 - The new chapters use written dialogue. The mother uses a static seated pose, and the rescue uses prop and power states. Their staging and the difficulty of the first blind playthrough still need human review.
 - Paloma uses a customized Microsoft Rocketbox avatar and six baked locomotion clips. The face has no dialogue performance. In the ward only Bell is voiced, by a neural text-to-speech model, not by an actor, and every line is also subtitled. Paloma is not voiced. Lines added since the last recording run stay silent until tools/make_voices.py is run again.
 - The 15–25 minute duration is a design target. A blind human playtest and a native Windows hardware session remain outstanding.
-- Keyboard and mouse are supported. The input actions can support a later controller pass. The current release provides movement rebinding.
+- Keyboard and mouse are supported. Controller play remains unverified.
 - The saved checkpoint is local and single-slot. New Investigation asks before replacing it.
+
+## Full-campaign playthrough and ranked findings
+
+The scripted walks drive physics movement, aim at actual world targets and use the interaction handlers and menu callbacks. They supply their own destinations and answers, so they cannot measure blind discovery, reading pace, mouse feel or whether a scene lands emotionally. The visible Forward+ attempt captured the title on llvmpipe. Software rendering made the full walk impractical in that mode.
+
+1. **The reveal does most of its work in prose.** Recovery asks which event matches a trace after the trace's transcript has already named it. The two interrupted lines, the borrowed memories and Paloma's own first experience deserve a comparison the player performs. The office moves straight from the director's signature to recovery, with little room for the wrong but reasonable theory to settle.
+2. **The route makes the player repeat errands.** Finding Mara's tape before meeting Bell forces a second cross-ward walk for batteries the player has already seen. Recovery funnels a tool, a duplicated dryer fault, and a conversation through the same back-and-forth route. The filing drum and gate punish a wrong entry with almost identical advice regardless of what the player has got right.
+3. **Hints lose track of the player.** Island leads send players back to papers they already read, use the generic room lead at optional stations and jump from a nudge to a recipe. Some ward hints also assume a single evidence order. Spoiler-sensitive help should point to the evidence and the operation.
+4. **Camera and input have demonstrable rough edges.** Capture ignores the first look event even after the mouse has been held still for a while. The seated ending takes a different mouse path. Locomotion eases slowly enough to overshoot a close stop, and the reticle can change targets near a seam. The visible run also incurred a long first draw in software. Hardware frame pacing and native input latency need separate measurements.
+5. **Accessibility settings are incomplete.** The subtitle switch has no runtime consumer, text size is fixed, and rebinding covers movement only. Reduced motion needs to affect camera transitions and the title drift as well as the shutter impact.
+
+### Changes made in rank order
+
+1. The recovery recorder now has three saved detents. Players compare the stopped pens, match AUX-04 to the attendant’s chit and mark their own first response. Mara's interval, Inez's torn frond, the director's pen and the lamp cord all have a second reading. The rescue dialogue leaves room for the woman to grieve. Bell's recorded lines still use their original words.
+2. The cells can be taken on the first visit after filing Mara’s tape. The evacuation chair has a marked pump feed, the bridge has a local copy of its instructions, and wrong gate and clock settings report the part that still needs work. The ending switch saves the destination and choice together before the player leaves the lab.
+3. Both campaigns now offer four on-demand hint levels. Island hints account for the current station, missing evidence and mechanism settings. At the recorder, the strongest hint explains how to use the marks and the chit. A hint can return to the record or mechanism it came from.
+4. Mouse capture records the transition when it happens and uses physical screen movement. The seated route uses the same look handling. Paloma accelerates and stops sooner, and the reticle gives the current target a small preference while it remains visible and in reach. Starting from the title reuses its ward scene. The island discards the old camera arm extension on room entry before the next frame can show the inside of the wall. Low quality turns off multisampling and applies the island’s cheaper settings immediately. The Compatibility sky now passes its time value through the shader entry point.
+5. Settings scale reading text and buttons from 100% to 130%, rebind common actions as well as movement, and apply the spoken-line subtitle preference without hiding essential written cues. Reduced motion holds the title camera and cuts directly to first-person inspection. The documented input walks exercise these settings, saved positions, wrong answers and all three committed endings.
+
+### Verification commands
+
+Verification used the official Godot 4.5.1 build (`4.5.1.stable.official.f62fdbde1`). The engine, isolated user data, logs and captures are under `.godot/director-pass`. Run from the repository root.
+
+```sh
+base="$PWD/.godot/director-pass"
+engine="$base/Godot_v4.5.1-stable_linux.x86_64"
+export XDG_DATA_HOME="$base/data" XDG_CONFIG_HOME="$base/config" XDG_CACHE_HOME="$base/cache"
+"$engine" --version
+timeout -k 5s 180s "$engine" --headless --editor --import
+timeout -k 5s 90s "$engine" --headless --fixed-fps 60 --script tests/case_file_test.gd
+timeout -k 5s 90s "$engine" --headless --fixed-fps 60 --script tests/chapter_walk.gd
+timeout -k 5s 180s "$engine" --headless --fixed-fps 60 --script tests/island_walk.gd
+git diff --check
+```
+
+Import, the case-file checks and both full routes exited 0. The final island run includes restoring the recorder's position on the strip, a hint during the live changeover, a failed write at the ending switch and the successful commit and reload of all three endings. A 90-second attempt on the final revision reached The Stranger and timed out. The 180-second retry completed. The original baseline also passed the three documented headless checks.
+
+```sh
+export XDG_DATA_HOME="$base/render-data"
+for walk in chapter_walk island_walk; do
+  timeout -k 5s 135s "$engine" --audio-driver Dummy --rendering-method gl_compatibility \
+    --disable-render-loop --resolution 960x540 --fixed-fps 60 --script "tests/$walk.gd" \
+    -- "--shots=$base/screenshots"
+done
+```
+
+The initial Forward+ display attempt used `--audio-driver Dummy --resolution 960x540 --fixed-fps 60 --script tests/chapter_walk.gd -- --shots="$base/baseline"`. It captured the title before the time limit. Compatibility exposed a shader compilation error with a time value in the cloud helper. The repeat captured the title, display settings, observation room, gallery, pier, night office entry, first response, baseline reel and two epilogues. Both full visible runs reached their time limits on Mesa llvmpipe. The room-entry capture showed a wall clipping issue that led to a later camera correction.
+
+All 27 underscore-prefixed diagnostics were also launched headless with the command below. These are inspection and capture scripts kept alongside the three documented checks.
+
+```sh
+export XDG_DATA_HOME="$base/probe-data"
+for test in tests/_*.gd; do
+  name="$(basename "$test" .gd)"
+  case "$name" in
+    _fbx|_fbx2|_fbx3|_fbx4) set -- "$base/fixtures/f_walk_fast_02.max.fbx" ;;
+    _cap) set -- .13 .18 0 ;;
+    _iso) set -- "--glb=$PWD/assets/models/paloma.glb" "--out=$base/probes/iso.jpg" ;;
+    _shot|_title) set -- "--out=$base/probes" "--views=check:0,1,5,0,1,0" ;;
+    _ui) set -- "--out=$base/probes" "--steps=stand" ;;
+    *) set -- "--out=$base/probes" ;;
+  esac
+  timeout -k 5s 55s "$engine" --headless --fixed-fps 60 --quit-after 900 --script "$test" -- "$@"
+done
+for test in tests/_hem.gd tests/_sync.gd; do
+  timeout -k 5s 55s "$engine" --headless --fixed-fps 60 --quit-after 900 --script "$test"
+done
+```
+
+The FBX fixture is the existing MIT-licensed Rocketbox brisk walk source, downloaded to the ignored QA folder from the revision credited in the asset register. Nine probes emitted errors despite exiting 0. `_bones`, `_fbx2` and `_feet` reported invalid model inspection calls. `_mats` references a missing barrel prop. `_gait`, `_isl`, `_iso`, `_st` and `_title` reported resource leaks at dummy-renderer shutdown. Capture probes require a display for image output. The `_time` probe measured 5,888 ms for headless ward construction on this machine. That figure covers scene construction only.
+
+The final repeat of the three documented checks used `timeout -k 5s 180s "$engine" --headless --fixed-fps 60 --script "tests/$test.gd"` for each of `case_file_test`, `chapter_walk` and `island_walk`. All three exited 0 with their route assertions passing and no engine errors in those logs.
+
+The follow-up Compatibility capture used the same display flags as the visible routes, with the isolated `"$base/verify-display.gd"` script and a 145-second time limit. It captured and filed the first response, and measured the office camera before the first physics tick and after the room settled. The old spring still reached z=8.320 on the first tick. The back wall begins at z=7.870. The second correction resets both the lens position and spring length and the final island walk asserts its first-tick clearance. The capture program exited 0 and logged two GL texture allocations at shutdown.
+
+```sh
+export XDG_DATA_HOME="$base/render-data"
+timeout -k 5s 110s "$engine" --audio-driver Dummy --rendering-method gl_compatibility \
+  --disable-render-loop --resolution 960x540 --fixed-fps 60 --script "$base/verify-entry.gd" \
+  -- "--shots=$base/screenshots"
+```
+
+The final Compatibility office-entry check exited 0. The first-tick lens position was z=6.667 and the capture shows the room from inside the wall. Compatibility screenshot checks still logged two GL texture allocations at shutdown.
+
+Blind investigation pacing, twist reception, native mouse and frame pacing on a hardware renderer, live audio playback and native Windows remain unverified.
