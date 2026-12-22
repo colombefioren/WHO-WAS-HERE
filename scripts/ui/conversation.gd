@@ -200,7 +200,7 @@ func choice(words: String, fn: Callable, primary := false, parent: Control = nul
 		keycap(line, str(choice_buttons.size() + 1))
 	var b := button(line, words, fn, primary)
 	b.add_theme_font_override("font", SERIF)
-	b.add_theme_font_size_override("font_size", 20)
+	b.add_theme_font_size_override("font_size", text_size(20))
 	b.custom_minimum_size.y = 34
 	b.add_theme_color_override("font_color", Color("e9c48f") if primary else Color("d3d6cc"))
 	b.add_theme_color_override("font_outline_color", Color("030606e0"))
@@ -244,14 +244,16 @@ func settle() -> void:
 		if not is_instance_valid(item[0]):
 			return
 		var words: Label = item[0]
-		(item[3] as Control).modulate.a = 1.
+		var box := item[3] as Control
 		hurry = false
-		if is_instance_valid(scroll) and scroll.is_inside_tree():
-			scroll.ensure_control_visible(words)
 		var spoken: float = game.voices.speak(item[1], item[2])
+		box.visible = game.file.settings.subtitles or spoken <= 0.
+		box.modulate.a = 1.
+		if box.visible and is_instance_valid(scroll) and scroll.is_inside_tree():
+			scroll.ensure_control_visible(words)
 		var typing := clampf(item[2].length() / 46., .3, 4.)
 		if spoken > 0.:
-			typing = minf(typing, spoken * .85)
+			typing = minf(typing, spoken * .85) if box.visible else 0.
 		var clock := 0.
 		while clock < typing and not hurry:
 			await get_tree().process_frame

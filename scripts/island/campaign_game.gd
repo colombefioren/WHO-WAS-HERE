@@ -3,6 +3,11 @@ extends "res://scripts/game.gd"
 var island: Node
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_IN and is_instance_valid(island) and island.playing:
+		island.player.capture_pointer()
+
+
 func _ready() -> void:
 	# The original UI has not been set up or parented its drawing surface yet.
 	ui.surface.free()

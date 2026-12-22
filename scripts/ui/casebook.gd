@@ -82,6 +82,7 @@ func pane(parent: Control, share: float) -> VBoxContainer:
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_stretch_ratio = share
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	var column := stack(scroll, 8)
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return column
@@ -91,7 +92,7 @@ func pane(parent: Control, share: float) -> VBoxContainer:
 func list_entry(parent: Control, words: String, chosen: bool, fn: Callable) -> Button:
 	var b := button(parent, words, fn)
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.add_theme_font_size_override("font_size", 20)
+	b.add_theme_font_size_override("font_size", text_size(20))
 	select(b, chosen)
 	return b
 
@@ -137,7 +138,7 @@ func question_pages(left: VBoxContainer, right: VBoxContainer) -> void:
 	label(right, asked[open_question][0], SERIF, 34, BONE, true)
 	space(right, 4)
 	for line in asked[open_question][1]:
-		fact(right, line)
+		fact(right, game.bind_instructions(line))
 
 
 ## A person's picture, or a blank silhouette while Paloma has none.

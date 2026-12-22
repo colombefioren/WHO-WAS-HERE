@@ -10,6 +10,15 @@ const Exposure = preload("res://scripts/puzzles/exposure.gd")
 const chapter = preload("res://resources/listening_ward.tres")
 const MOVES = {"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D}
 const ARROWS = {"forward": KEY_UP, "back": KEY_DOWN, "left": KEY_LEFT, "right": KEY_RIGHT}
+const BINDINGS := {
+	"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D,
+	"interact": KEY_E, "sprint": KEY_SHIFT, "crouch": KEY_C, "view": KEY_V, "torch": KEY_F,
+	"radio": KEY_R, "map": KEY_M, "journal": KEY_TAB, "items": KEY_I, "hint": KEY_H,
+}
+const DISPLAY_BINDINGS := {
+	"E": "interact", "Shift": "sprint", "C": "crouch", "V": "view", "F": "torch",
+	"R": "radio", "M": "map", "Tab": "journal", "I": "items", "H": "hint",
+}
 const ACTION_NAMES = {
 	"forward": "Move forward",
 	"back": "Move back",
@@ -19,7 +28,8 @@ const ACTION_NAMES = {
 	"torch": "Flashlight",
 	"crouch": "Crouch",
 	"view": "Perspective",
-	"hint": "Hint"
+	"hint": "Hint", "sprint": "Sprint", "radio": "Radio", "map": "Map",
+	"journal": "Notebook", "items": "Carried objects"
 }
 var actions := preload("res://scripts/investigation/case_actions.gd").new()
 var file := CaseFile.new()
@@ -41,12 +51,15 @@ var proximity_clock := 0.
 var shake_clock := 0.
 var strip_sound: AudioStreamPlayer
 var world_root: Node3D
+var title_camera: Camera3D
+var title_drift: Tween
 var quitting := false
 var background: AudioStreamPlayer
 ## Seconds until Bell calls back once the generator is running; negative when no call is due.
 var call_clock := -1.
 ## Counts down to Bell ringing round to Observation 04, once Paloma is up.
 var ring_clock := -1.
+var instruction_keys := RegEx.create_from_string("(\\b[Pp]ress |\\b[Hh]old |\\bwith |\\[\\s*)(E|F|C|I|R|M|Tab)(?=\\s|[.,!?:\\]])")
 
 
 func _ready() -> void:
@@ -76,17 +89,18 @@ func title_view() -> void:
 	unload_ward()
 	world_root = Node3D.new()
 	add_child(world_root)
-	ward = Ward.new()
+	ward = preload("res://scenes/environments/listening_ward.tscn").instantiate()
 	world_root.add_child(ward)
 	var lens := Camera3D.new()
+	title_camera = lens
 	world_root.add_child(lens)
 	# The title kneels close to the one they covered and left in the hall.
 	lens.position = Vector3(-.4, .62, -4.5)
 	lens.look_at(Vector3(-2.95, .22, -3.3))
 	lens.fov = 44
-	var drift := lens.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-	drift.tween_property(lens, "position", lens.position + Vector3(.2, .05, .12), 14.)
-	drift.tween_property(lens, "position", lens.position, 14.)
+	title_drift = lens.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	title_drift.tween_property(lens, "position", lens.position + Vector3(.2, .05, .12), 14.)
+	title_drift.tween_property(lens, "position", lens.position, 14.)
 	if RenderingServer.get_current_rendering_method() == "forward_plus" and file.settings.quality:
 		var optics := CameraAttributesPractical.new()
 		optics.dof_blur_far_enabled = true
@@ -106,14 +120,19 @@ func begin(resume: bool) -> void:
 			return
 	else:
 		file.fresh()
-	unload_ward()
-	world_root = Node3D.new()
-	add_child(world_root)
-	ward = preload("res://scenes/environments/listening_ward.tscn").instantiate()
-	world_root.add_child(ward)
+	if is_instance_valid(title_camera):
+		title_camera.queue_free()
+		title_camera = null
+		title_drift.kill()
+	else:
+		unload_ward()
+		world_root = Node3D.new()
+		add_child(world_root)
+		ward = preload("res://scenes/environments/listening_ward.tscn").instantiate()
+		world_root.add_child(ward)
+		sound.populate(ward.casualty_spots)
 	player = preload("res://scenes/player/paloma.tscn").instantiate()
 	world_root.add_child(player)
-	sound.populate(ward.casualty_spots)
 	player.position = file.position
 	player.yaw = file.yaw
 	player.model.rotation.y = file.yaw
@@ -158,8 +177,8 @@ func set_playing(value: bool) -> void:
 		player.velocity = Vector3.ZERO
 	if not value:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif get_window().has_focus() and DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif is_instance_valid(player):
+		player.capture_pointer()
 	if is_instance_valid(background):
 		background.volume_db = -24 if value else -14
 
@@ -204,6 +223,7 @@ const LEAD_TARGETS := {
 	"crowbar": "fire_case",
 	"lever": "relay_door",
 	"batteries": "surf",
+	"find_tape": "surf",
 	"fuse": "price",
 	"board": "fuse_board",
 	"dryer": "dryer_switch",
@@ -229,9 +249,13 @@ func checkpoint() -> void:
 func load_keys() -> void:
 	var config := ConfigFile.new()
 	config.load("user://keys.cfg")
-	for action in MOVES:
+	for action in BINDINGS:
 		InputMap.action_erase_events(action)
-		for code in [config.get_value("movement", action, MOVES[action]), ARROWS[action]]:
+		var section := "movement" if MOVES.has(action) else "actions"
+		var codes := [config.get_value(section, action, BINDINGS[action])]
+		if ARROWS.has(action) and ARROWS[action] not in codes:
+			codes.append(ARROWS[action])
+		for code in codes:
 			var e := InputEventKey.new()
 			e.physical_keycode = code
 			InputMap.action_add_event(action, e)
@@ -241,9 +265,26 @@ func binding(action: String) -> String:
 	return OS.get_keycode_string(InputMap.action_get_events(action)[0].physical_keycode)
 
 
+func display_key(key: String) -> String:
+	if key == "W A S D":
+		var names := PackedStringArray()
+		for action in MOVES:
+			names.append(binding(action))
+		return " ".join(names)
+	return binding(DISPLAY_BINDINGS[key]) if DISPLAY_BINDINGS.has(key) else key
+
+
+func bind_instructions(words: String) -> String:
+	var matches := instruction_keys.search_all(words)
+	matches.reverse()
+	for occurrence: RegExMatch in matches:
+		words = words.substr(0, occurrence.get_start(2)) + display_key(occurrence.get_string(2)) + words.substr(occurrence.get_end(2))
+	return words
+
+
 func bind_key(code: int) -> void:
-	if not ((code >= KEY_A and code <= KEY_Z) or code in ARROWS.values()):
-		ui.binding_screen(rebind, "Choose a letter or an arrow key.")
+	if not ((code >= KEY_A and code <= KEY_Z) or code in [KEY_SHIFT, KEY_TAB] or code in ARROWS.values()):
+		ui.binding_screen(rebind, "Choose a letter, an arrow key, Tab or Shift.")
 		return
 	for a in InputMap.get_actions():
 		if a == rebind or a.begins_with("ui_"):
@@ -254,8 +295,10 @@ func bind_key(code: int) -> void:
 				return
 	var config := ConfigFile.new()
 	config.load("user://keys.cfg")
-	config.set_value("movement", rebind, code)
-	config.save("user://keys.cfg")
+	config.set_value("movement" if MOVES.has(rebind) else "actions", rebind, code)
+	if config.save("user://keys.cfg") != OK:
+		ui.binding_screen(rebind, "The binding could not be saved.")
+		return
 	rebind = ""
 	load_keys()
 	ui.settings()
@@ -281,7 +324,7 @@ func apply_settings() -> void:
 	apply_window()
 	get_viewport().scaling_3d_scale = 1.0 if file.settings.quality else .72
 	# Multisampling keeps tile edges and thin lit details from crawling as the view moves.
-	get_viewport().msaa_3d = Viewport.MSAA_4X if file.settings.quality else Viewport.MSAA_2X
+	get_viewport().msaa_3d = Viewport.MSAA_4X if file.settings.quality else Viewport.MSAA_DISABLED
 	get_viewport().use_debanding = true
 	if not is_instance_valid(ward):
 		return
@@ -289,30 +332,38 @@ func apply_settings() -> void:
 	var advanced := RenderingServer.get_current_rendering_method() == "forward_plus"
 	ward.environment.tonemap_exposure = file.settings.brightness
 	ward.environment.volumetric_fog_enabled = file.settings.quality and advanced
+	ward.environment.ssao_enabled = file.settings.quality and advanced
+	ward.environment.ssr_enabled = file.settings.quality and advanced
+	ward.weather.visible = file.settings.quality
 	if not is_instance_valid(player):
+		if is_instance_valid(title_drift) and title_drift.is_valid():
+			if file.settings.motion:
+				title_drift.play()
+			else:
+				title_drift.pause()
 		return
 	player.walk_multiplier = clampf(file.settings.walking_speed, 70., 140.) / 100.
 	player.sensitivity = file.settings.sensitivity
 	player.invert = file.settings.invert
 	player.reduced = not file.settings.motion
+	if player.reduced or not file.settings.shake:
+		shake_clock = 0.
+		player.camera.h_offset = 0.
 	ward.sunlight.directional_shadow_max_distance = 85 if file.settings.quality else 32
 	player.torch.shadow_enabled = file.settings.quality
-	ward.environment.ssao_enabled = file.settings.quality and advanced
-	ward.environment.ssr_enabled = file.settings.quality and advanced
-	ward.weather.visible = file.settings.quality
 
 
 func _input(event: InputEvent) -> void:
 	if not is_instance_valid(ui.screen):
 		return
 	if event is InputEventMouseMotion and running:
-		player.aim(event.relative)
+		player.aim(event.screen_relative)
 		return
 	if ui.mode == "awakening" and event.is_pressed() and not event.is_echo():
 		ui.hurry_awakening()
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if ui.mode in ["talk", "testimony", "present"] and ui.lines_running() and event.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
+	if ui.mode in ["talk", "testimony", "present"] and ui.lines_running() and (event.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] or event.is_action_pressed("interact")):
 		ui.hurry_lines()
 		get_viewport().set_input_as_handled()
 		return
@@ -431,11 +482,12 @@ func _physics_process(dt: float) -> void:
 
 ## What Paloma is pointing at, leaving out doors already open and things already taken.
 func refresh_targets() -> void:
-	target_id = ""
 	if not is_instance_valid(player):
+		target_id = ""
 		return
-	target_id = Aim.pick(player, ward.targets, func(id):
-		return (id in ward.doors and file.stages.get(id)) or (id in ward.pickups and file.stages.get("took_" + id)))
+	var skip := func(id):
+		return (id in ward.doors and file.stages.get(id)) or (id in ward.pickups and file.stages.get("took_" + id))
+	target_id = Aim.pick(player, ward.targets, skip, target_id)
 
 
 ## The relay has no windows. Until the generator runs, no light reaches inside: walking in
@@ -471,8 +523,8 @@ func tick_gallery(dt: float) -> String:
 		sound.located("shutter", Vector3(1, 3, -21), "Effects", -3)
 		if file.settings.motion and file.settings.shake:
 			shake_clock = .3
-		ui.say("The safety shutter slammed down in front of me and drove me back. When the lamp turns red, I have to freeze, or crouch with C.", 7)
-	return "EXPOSURE LAMP     /     " + scanner.display() if exposed else ""
+		ui.say(bind_instructions("The safety shutter sent me back. At red, stop moving or hold C to crouch."), 7)
+	return "EXPOSURE LAMP     /     " + scanner.display(binding("crouch")) if exposed else ""
 
 
 func audition(track: String) -> void:
@@ -511,11 +563,12 @@ func unload_ward() -> void:
 		world_root = null
 		player = null
 		ward = null
+		title_camera = null
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_IN and running and is_inside_tree():
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		player.capture_pointer()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree():
 		quit_game()
 
@@ -526,7 +579,8 @@ func quit_game() -> void:
 	quitting = true
 	if running:
 		checkpoint()
-	set_playing(false)
+	ui.clear("quit")
+	voices.stop()
 	unload_ward()
 	background.stop()
 	# Let the audio mixer release active streams before shutting down the engine.

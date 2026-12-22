@@ -29,8 +29,8 @@ static func lead(file, mode := "play") -> String:
 		return "radio_call"
 	if not s.get("confessed"):
 		if int(s.get("testimony", 0)) > 0:
-			return "testimony_tape"
-		return "testimony" if "shutter" in e else "shutter"
+			return "testimony_tape" if "surf" in e else "find_tape"
+		return "testimony" if "shutter" in e or "surf" in e else "shutter"
 	if not s.get("gallery"):
 		return "card" if file.carries("card") else "okafor"
 	if not s.get("finished"):
@@ -105,7 +105,7 @@ static func goal(file) -> Dictionary:
 				title = "Find June Bell's night office in Records. She'll know who M is." if not s.get("m_is_mara") else "Find June Bell's night office in Records. She'll know where Mara is."
 			"radio_call":
 				title = "Wait for June to reach the mainland."
-			"shutter", "testimony", "testimony_tape":
+			"shutter", "testimony", "testimony_tape", "find_tape":
 				title = "Find out what really happened to Mara."
 				var told := int(s.get("testimony", 0))
 				notes.append(["June says she took Mara to Q-12 at six.", told > 0])
@@ -147,6 +147,12 @@ static func power_lead(file) -> String:
 
 
 static func direct_step(key: String, file, default_text: String) -> String:
+	if key == "testimony" and "surf" in file.evidence and "shutter" not in file.evidence:
+		return "On the statement about taking Mara down at six, choose Show her a record that proves it false. Present Mara’s tape · 18:15."
+	if key == "recorder" and file.stages.get("reel_on"):
+		return "Use the accession recorder again. Choose Keep listening until the tape ends, then Stop the tape."
+	if key == "batteries" and "surf" in file.evidence:
+		return "Return to the tape player at Mara’s bed. The recording is filed, so interact once to take the cells."
 	if key == "rinse":
 		var turns: Array = file.stages.get("elbows", Rack.START)
 		var solved := [2, 1, 2, 0, 3, 0]
@@ -180,6 +186,24 @@ static func direct_step(key: String, file, default_text: String) -> String:
 			return "Sheet B is in place. Choose Turn it over so the pinholes line up, then File this exposure."
 		return "The pinholes and both breaks match. Choose File this exposure."
 	return default_text
+
+
+static func question(key: String, file) -> String:
+	match key:
+		"band": return "Where would a nurse write down my name?"
+		"intercom", "bell": return "Who else is awake in here?"
+		"spoon", "panel", "release": return "How does the door release work with the power out?"
+		"extinguisher", "case", "crowbar", "lever": return "What could move the relay door along its track?"
+		"batteries", "combine": return "What else in the ward runs on cells like these?"
+		"fuse", "board", "dryer", "generator": return "What is stopping the generator from feeding the ward?"
+		"shutter", "testimony": return "What could prove where Mara was at six?"
+		"find_tape", "testimony_tape": return "What could prove Mara was still awake in bed?"
+		"okafor", "card": return "Who had access to the archive?"
+		"lund", "drawers", "recorder": return "Where would they keep a recording of my lesson?"
+		"rinse": return "What would loosen the cloth without tearing the specimen?"
+		"specimen", "envelope", "lightframe": return "What would let me recognise Inez’s specimen in a print?"
+		"balance": return "How would the glass change the weight of one sleeve?"
+	return goal(file).title
 
 
 static func local_waypoint(p: Vector3, target: Vector3) -> Vector3:

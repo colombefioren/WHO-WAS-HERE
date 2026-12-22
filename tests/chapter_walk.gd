@@ -35,8 +35,8 @@ func snap(id: String) -> void:
 	if shots.is_empty():
 		return
 	await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(shots + "/" + id + ".png")
+	RenderingServer.force_draw(false)
+	require(root.get_texture().get_image().save_png(shots + "/" + id + ".png") == OK, "Capture " + id)
 
 
 func walk(x: float, z: float) -> void:
@@ -137,6 +137,13 @@ func run() -> void:
 	game.file.settings.brightness = saved_brightness
 	game.apply_settings()
 	click("Settings")
+	var old_size: int = game.file.settings.text_size
+	click("Text size   %d%%" % old_size)
+	require(game.file.settings.text_size != old_size, "Display control changes the saved text size")
+	require(game.ui.text_size(20) == roundi(game.file.settings.text_size / 5.), "Shared type scales from the preference")
+	await snap("01b-large-text")
+	game.option("text_size", old_size)
+	game.ui.settings()
 	click("Sound")
 	click("Controls")
 	var pace_found := false
@@ -151,9 +158,22 @@ func run() -> void:
 	var told: bool = game.ui.screen.find_children("*", "Label", true, false).any(func(l): return l.text == "E already controls Interact.")
 	require(told, "Explain why a key was rejected")
 	key(KEY_ESCAPE)
+	click("Rebind interact    E")
+	key(KEY_G)
+	var remap := InputEventKey.new()
+	remap.physical_keycode = KEY_G
+	remap.pressed = true
+	require(remap.is_action_pressed("interact") and game.binding("interact") == "G", "Interaction accepts the new physical key")
+	require(game.bind_instructions("Press E. Hold C.") == "Press G. Hold C.", "Interaction hint follows the binding")
+	game.load_keys()
+	require(game.binding("interact") == "G", "Reload keeps the interaction binding")
+	click("Rebind interact    G")
+	key(KEY_E)
 	key(KEY_ESCAPE)
+	var title_ward: Node3D = game.ward
 	click("Play")
 	require(game.ui.mode == "awakening", "Awakening")
+	require(game.ward == title_ward, "Play reuses the ward already drawn behind the title")
 	click("Stand up")
 	for i in 20:
 		await physics_frame
@@ -163,7 +183,11 @@ func run() -> void:
 	key(KEY_H)
 	click("Show next hint")
 	require(game.file.hints.get("band", 0) == 2, "Progressive hint")
+	key(KEY_H)
+	require(game.file.hints.get("band", 0) == 2, "Repeated shortcut does not reveal a stronger hint")
+	click("Show me the method")
 	click("Give me the next step")
+	require(game.file.hints.get("band", 0) == 4, "Answer tier is explicit and saved")
 	click("Show me where")
 	require(game.ui.mode == "play" and game.ui.tracking, "Hint marker")
 	game.ui.update_direction()
@@ -186,6 +210,14 @@ func run() -> void:
 	for i in 20:
 		await physics_frame
 	require(game.player.model.visible, "Third person restores Paloma")
+	game.player.reduced = true
+	key(KEY_V)
+	require(game.player.first and game.player.camera.position.z < .03 and not game.player.model.visible, "Reduced motion cuts straight to first person")
+	key(KEY_V)
+	for i in 20:
+		await physics_frame
+	game.player.reduced = not game.file.settings.motion
+	require(game.player.model.visible, "Reduced motion restores third-person visibility once the arm is clear")
 	require(game.file.stages.get("bell_calling", false) and game.lead() == "intercom", "Reading the band brings a call")
 	await walk(0, 6.55)
 	use("ward_door")
@@ -222,7 +254,7 @@ func run() -> void:
 	key(KEY_M)
 	require(game.ui.mode == "play", "M puts the plan away")
 	use("station")
-	click("I am frightened. I am here anyway.")
+	click("The band says Observation Four. I opened the door with a spoon.")
 	key(KEY_ESCAPE)
 	await walk(0, 3.25)
 	await walk(0, 0)
@@ -238,7 +270,9 @@ func run() -> void:
 	await walk(-10.50, -2.7)
 	collect("surf")
 	use("surf")
-	require(not game.file.carries("batteries"), "Mara's batteries stay put until there is a torch")
+	require(game.file.carries("batteries") and not game.file.carries("dead_torch"), "Save the tape before salvaging its batteries on the first visit")
+	use("surf")
+	require(game.file.inventory.count("batteries") == 1 and "surf" in game.file.evidence, "The spent player gives no duplicate cells and the testimony record stays filed")
 	await walk(-9.8, 0)
 	await walk(0, 0)
 	await walk(8.55, 0)
@@ -250,17 +284,19 @@ func run() -> void:
 	key(KEY_R)
 	talk_through()
 	require(game.ui.mode == "play", "Radio call ends")
-	await walk(8.3, 2.6)
-	await walk(8.55, 0)
-	await walk(0, 0)
-	await walk(-9.8, 0)
-	await walk(-10.50, -2.7)
-	use("surf")
-	require(game.file.carries("batteries"), "Back for the batteries in Mara's tape player")
-	await walk(-9.8, 0)
-	await walk(0, 0)
-	await walk(8.55, 0)
-	await walk(8.3, 2.6)
+	var old_subtitles: bool = game.file.settings.subtitles
+	game.file.settings.subtitles = false
+	game.ui.radio_queue = [["BELL", "The walkie's on channel two. Press R and talk to me, wherever you are. Ask me anything."]]
+	game.ui.show_radio_line()
+	require(game.voices.speaking() and not game.ui.radio_box.visible, "Subtitles off leaves recorded radio audible")
+	game.ui.radio_queue = [["PALOMA", "Four notes."]]
+	game.ui.show_radio_line()
+	require(game.ui.radio_box.visible, "Unrecorded radio text remains readable")
+	game.ui.radio_queue.clear()
+	game.ui.show_radio_line()
+	game.ui.radio_time = 0.
+	game.file.settings.subtitles = old_subtitles
+	require(game.file.carries("batteries"), "Taking Bell's torch keeps the cells already salvaged in Residence")
 	key(KEY_F)
 	require(not game.player.torch.visible, "A dead torch gives no light")
 	key(KEY_I)

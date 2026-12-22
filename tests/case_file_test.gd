@@ -59,6 +59,8 @@ func _initialize() -> void:
 	file.add_evidence("shutter")
 	assert(Guide.lead(file) == "testimony")
 	file.stages["testimony"] = 1
+	assert(Guide.lead(file) == "find_tape")
+	file.add_evidence("surf")
 	assert(Guide.lead(file) == "testimony_tape")
 	file.stages["confessed"] = true
 	assert(Guide.lead(file) == "okafor")

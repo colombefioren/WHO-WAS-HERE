@@ -82,11 +82,15 @@ func fill(parent: Control, color: Color) -> ColorRect:
 	return n
 
 
+func text_size(size_px: int) -> int:
+	return roundi(size_px * clampf(float(game.file.settings.text_size), 100., 130.) / 100.)
+
+
 func label(parent: Control, value: String, font: Font, size_px: int, tint := BONE, wrap := false) -> Label:
 	var n := Label.new()
 	n.text = value
 	n.add_theme_font_override("font", font)
-	n.add_theme_font_size_override("font_size", size_px)
+	n.add_theme_font_size_override("font_size", text_size(size_px))
 	n.add_theme_color_override("font_color", tint)
 	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if wrap:
@@ -193,7 +197,9 @@ func button(parent: Control, value: String, fn: Callable, primary := false) -> B
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.custom_minimum_size.y = 42
 	b.add_theme_font_override("font", button_font)
-	b.add_theme_font_size_override("font_size", 21)
+	b.add_theme_font_size_override("font_size", text_size(21))
+	if parent is VBoxContainer:
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Nothing is drawn behind a button: pointed at, its words warm to amber, and the chosen
 	# one of a list, such as the open tab, is underlined.
 	for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
@@ -260,7 +266,8 @@ func keycap(parent: Control, key: String) -> PanelContainer:
 	cap.add_theme_stylebox_override("panel", s)
 	cap.custom_minimum_size = Vector2(22, 22)
 	cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var letter := label(cap, key, tracked(DISPLAY, 1), 14, Color("dcd8cc"))
+	var host = game if game.has_method("display_key") else game.host
+	var letter := label(cap, host.display_key(key), tracked(DISPLAY, 1), 14, Color("dcd8cc"))
 	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return cap
@@ -287,7 +294,7 @@ func tool_button(parent: Control, key: String, words: String, fn: Callable) -> B
 	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	keycap(line, key)
 	var b := button(line, words, fn)
-	b.add_theme_font_size_override("font_size", 18)
+	b.add_theme_font_size_override("font_size", text_size(18))
 	b.custom_minimum_size.y = 36
 	return b
 
@@ -376,6 +383,7 @@ func frame(id: String, kicker_words: String, title: String, back: Callable) -> v
 	page.add_child(scroll)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	content = stack(scroll, 14)
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.resized.connect(fit_page.bind(scroll, head))

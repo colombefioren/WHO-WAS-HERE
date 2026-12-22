@@ -23,8 +23,8 @@ static func key(speaker: String, words: String) -> String:
 ## Speaks a line, cutting off the one before. Returns how long it lasts, or 0 if unrecorded.
 func speak(speaker: String, words: String) -> float:
 	var path := "res://assets/voice/%s.ogg" % key(speaker, words)
+	stop()
 	if not ResourceLoader.exists(path):
-		player.stop()
 		return 0.
 	player.stream = load(path)
 	player.play()
@@ -33,6 +33,7 @@ func speak(speaker: String, words: String) -> float:
 
 func stop() -> void:
 	player.stop()
+	player.stream = null
 
 
 func speaking() -> bool:
