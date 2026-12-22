@@ -14,6 +14,7 @@ var settings := {
 	"shake": true,
 	"assist": true,
 	"subtitles": true,
+	"text_size": 100,
 	"quality": true,
 	"fullscreen": true,
 	"master": 0.8,
@@ -71,19 +72,22 @@ func record() -> Dictionary:
 
 
 func save_at(pos: Vector3, angle: float) -> bool:
-	position = pos
-	yaw = angle
+	var snapshot := record()
+	snapshot.position = [pos.x, pos.y, pos.z]
+	snapshot.yaw = angle
 	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if not f:
 		return false
-	f.store_string(JSON.stringify(record()))
+	f.store_string(JSON.stringify(snapshot))
 	f.flush()
 	var ok := f.get_error() == OK
 	f.close()
-	if not ok:
+	if not ok or DirAccess.rename_absolute(tmp, path) != OK:
 		return false
-	return DirAccess.rename_absolute(tmp, path) == OK
+	position = pos
+	yaw = angle
+	return true
 
 
 func read_save() -> Dictionary:

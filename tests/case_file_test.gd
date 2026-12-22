@@ -85,6 +85,11 @@ func _initialize() -> void:
 	assert(Guide.local_waypoint(Vector3(10, 0, 3), Vector3(-10, 1, -3)).x > 0)
 	assert(Guide.local_waypoint(Vector3(0, 0, -40), Vector3(10, 1, -3)).z == -35.)
 	assert(file.save_at(Vector3(2, 0, 1), 0.3))
+	var valid_path: String = file.path
+	file.path = "user://absent-directory-%d/case.save" % OS.get_process_id()
+	assert(not file.save_at(Vector3.ZERO, 1.))
+	assert(file.position == Vector3(2, 0, 1) and is_equal_approx(file.yaw, 0.3))
+	file.path = valid_path
 	var second = CaseFile.new()
 	second.path = file.path
 	assert(second.restore())
