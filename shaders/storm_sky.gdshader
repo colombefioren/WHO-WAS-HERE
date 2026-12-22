@@ -42,9 +42,9 @@ float fbm(vec2 p) {
 }
 
 // How thick the cloud is at a point on its ceiling.
-float density(vec2 uv) {
-	float body = fbm(uv * 0.55 + vec2(TIME * wind, TIME * wind * 0.4));
-	float detail = fbm(uv * 2.1 - vec2(TIME * wind * 2.3, 0.0));
+float density(vec2 uv, float drift) {
+	float body = fbm(uv * 0.55 + vec2(drift, drift * 0.4));
+	float detail = fbm(uv * 2.1 - vec2(drift * 2.3, 0.0));
 	return smoothstep(1.0 - cover - 0.15, 1.0 - cover + 0.35, body * 0.78 + detail * 0.32);
 }
 
@@ -53,10 +53,11 @@ void sky() {
 	float up = max(dir.y, 0.0);
 	// Clouds sit on a flat ceiling, so they crowd together towards the horizon.
 	vec2 uv = dir.xz / (up + 0.08) * 0.9;
-	float d = density(uv);
+	float drift = TIME * wind;
+	float d = density(uv, drift);
 	// Light from the moon reaches into the side of the cloud facing it: sample a step towards it.
 	vec2 toward = normalize(moon_dir.xz + 1e-4) * 0.35;
-	float shade = clamp(d - density(uv + toward), 0.0, 1.0);
+	float shade = clamp(d - density(uv + toward, drift), 0.0, 1.0);
 	float moon_glow = pow(max(dot(dir, normalize(moon_dir)), 0.0), 18.0);
 	float moon_halo = pow(max(dot(dir, normalize(moon_dir)), 0.0), 4.0);
 
