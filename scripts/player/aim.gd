@@ -10,7 +10,7 @@ const REACH := 2.7
 const NEAR := .6
 
 
-static func pick(player: Node3D, targets: Dictionary, skip := func(_id): return false) -> String:
+static func pick(player: Node3D, targets: Dictionary, skip := Callable(), previous := "") -> String:
 	var lens: Camera3D = player.camera
 	var from := lens.global_position
 	var aim := -lens.global_basis.z
@@ -23,7 +23,7 @@ static func pick(player: Node3D, targets: Dictionary, skip := func(_id): return 
 	var chosen := ""
 	var best := INF
 	for id in targets:
-		if skip.call(id):
+		if skip.is_valid() and skip.call(id):
 			continue
 		var pos: Vector3 = targets[id].pos
 		if eye.distance_to(pos) > REACH:
@@ -45,6 +45,8 @@ static func pick(player: Node3D, targets: Dictionary, skip := func(_id): return 
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, pos, 1, [player.get_rid()]))
 		if not hit.is_empty() and hit.position.distance_to(pos) > .45:
 			continue
+		if id == previous:
+			score *= .85
 		if score < best:
 			chosen = id
 			best = score

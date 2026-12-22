@@ -71,25 +71,22 @@ func _ready() -> void:
 	torch.visible = false
 
 
-## The frame the mouse was last seen captured from, so the jump that comes with capturing
-## it can be ignored; negative while it is free.
+## Ignore the synthetic pointer warp on the frame we capture it.
 var capture_frame := -1
 
 
-func aim(relative: Vector2) -> void:
-	if not enabled:
+func capture_pointer() -> void:
+	if not get_window().has_focus() or DisplayServer.get_name() == "headless":
 		return
-	# Only a captured mouse turns her head. The cursor's jump to the centre of the window
-	# as it is captured arrives as one huge movement, and is not a look.
-	var held := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-	var since: int = Engine.get_process_frames() - capture_frame
-	if not held:
-		capture_frame = -1
-		return
-	if capture_frame < 0:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		capture_frame = Engine.get_process_frames()
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func aim(relative: Vector2, seated := false) -> void:
+	if (not enabled and not seated) or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
-	if since < 3 or relative.length() > 500.:
+	if Engine.get_process_frames() - capture_frame <= 1 and relative.length_squared() > 160. * 160.:
 		return
 	yaw -= relative.x * .0023 * sensitivity
 	pitch = clampf(pitch - relative.y * .0023 * sensitivity * (-1 if invert else 1), -1.27, .95)
@@ -98,6 +95,8 @@ func aim(relative: Vector2) -> void:
 
 func update_aim() -> void:
 	pivot.rotation = Vector3(pitch, yaw, 0)
+	pivot.position.x = cos(yaw) * shoulder_offset
+	pivot.position.z = -sin(yaw) * shoulder_offset
 
 
 func perspective(inside: bool) -> void:
@@ -106,6 +105,11 @@ func perspective(inside: bool) -> void:
 	model.visible = not first and (not leaving_inspection or camera.position.z >= .38)
 	camera.make_current()
 	camera.fov = 60 if first else 66
+	if reduced and first:
+		shoulder_offset = 0.
+		arm.spring_length = .015
+		camera.position.z = .015
+		update_aim()
 
 
 func _physics_process(dt: float) -> void:
@@ -117,8 +121,8 @@ func _physics_process(dt: float) -> void:
 	var rate := CROUCH_SPEED if crouched else (SPRINT_SPEED if Input.is_action_pressed("sprint") else WALK_SPEED * walk_multiplier)
 	var target := Vector2(direction.x, direction.z) * rate
 	var current := Vector2(velocity.x, velocity.z)
-	# She takes a step or two to reach her pace and stops within about one.
-	var response := 7. if target.length() > current.length() else 11.
+	# Ease through a heel strike, with a quicker stop and reversal in tight rooms.
+	var response := 14. if current.dot(target) > 0. and target.length_squared() > current.length_squared() else 19.
 	current = current.lerp(target, 1. - exp(-dt * response))
 	velocity.x = current.x
 	velocity.z = current.y
@@ -139,10 +143,10 @@ func _physics_process(dt: float) -> void:
 	model.rotation.z = lerpf(model.rotation.z, lean, 1 - exp(-dt * 8))
 	model.pose(dt, speed, crouched, reduced)
 	pivot.position.y = lerpf(pivot.position.y, 1.05 if crouched else 1.51, 1 - exp(-dt * 11))
-	shoulder_offset = lerpf(shoulder_offset, 0. if first else .29, 1 - exp(-dt * 18))
-	pivot.position.x = cos(yaw) * shoulder_offset
-	pivot.position.z = -sin(yaw) * shoulder_offset
-	arm.spring_length = lerpf(arm.spring_length, .015 if first else 2.42, 1 - exp(-dt * 18))
+	var transition := 1. if reduced else 1 - exp(-dt * 22)
+	shoulder_offset = lerpf(shoulder_offset, 0. if first else .29, transition)
+	update_aim()
+	arm.spring_length = lerpf(arm.spring_length, .015 if first else 2.42, transition)
 	# The spring arm may be shortened by a wall when leaving inspection view.
 	var clearance := .26 if model.visible else .38
 	model.visible = not first and camera.position.z >= clearance
