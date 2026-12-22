@@ -12,7 +12,9 @@ const Reticle = preload("res://scripts/ui/reticle.gd")
 var reticle: Control
 var objective: Label
 var return_hint := ""
-var notes_from_ward := false
+var read_id := ""
+var read_from_book := false
+var open_references: Dictionary = {}
 
 
 func location_name() -> String:
@@ -20,9 +22,29 @@ func location_name() -> String:
 
 
 func station(id: String, where: String, title_text: String) -> void:
+	var keep_position := mode == id and id in ["weights", "drum", "lift", "bridge", "accident"]
+	var focus := get_viewport().gui_get_focus_owner() as Button
+	var focus_words := focus.text if is_instance_valid(focus) else ""
+	var scroll_y: int = content.get_parent().scroll_vertical if keep_position else 0
+	if id != mode and id != "hint" and mode != "hint":
+		open_references.clear()
 	frame(id, where, title_text, back)
-	if id in ["drum", "weights", "lift", "bridge", "accident", "writer"]:
+	if id in ["drum", "weights", "lift", "bridge", "accident", "trace_mark", "writer"]:
 		tool_button(content, "H", "Ask for a hint", hint)
+	if keep_position:
+		restore_station_focus(content, focus_words, scroll_y)
+
+
+func restore_station_focus(column: Control, words: String, scroll_y: int) -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(column) or column != content or not column.is_inside_tree():
+		return
+	var scroll := column.get_parent() as ScrollContainer
+	scroll.scroll_vertical = scroll_y
+	for candidate: Button in column.find_children("*", "Button", true, false):
+		if candidate.text == words and not candidate.disabled:
+			candidate.grab_focus()
+			break
 
 
 func prose(words: String) -> void:
@@ -100,11 +122,16 @@ func reference(id: String) -> void:
 	if not game.has_note(id):
 		return
 	var excerpt := label(content, GUIDE.records[id][1], SERIF, 21, PALE, true)
-	excerpt.hide()
-	choice("Consult " + str(GUIDE.records[id][0]), func(): excerpt.visible = not excerpt.visible)
+	excerpt.visible = open_references.get(id, false)
+	choice("Consult " + str(GUIDE.records[id][0]), func():
+		excerpt.visible = not excerpt.visible
+		open_references[id] = excerpt.visible
+	)
 
 
 func record(id: String, from_book := false) -> void:
+	read_id = id
+	read_from_book = from_book
 	var doc: Array = GUIDE.records[id]
 	station("reading", "Filed in the notebook" if from_book else "Island records", doc[0])
 	if id == "trace":
@@ -143,12 +170,12 @@ func earlier_entries() -> void:
 
 
 func hint() -> void:
-	var key: String = game.lead()
 	if mode != "hint":
 		return_hint = mode
-	var index := clampi(int(game.file.hints.get("island_" + key, 0)), 0, 2)
+	var key: String = game.lead(return_hint)
+	var index := clampi(int(game.file.hints.get("island_" + key, 0)), 0, 3)
 	var text: String = GUIDE.leads[key][index + 1]
-	if key == "weights" and index == 2:
+	if key == "weights" and index == 3:
 		var w: Array = game.state.get("weights", [1, 2, 0])
 		if w[0] > 0:
 			text = "Move one weight from House to Pier. If Pier is full, move Pier to Sea first."
@@ -158,9 +185,21 @@ func hint() -> void:
 			text = "Move one weight from Sea back to Pier, then lift the gate."
 		else:
 			text = "The gauges now read zero, one, two. Lift the gate."
-	station("hint", "Paloma’s notebook", "What am I missing?")
+	elif key == "file" and index == 3:
+		var times: Array = game.state.get("times", DEFAULT_TIMES)
+		var moves := PackedStringArray()
+		for i in 3:
+			if times[i] != [119, 120, 121][i]:
+				moves.append("Set %s to %s." % [DIALS[i], clock_time([119, 120, 121][i])])
+		text = " ".join(moves) + (" Then file the incident." if not moves.is_empty() else "File the incident.")
+	elif key == "bridge" and index == 3:
+		var step := int(game.state.get("bridge_step", 0))
+		text = "Choose %s." % ["Start spare supply", "Close bridge", "Disconnect local supply"][step]
+	elif key == "birth" and index == 3 and int(game.state.get("recorder_mark", 0)) >= 2:
+		text = "Consult the attendant's chit. Match its AUX-04 heading to the stamp below the new pen."
+	station("hint", "Paloma’s notebook", "Hint %d of 4" % (index + 1))
 	prose(text)
-	if index < 2:
+	if index < 3:
 		choice(
 			"A clearer hint",
 			func():
@@ -185,8 +224,16 @@ func leave_hint() -> void:
 			writer()
 		"accident":
 			game.stories.accident()
+		"trace_mark":
+			game.stories.identify_response("The observation lamp")
 		"notes":
 			notebook()
+		"reading":
+			record(read_id, read_from_book)
+		"older":
+			earlier_entries()
+		"pause":
+			pause()
 		_:
 			play()
 
@@ -240,6 +287,7 @@ func weights(feedback := "") -> void:
 		true
 	)
 	reference("soundings")
+	reference("rubbing")
 	if game.state.get("gate"):
 		prose("The north chain hangs loose.")
 		return
@@ -265,8 +313,10 @@ func weights(feedback := "") -> void:
 				weights(
 					"The harbour setting needs checking against both the tally and Inez’s marks."
 				)
-			elif w != [0, 1, 2]:
-				weights("The pawl still binds. Check which well the harbour calls empty.")
+			elif w[0] != 0:
+				weights("The House pawl is still under load. Check the tally's line about the House well.")
+			elif w[2] - w[1] != 1:
+				weights("The House pawl is clear. The other two need the difference specified in the tally.")
 			else:
 				game.state.gate = true
 				game.save()
@@ -313,9 +363,14 @@ func drum(feedback := "") -> void:
 			if not (game.has_note("clock") and game.has_note("strips") and game.has_note("order")):
 				drum("I still need the order, clock card and three strips to file this.")
 			elif times != [119, 120, 121]:
-				drum(
-					"The witness marks don’t line up. The chair clock gains time. The bed clock loses it."
-				)
+				var corrections := PackedStringArray()
+				if times[0] != 119:
+					corrections.append("Chair runs fast. Its filed time has to be earlier than the strip.")
+				if times[1] != 120:
+					corrections.append("Bed runs slow. Its filed time has to be later than the strip.")
+				if times[2] != 121:
+					corrections.append("Wall already reads harbour time. Copy its strip as written.")
+				drum(" ".join(corrections))
 			else:
 				game.note("carbon")
 				game.host.sound.play("latch", "Effects", -8)
@@ -326,29 +381,30 @@ func drum(feedback := "") -> void:
 
 func lift() -> void:
 	station("lift", "Evacuation service", "One available feed")
-	var dryer: bool = game.state.get("dryer", true)
+	var pump: bool = game.state.get("dryer", true)
 	prose(
 		(
-			"LINEN DRYER   %s      /      EVAC CHAIR   %s"
-			% ["ON" if dryer else "OFF", "ON" if game.state.get("lift") else "OFF"]
+			"DRAIN PUMP   %s      /      EVAC CHAIR   %s"
+			% ["ON" if pump else "OFF", "ON" if game.state.get("lift") else "OFF"]
 		)
 	)
 	if game.state.get("lift"):
 		return
+	prose("Both motors share a single feed. The plate says to isolate the pump during evacuation.")
 	choice(
-		"Disconnect the dryer" if dryer else "Reconnect the dryer",
+		"Isolate the drain pump" if pump else "Reconnect the drain pump",
 		func():
-			game.state.dryer = not dryer
+			game.state.dryer = not pump
 			game.save()
 			lift()
 	)
 	choice(
 		"Supply the chair lift",
 		func():
-			if dryer:
+			if pump:
 				message(
 					"Overload trip",
-					"Both motors draw from this line. Disconnect the empty linen dryer first.",
+					"The pump is still running. Isolate it before you put the chair on this feed.",
 					lift
 				)
 			else:
@@ -367,7 +423,11 @@ func bridge() -> void:
 		prose("The second chair holds steady on its own supply.")
 		return
 	if not game.has_note("manual"):
-		prose("The maker’s plate points to the relief circuit service copy in the night office.")
+		prose("A carbon of the service procedure is clipped under the maker's plate.")
+		choice("Read the service copy", func():
+			game.note("manual")
+			record("manual")
+		)
 		return
 	var step: int = game.state.get("bridge_step", 0)
 	var sequence := ["Start spare supply", "Close bridge", "Disconnect local supply"]
@@ -437,12 +497,7 @@ func confirm_choice(id: String) -> void:
 		}[id]
 	)
 	choice("Step away", writer, true)
-	choice(
-		"Commit this choice",
-		func():
-			game.state.ending = id
-			game.go("dock")
-	)
+	choice("Commit this choice", func(): game.commit_ending(id))
 
 
 func embrace() -> void:

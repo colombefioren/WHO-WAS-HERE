@@ -99,8 +99,8 @@ func photo(id: String) -> void:
 	if shots.is_empty():
 		return
 	await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_jpg(shots + "/" + id + ".jpg", .94)
+	RenderingServer.force_draw(false)
+	check(root.get_texture().get_image().save_jpg(shots + "/" + id + ".jpg", .94) == OK, "Capture " + id)
 
 
 func run() -> void:
@@ -124,6 +124,10 @@ func run() -> void:
 	click("A clearer hint")
 	key(KEY_ESCAPE)
 	await use("rubbing")
+	check(island.lead() == "soundings", "A filed rubbing leaves only the tally lead")
+	key(KEY_H)
+	key(KEY_ESCAPE)
+	check(island.ui.mode == "reading" and island.ui.read_id == "rubbing", "Hint returns to the record in hand")
 	await use("soundings")
 	await use("back")
 	check(
@@ -159,7 +163,10 @@ func run() -> void:
 	click("Lift the gate")
 	await use("exit")
 	check(island.place == "office", "Access the office")
+	check(island.player.camera.position.z < .1, "Room entry clears the previous camera arm before its first draw")
 	play()
+	await physics_frame
+	check(island.player.camera.global_position.z < 7.86, "The lens stays inside the office on the first physics tick")
 	await photo("office")
 	await use("order")
 	await use("clock")
@@ -177,10 +184,20 @@ func run() -> void:
 	await use("trace")
 	await use("lamp_note")
 	await use("birth")
+	check(not has_button("The observation lamp"), "The first response cannot be marked at the start of the roll")
+	click("Advance the strip")
+	check(not has_button("The observation lamp"), "Neither interrupted signal is the first response")
+	await reload_checkpoint()
+	await use("birth")
+	check(int(island.state.recorder_mark) == 1, "Recorder position survives a checkpoint")
+	click("Advance the strip")
 	click("The director speaking")
 	check(not island.has_note("birth"), "Reject the director’s final transmission")
-	click("Continue")
 	click("The observation lamp")
+	check(not island.has_note("birth") and island.ui.mode == "trace_mark", "Compare the auxiliary input before marking it")
+	click("Mark the first response")
+	check(island.has_note("birth"), "File the first response after marking it")
+	await photo("recovery-trace")
 	await use("mother")
 	check(island.state.get("met", false), "Meet mother")
 	await use("trolley")
@@ -190,7 +207,7 @@ func run() -> void:
 	click("Supply the chair lift")
 	check(not island.state.get("lift"), "Both loads trip")
 	click("Continue")
-	click("Disconnect the dryer")
+	click("Isolate the drain pump")
 	click("Supply the chair lift")
 	await use("mother")
 	check(island.state.get("rescued", false), "Rescue")
@@ -198,6 +215,7 @@ func run() -> void:
 	click("Tell her about the lamp and the blank stretch of paper")
 	await use("exit")
 	await use("backup")
+	await photo("baseline")
 	await use("exit")
 	check(island.ui.mode == "writer", "Writer reachable")
 	check(not has_button("Accept her mother’s offer"), "No transfer without consent")
@@ -217,15 +235,24 @@ func run() -> void:
 	await use("trolley")
 	await use("mother")
 	click("Connect the reserve and wait for the steady lamp")
-	await use("back")
-	await use("manual")
 	await use("exit")
-	await use("exit")
+	await use("bridge")
+	click("Read the service copy")
+	check(island.has_note("manual"), "The bridge's copy saves an office round trip")
 	await use("bridge")
 	click("Close bridge")
 	check(not island.state.get("bridged"), "Live changeover rejects unsafe sequence")
 	click("Continue")
 	click("Start spare supply")
+	key(KEY_H)
+	for i in 3:
+		click("A clearer hint")
+	var current_step: bool = island.ui.screen.find_children("*", "Label", true, false).any(
+		func(line): return line.text == "Choose Close bridge."
+	)
+	check(current_step, "Bridge hint advances with the live changeover")
+	key(KEY_ESCAPE)
+	check(island.ui.mode == "bridge", "Bridge hint returns to the changeover controls")
 	click("Close bridge")
 	click("Disconnect local supply")
 	await use("mother")
@@ -257,6 +284,14 @@ func resolve(id: String) -> void:
 	click(selection)
 	click("Step away")
 	check(not island.state.has("ending"), "Can step away before committing")
+	if id == "daughter":
+		var old_path: String = game.file.path
+		game.file.path = "user://absent-directory-%d/test.save" % OS.get_process_id()
+		click(selection)
+		click("Commit this choice")
+		check(not island.state.has("ending") and island.state.place == "lab" and island.place == "lab", "Failed checkpoint leaves all choices open")
+		game.file.path = old_path
+		click("Continue")
 	click(selection)
 	click("Commit this choice")
 	check(island.state.ending == id and island.place == "dock", "Committed choice " + id)
@@ -272,3 +307,4 @@ func resolve(id: String) -> void:
 	check(
 		island.ui.mode == "ending" and island.state.ending == id, "Restore completed ending " + id
 	)
+	await photo(id)
